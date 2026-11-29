@@ -141,6 +141,7 @@ body[data-view=plan] .cover,body[data-view=einkauf] .cover{padding-bottom:28px}
 .extra label{display:block;font-weight:600;margin-bottom:6px}
 .extra div{display:flex;gap:8px}
 .extra input{font:inherit;font-size:16px;height:44px;flex:1;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.pdfbtn{width:100%;margin-top:16px;display:flex;align-items:center;justify-content:center}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 #copyBox{width:100%;height:160px;margin-top:8px;font:14px/1.4 Figtree,sans-serif;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px}
 .emptybox{border:2px dashed var(--line);border-radius:12px;padding:28px;color:var(--soft)}
@@ -251,6 +252,7 @@ body:not([data-view=rezepte]) .bar{display:none}
       <aside class="sum">
         <div class="meter"><div id="shopBar"></div></div><p id="shopProg"></p>
         <form id="extraForm" class="extra"><label for="extra">Eigener Artikel</label><div><input id="extra" type="text" placeholder="z. B. Spülmittel" autocomplete="off"><button type="submit" class="chip on">Hinzufügen</button></div></form>
+        <button type="button" class="chip on pdfbtn" id="pdfList">Als PDF zum Drucken</button>
         <div class="acts"><button type="button" class="chip" id="copyList">Liste kopieren</button><button type="button" class="chip" id="resetList">Haken zurücksetzen</button></div>
         <p class="hint" id="copyMsg" aria-live="polite"></p>
         <div class="acts" style="margin-top:22px"><button type="button" class="chip" id="expData">Daten sichern</button><label class="chip" style="display:inline-flex;align-items:center;cursor:pointer">Daten laden<input type="file" id="impData" accept=".json,application/json" hidden></label></div>
@@ -277,6 +279,7 @@ body:not([data-view=rezepte]) .bar{display:none}
   </div>
 </footer>
 
+<script src="jspdf.umd.min.js"></script>
 <script>
 {
 /* ======================================================================
@@ -707,6 +710,47 @@ document.addEventListener("change",e=>{
   if(t.matches("[data-ex]")){state.extras[wkKey()][+t.dataset.ex].done=t.checked;save()}
 });
 $("#extraForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#extra").value.trim().slice(0,80);if(!v)return;(state.extras[wkKey()]=state.extras[wkKey()]||[]).push({t:v,done:false});$("#extra").value="";save()});
+
+
+/* ---------- Einkaufsliste als PDF ---------- */
+const pdfSafe=t=>String(t).replace(/⅓/g,"1/3").replace(/⅔/g,"2/3").replace(/[^\x20-\x7E -ÿ€–—’‘“”„…•]/g,"");
+const makePdf=()=>{
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});
+  const wkk=wkKey(),ds=weekDays(),checked=new Set(state.checked[wkk]||[]);
+  const items=buildList().filter(i=>!checked.has(i.key));const ex=(state.extras[wkk]||[]).filter(x=>!x.done);
+  const meals=ds.flatMap(d=>(state.plan[iso(d)]||[]).filter(e=>R(e.r)).map(e=>WD[d.getDay()]+": "+R(e.r).title));
+  const L=18,Rr=192;let y=0;
+  const head=first=>{doc.setFillColor(59,36,22);doc.rect(0,0,210,first?34:16,"F");doc.setTextColor(248,239,228);
+    if(first){doc.setFont("times","bold");doc.setFontSize(24);doc.text("Einkaufsliste",L,17);doc.setFont("helvetica","normal");doc.setFontSize(10.5);doc.text(pdfSafe(`KW ${kw(ds[0])}, ${rangeTxt(ds)}  ·  Lars’ Kochbuch`),L,26);y=46}
+    else{doc.setFont("helvetica","bold");doc.setFontSize(10);doc.text("Einkaufsliste (Fortsetzung)",L,10);y=26}
+    doc.setTextColor(34,23,15)};
+  const need=h=>{if(y+h>282){doc.addPage();head(false)}};
+  head(true);
+  if(meals.length){doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(210,59,38);doc.text("GEPLANTE GERICHTE",L,y);y+=5;doc.setFont("helvetica","normal");doc.setTextColor(34,23,15);doc.setFontSize(10);
+    doc.splitTextToSize(pdfSafe(meals.join("   ·   ")),Rr-L).forEach(l=>{need(5);doc.text(l,L,y);y+=4.8});y+=4}
+  const section=(title,list,muted)=>{if(!list.length)return;need(16);doc.setFont("times","bold");doc.setFontSize(14);doc.setTextColor(34,23,15);doc.text(pdfSafe(title),L,y);y+=2.5;doc.setDrawColor(34,23,15);doc.setLineWidth(.5);doc.line(L,y,Rr,y);y+=6;
+    list.forEach(([name,q,sub])=>{const lines=doc.splitTextToSize(pdfSafe(name),120);const h=lines.length*4.6+(sub?3.4:0)+2;need(h+1);
+      doc.setDrawColor(138,108,85);doc.setLineWidth(.35);doc.roundedRect(L,y-3.6,4.2,4.2,.7,.7);
+      doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(muted?110:34,muted?90:23,muted?75:15);doc.text(lines,L+8,y);
+      if(q){doc.text(pdfSafe(q),Rr,y,{align:"right"})}
+      let yy=y+(lines.length-1)*4.6;if(sub){doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(120,100,85);doc.text(pdfSafe(sub),L+8,yy+3.4);yy+=3.4}
+      y=yy+2.2;doc.setDrawColor(234,223,211);doc.setLineWidth(.25);doc.line(L+8,y,Rr,y);y+=4.8});y+=2};
+  ORDER.forEach(a=>section(a==="Hast du wahrscheinlich da"?"Vorrat prüfen":a,items.filter(i=>i.aisle===a).map(i=>[i.name,i.q||(i.open?"nach Bedarf":""),"für "+[...i.from].join(", ")]),a==="Hast du wahrscheinlich da"));
+  section("Eigene Artikel",ex.map(x=>[x.t,"",""]));
+  if(!items.length&&!ex.length){doc.setFont("helvetica","normal");doc.setFontSize(11);doc.text("Für diese Woche steht nichts auf der Liste.",L,y)}
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(138,108,85);doc.text(`Seite ${i} von ${n}`,Rr,290,{align:"right"});doc.text("Erstellt am "+today.toLocaleDateString("de-DE"),L,290)}
+  return doc;
+};
+$("#pdfList").addEventListener("click",async()=>{
+  const msg=$("#copyMsg");
+  if(!window.jspdf){msg.textContent="Der PDF-Baustein konnte nicht geladen werden. Bitte mit Internet erneut versuchen.";return}
+  const name=`einkaufsliste-kw${kw(weekDays()[0])}.pdf`;let blob;
+  try{blob=makePdf().output("blob")}catch(e){msg.textContent="Die PDF konnte nicht erstellt werden.";return}
+  let dl=null;try{dl=await window.claude?.use?.("downloads")}catch(e){}
+  if(dl){try{await dl.save({filename:name,data:blob});msg.textContent="PDF gespeichert. Du kannst sie jetzt öffnen und drucken."}catch(e){msg.textContent=e&&e.code==="declined"?"Speichern abgebrochen.":"Speichern ist hier gerade nicht möglich. Öffne das Kochbuch im Browser oder am Rechner."}return}
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  msg.textContent="PDF erstellt. Über Teilen kannst du sie drucken oder sichern.";setTimeout(()=>URL.revokeObjectURL(url),60000);
+});
 
 /* ---------- Ansichten ---------- */
 const show=(v,rid)=>{view=v;document.body.dataset.view=rid?"rezept":v;["rezepte","plan","einkauf"].forEach(x=>{$("#view-"+x).hidden=x!==v});$("#rfilter").style.display=v==="rezepte"?"contents":"none";RECIPES.forEach(r=>{document.getElementById(r.id).hidden=r.id!==rid});document.querySelectorAll(".tabs a,.dock a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})};
