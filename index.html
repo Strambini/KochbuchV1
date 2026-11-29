@@ -38,7 +38,7 @@ a{color:inherit}
 .stats{display:flex;gap:28px}
 .stats b{display:block;font:400 34px/1 "Young Serif",serif;color:var(--wheat)}
 .stats span{font-size:14px;color:#d8c5b0}
-.scene{position:relative;height:clamp(230px,32vw,380px);margin-top:24px}
+.scene{position:relative;height:clamp(200px,24vw,300px);margin-top:20px}
 .scene svg{position:absolute;inset:0;width:100%;height:100%}
 .feat{position:absolute;left:0;bottom:22px;background:#f8efe4;color:#22170f;border-radius:10px;padding:12px 16px;max-width:280px;text-decoration:none;box-shadow:0 6px 0 rgba(0,0,0,.25)}
 .feat small{display:block;color:#8a6c55;font-size:13px}
@@ -145,6 +145,46 @@ body[data-view=plan] .cover,body[data-view=einkauf] .cover{padding-bottom:28px}
 #copyBox{width:100%;height:160px;margin-top:8px;font:14px/1.4 Figtree,sans-serif;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px}
 .emptybox{border:2px dashed var(--line);border-radius:12px;padding:28px;color:var(--soft)}
 .emptybox a{font-weight:700;color:var(--ink)}
+.toc{padding-top:clamp(20px,3vw,40px)}
+.cgroup{margin-bottom:28px}
+.cgroup h2{font-size:clamp(24px,3vw,30px);margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.cgroup h2 small{font:600 14px Figtree,sans-serif;color:var(--soft)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
+.ccat{font-size:13px;font-weight:700;color:var(--red);margin-bottom:4px}
+.crow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,290px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;scrollbar-width:thin}
+.card{scroll-snap-align:start;border-radius:18px;background:var(--card);overflow:hidden;text-decoration:none;color:var(--ink);border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.thumb{aspect-ratio:16/9;background:#3b2416;position:relative}
+.thumb svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.thumb .tg{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.thumb .tg span{background:rgba(255,255,255,.92);color:#22170f;font-size:12px;font-weight:700;padding:3px 9px;border-radius:12px}
+.cb{padding:12px 14px 14px}
+.cb strong{display:block;font:400 18px/1.2 "Young Serif",serif;margin-bottom:8px;min-height:2.4em}
+.cm{display:flex;gap:14px;font-size:14px;color:var(--soft);flex-wrap:wrap}
+.cm span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.cm svg,.dock svg,.back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rban{aspect-ratio:1200/380;max-height:340px;width:100%;background:#3b2416;border-radius:18px;overflow:hidden;position:relative;margin-bottom:22px}
+.rban svg{position:absolute;inset:0;width:100%;height:100%}
+.back{display:inline-flex;align-items:center;gap:4px;height:44px;padding:0 14px 0 8px;border-radius:22px;background:var(--card);border:1px solid var(--line);text-decoration:none;font-weight:600;margin-bottom:16px}
+.rec{border-top:0}
+body[data-view=rezept] .cover,body[data-view=rezept] #inhalt,body[data-view=rezept] #rfilter{display:none!important}
+.dock{display:none}
+@media(max-width:900px){
+.dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:26px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px}
+.dock a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:20px;text-decoration:none;font-size:12px;font-weight:600;color:var(--soft)}
+.dock svg{width:24px;height:24px}
+.dock a[aria-current=page]{color:var(--ink);background:color-mix(in srgb,var(--wheat) 26%,transparent)}
+.dock b{position:absolute;top:4px;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:11px;line-height:18px;min-width:18px;padding:0 5px;border-radius:9px}
+.dock b:empty{display:none}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+.tabs{display:none}
+#chips{flex-wrap:nowrap!important;overflow-x:auto;margin:0 calc(-1*max(5vw,16px));padding:0 max(5vw,16px);scrollbar-width:none}#chips .chip{flex:none}
+#q{max-width:none}
+body:not([data-view=rezepte]) .bar{display:none}
+.cover h1{font-size:36px}.cover p{font-size:15px}.stats{display:none}
+.scene{height:170px;margin-top:6px}.feat{display:none!important}.cover p{display:none}.cover{padding-top:max(22px,env(safe-area-inset-top))}
+.foot{display:none}
+}
 .foot{background:var(--cover);color:var(--coverInk)}
 .foot h2{font-size:32px}
 .foot p{max-width:62ch;color:#e6d6c4}
@@ -181,13 +221,7 @@ body[data-view=plan] .cover,body[data-view=einkauf] .cover{padding-bottom:28px}
 
 <div id="view-rezepte">
 <section class="band toc" id="inhalt">
-  <div class="wrap">
-    <h2>Inhalt</h2>
-    <table>
-      <thead><tr><th>Rezept</th><th class="hide">Kategorie</th><th class="n">Zeit</th><th class="n hide">Ergibt</th></tr></thead>
-      <tbody id="toc"></tbody>
-    </table>
-  </div>
+  <div class="wrap" id="cards"></div>
 </section>
 
 <main id="recipes"></main>
@@ -227,6 +261,12 @@ body[data-view=plan] .cover,body[data-view=einkauf] .cover{padding-bottom:28px}
   </div>
 </section>
 
+<nav class="dock" aria-label="App-Navigation">
+  <a href="#rezepte" data-v="rezepte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5zM13 4h5.5c.8 0 1.5.7 1.5 1.5v12c0 .8-.7 1.5-1.5 1.5H13z"/></svg><span>Rezepte</span></a>
+  <a href="#suche" data-v="suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span>Suchen</span></a>
+  <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17h3"/></svg><span>Meine Woche</span></a>
+  <a href="#einkauf" data-v="einkauf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 10.5c.1.6.7 1 1.3 1h8.6c.6 0 1.1-.4 1.3-1L20.5 8H6.4"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg><span>Einkaufen</span><b id="shopCount2"></b></a>
+</nav>
 <footer class="band foot">
   <div class="wrap">
     <div>
@@ -459,6 +499,9 @@ ${Array.from({length:60},(_,i)=>{const s=(i*7919)%997;const a=s/997*6.283,r=((s*
 /* Generic plate for future recipes without own art */
 const plateSVG=(c="#d23b26")=>`<svg viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect y="330" width="1200" height="50" fill="#2a170c"/><ellipse cx="600" cy="320" rx="300" ry="40" fill="#1c0f07" opacity=".6"/><ellipse cx="600" cy="290" rx="300" ry="70" fill="#f3ebe2"/><ellipse cx="600" cy="284" rx="220" ry="46" fill="#e3d7c8"/><ellipse cx="600" cy="276" rx="170" ry="34" fill="${c}"/>${[0,1,2,3,4,5].map(i=>`<ellipse cx="${500+i*38}" cy="${272+(i%2)*10}" rx="12" ry="8" fill="#f1d38a"/>`).join("")}${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${480+i*34}" cy="${266+(i%3)*8}" r="7" fill="#7cb873"/>`).join('')}</svg>`;
 
+const artOf=r=>({brot:breadSVG,quiche:quicheSVG}[r.art]||plateSVG)(r.color);
+const thumb=r=>artOf(r).replace('viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice"','viewBox="250 50 700 330" preserveAspectRatio="xMidYMax meet"');
+const IC={clock:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',chef:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14M6 11h12M7 4l2 4M17 4l-2 4M12 3v5"/></svg>',back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'};
 const feat=RECIPES[RECIPES.length-1];
 $("#scene").innerHTML=({brot:breadSVG,quiche:quicheSVG}[feat.art]||plateSVG)(feat.color)+`<a class="feat" href="#${esc(feat.id)}"><small>Zuletzt hinzugefügt</small><strong>${esc(feat.title)}</strong></a>`;
 $("#stats").innerHTML=`<div><b>${RECIPES.length}</b><span>${RECIPES.length===1?"Rezept":"Rezepte"}</span></div><div><b>${cats.length}</b><span>${cats.length===1?"Kategorie":"Kategorien"}</span></div>`;
@@ -491,7 +534,9 @@ const planHTML=(r,start)=>{
 $("#recipes").innerHTML=RECIPES.map(r=>{
   scales[r.id]=store.get("kb-n-"+r.id,r.yield.n);
   const vegan=r.tags.some(t=>/veg/i.test(t));
-  return `<article class="band rec" id="${esc(r.id)}" data-cat="${esc(r.category)}"><div class="wrap">
+  return `<article class="band rec" id="${esc(r.id)}" data-cat="${esc(r.category)}" hidden><div class="wrap">
+  <a class="back" href="#rezepte">${IC.back}Alle Rezepte</a>
+  <div class="rban">${artOf(r)}</div>
   <div class="rhead"><div><div class="cat">${esc(r.category)}</div><h2>${esc(r.title)}</h2>
   <p class="intro">${esc(r.intro)}</p></div>
   <div>${r.tags.map(t=>`<span class="tag ${/veg/i.test(t)?"v":""}">${esc(t)}</span>`).join('')}</div></div>
@@ -515,8 +560,10 @@ const filter=()=>{
   const q=$("#q").value.trim().toLowerCase();
   const hit=r=>(cat==="Alle"||r.category===cat)&&(!q||[r.title,r.category,...r.tags,...r.ingredients.flatMap(g=>g.items.map(i=>i[2]))].join(" ").toLowerCase().includes(q));
   const list=RECIPES.filter(hit);
-  $("#toc").innerHTML=list.length?list.map(r=>`<tr><td><a href="#${esc(r.id)}">${esc(r.title)}</a><div>${r.tags.map(t=>`<span class="tag ${/veg/i.test(t)?"v":""}">${esc(t)}</span>`).join('')}</div></td><td class="hide">${esc(r.category)}</td><td class="n">${esc(r.time.total)}</td><td class="n hide">${esc(yieldTxt(r,r.yield.n))}</td></tr>`).join(''):`<tr><td colspan="4" class="empty">Kein Rezept passt zu deiner Suche.</td></tr>`;
-  RECIPES.forEach(r=>{document.getElementById(r.id).hidden=!hit(r)});
+  const card=r=>`<a class="card" href="#${esc(r.id)}"><div class="thumb">${thumb(r)}<div class="tg">${r.tags.slice(0,2).map(t=>`<span>${esc(t)}</span>`).join("")}</div></div><div class="cb"><div class="ccat">${esc(r.category)}</div><strong>${esc(r.title)}</strong><div class="cm"><span>${IC.clock}${esc(r.time.total)}</span><span>${IC.chef}${esc(r.level)}</span></div></div></a>`;
+  const groups=cats.map(c=>[c,list.filter(r=>r.category===c)]).filter(g=>g[1].length);
+  const many=RECIPES.length>8&&cat==="Alle"&&!q;
+  $("#cards").innerHTML=!list.length?`<div class="emptybox">Kein Rezept passt zu deiner Suche.</div>`:!many?`<section class="cgroup"><h2>${cat==="Alle"?(q?"Suchergebnisse":"Alle Rezepte"):esc(cat)}<small>${list.length} ${list.length===1?"Rezept":"Rezepte"}</small></h2><div class="cgrid">${list.map(card).join("")}</div></section>`:groups.map(([c,l])=>`<section class="cgroup"><h2>${esc(c)}<small>${l.length} ${l.length===1?"Rezept":"Rezepte"}</small></h2><div class="crow">${l.map(card).join("")}</div></section>`).join("");
 };
 filter();
 
@@ -626,7 +673,7 @@ const renderShop=()=>{
   const wkk=wkKey();const items=buildList();const checked=new Set(state.checked[wkk]||[]);const extras=state.extras[wkk]||[];
   const all=items.filter(i=>i.aisle!=="Hast du wahrscheinlich da");
   const total=all.length+extras.length,done=all.filter(i=>checked.has(i.key)).length+extras.filter(x=>x.done).length;
-  const open=total-done;$("#shopCount").textContent=open?String(open):"";
+  const open=total-done;$("#shopCount").textContent=$("#shopCount2").textContent=open?String(open):"";
   $("#shopBar").style.width=total?(done/total*100)+"%":"0";
   $("#shopProg").textContent=total?`${done} von ${total} erledigt`:"Noch nichts auf der Liste";
   if(!items.length&&!extras.length){$("#shop").innerHTML=`<div class="emptybox">Für diese Woche ist noch nichts geplant. Leg im <a href="#plan">Wochenplan</a> Rezepte auf die Tage, dann erscheint hier die Einkaufsliste.</div>`;return}
@@ -662,9 +709,14 @@ document.addEventListener("change",e=>{
 $("#extraForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#extra").value.trim().slice(0,80);if(!v)return;(state.extras[wkKey()]=state.extras[wkKey()]||[]).push({t:v,done:false});$("#extra").value="";save()});
 
 /* ---------- Ansichten ---------- */
-const show=v=>{view=v;document.body.dataset.view=v;["rezepte","plan","einkauf"].forEach(x=>{$("#view-"+x).hidden=x!==v});$("#rfilter").style.display=v==="rezepte"?"contents":"none";document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})};
+const show=(v,rid)=>{view=v;document.body.dataset.view=rid?"rezept":v;["rezepte","plan","einkauf"].forEach(x=>{$("#view-"+x).hidden=x!==v});$("#rfilter").style.display=v==="rezepte"?"contents":"none";RECIPES.forEach(r=>{document.getElementById(r.id).hidden=r.id!==rid});document.querySelectorAll(".tabs a,.dock a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})};
 
-const go=()=>{const h=location.hash.slice(1);if(h==="plan"||h==="einkauf"){show(h);window.scrollTo(0,0);return}show("rezepte");if(!h||h==="rezepte")return;const id=h;const el=document.getElementById(id);if(el&&el.hidden){cat="Alle";$("#q").value="";document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.c==="Alle"));filter()}if(el)el.scrollIntoView()};
+const go=()=>{const h=location.hash.slice(1);
+  if(h==="plan"||h==="einkauf"){show(h);window.scrollTo(0,0);return}
+  if(R(h)){show("rezepte",h);window.scrollTo(0,0);return}
+  show("rezepte");
+  if(h==="suche"){const q=$("#q");window.scrollTo(0,$(".bar").offsetTop);q.focus();return}
+  window.scrollTo(0,0)};
 window.addEventListener("hashchange",go);go();
 $("#expData").addEventListener("click",()=>{const b=new Blob([JSON.stringify(state,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="kochbuch-daten-"+iso(today)+".json";document.body.appendChild(a);a.click();a.remove();$("#bkMsg").textContent="Sicherung gespeichert."});
 $("#impData").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d.plan!=="object")throw 0;state={plan:d.plan||{},checked:d.checked||{},extras:d.extras||{},updated:Date.now()};save();$("#bkMsg").textContent="Daten geladen."}catch(err){$("#bkMsg").textContent="Die Datei ist keine gültige Kochbuch-Sicherung."}e.target.value=""});
