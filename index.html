@@ -194,6 +194,10 @@ body[data-view=plan] .cover,body[data-view=einkauf] .cover{padding-bottom:28px}
 .cm svg,.dock svg,.back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .rban{aspect-ratio:1200/380;max-height:340px;width:100%;background:#3b2416;border-radius:18px;overflow:hidden;position:relative;margin-bottom:22px}
 .rban svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:600px){.rban{aspect-ratio:16/10}}
+.phacts{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;z-index:2}
+.phbtn{display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:22px;background:rgba(255,255,255,.94);color:#22170f;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.phbtn.rm{background:rgba(34,23,15,.8);color:#fff}
 .back{display:inline-flex;align-items:center;gap:4px;height:44px;padding:0 14px 0 8px;border-radius:22px;background:var(--card);border:1px solid var(--line);text-decoration:none;font-weight:600;margin-bottom:16px}
 .rec{border-top:0}
 body[data-view=rezept] .cover,body[data-view=rezept] #inhalt,body[data-view=rezept] #rfilter{display:none!important}
@@ -533,7 +537,15 @@ ${Array.from({length:60},(_,i)=>{const s=(i*7919)%997;const a=s/997*6.283,r=((s*
 const plateSVG=(c="#d23b26")=>`<svg viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect y="330" width="1200" height="50" fill="#2a170c"/><ellipse cx="600" cy="320" rx="300" ry="40" fill="#1c0f07" opacity=".6"/><ellipse cx="600" cy="290" rx="300" ry="70" fill="#f3ebe2"/><ellipse cx="600" cy="284" rx="220" ry="46" fill="#e3d7c8"/><ellipse cx="600" cy="276" rx="170" ry="34" fill="${c}"/>${[0,1,2,3,4,5].map(i=>`<ellipse cx="${500+i*38}" cy="${272+(i%2)*10}" rx="12" ry="8" fill="#f1d38a"/>`).join("")}${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${480+i*34}" cy="${266+(i%3)*8}" r="7" fill="#7cb873"/>`).join('')}</svg>`;
 
 const artOf=r=>({brot:breadSVG,quiche:quicheSVG}[r.art]||plateSVG)(r.color);
-const thumb=r=>artOf(r).replace('viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice"','viewBox="250 50 700 330" preserveAspectRatio="xMidYMax meet"');
+/* ---------- Eigene Fotos (auf dem Gerät gespeichert) ---------- */
+const PHOTOS={};
+const idb=()=>new Promise((res,rej)=>{try{const q=indexedDB.open("kb-photos",1);q.onupgradeneeded=()=>q.result.createObjectStore("p");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});
+const idbDo=(mode,fn)=>idb().then(db=>new Promise((res,rej)=>{const t=db.transaction("p",mode);const st=t.objectStore("p");const r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
+const photoImg=r=>`<img src="${PHOTOS[r.id]}" alt="Foto: ${esc(r.title)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`;
+const banHTML=r=>PHOTOS[r.id]?photoImg(r):artOf(r);
+const resize=file=>new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const m=1400,k=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),"image/jpeg",.85)};img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u});
+const thumbArt=r=>artOf(r).replace('viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice"','viewBox="250 50 700 330" preserveAspectRatio="xMidYMax meet"');
+const thumb=r=>PHOTOS[r.id]?photoImg(r):thumbArt(r);
 const IC={clock:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',chef:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14M6 11h12M7 4l2 4M17 4l-2 4M12 3v5"/></svg>',back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'};
 const feat=RECIPES[RECIPES.length-1];
 $("#scene").innerHTML=({brot:breadSVG,quiche:quicheSVG}[feat.art]||plateSVG)(feat.color)+`<a class="feat" href="#${esc(feat.id)}"><small>Zuletzt hinzugefügt</small><strong>${esc(feat.title)}</strong></a>`;
@@ -569,7 +581,7 @@ $("#recipes").innerHTML=RECIPES.map(r=>{
   const vegan=r.tags.some(t=>/veg/i.test(t));
   return `<article class="band rec" id="${esc(r.id)}" data-cat="${esc(r.category)}" hidden><div class="wrap">
   <a class="back" href="#rezepte">${IC.back}Alle Rezepte</a>
-  <div class="rban">${artOf(r)}</div>
+  <div class="rban" id="ban-${esc(r.id)}">${banHTML(r)}<div class="phacts"><label class="phbtn">${PHOTOS[r.id]?"Foto ändern":"Foto hinzufügen"}<input type="file" accept="image/*" data-photo="${esc(r.id)}" hidden></label></div></div><p class="hint" id="phm-${esc(r.id)}" aria-live="polite"></p>
   <div class="rhead"><div><div class="cat">${esc(r.category)}</div><h2>${esc(r.title)}</h2>
   <p class="intro">${esc(r.intro)}</p></div>
   <div>${r.tags.map(t=>`<span class="tag ${/veg/i.test(t)?"v":""}">${esc(t)}</span>`).join('')}</div></div>
@@ -830,6 +842,14 @@ $("#pdfList").addEventListener("click",async()=>{
   msg.textContent="PDF erstellt. Über Teilen kannst du sie drucken oder sichern.";setTimeout(()=>URL.revokeObjectURL(url),60000);
 });
 
+
+/* Fotos: laden, hinzufügen, entfernen */
+const refreshPhoto=id=>{const r=R(id);const b=$("#ban-"+id);if(b)b.innerHTML=banHTML(r)+`<div class="phacts">${PHOTOS[id]?`<button type="button" class="phbtn rm" data-phrm="${esc(id)}">Entfernen</button>`:""}<label class="phbtn">${PHOTOS[id]?"Foto ändern":"Foto hinzufügen"}<input type="file" accept="image/*" data-photo="${esc(id)}" hidden></label></div>`;filter()};
+idbDo("readonly",st=>st.getAll()).then(()=>idbDo("readonly",st=>st.getAllKeys())).then(async keys=>{for(const k of keys||[]){const b=await idbDo("readonly",st=>st.get(k));if(b&&R(k)){PHOTOS[k]=URL.createObjectURL(b);refreshPhoto(k)}}}).catch(()=>{});
+document.addEventListener("change",async e=>{const t=e.target;if(!t.matches("[data-photo]"))return;const id=t.dataset.photo,f=t.files[0];t.value="";if(!f)return;const m=$("#phm-"+id);m.textContent="Foto wird gespeichert …";
+  try{const b=await resize(f);try{await idbDo("readwrite",st=>st.put(b,id));m.textContent="Foto gespeichert. Es ersetzt jetzt die Zeichnung."}catch(err){m.textContent="Foto angezeigt, konnte auf diesem Gerät aber nicht dauerhaft gespeichert werden."}
+    if(PHOTOS[id])URL.revokeObjectURL(PHOTOS[id]);PHOTOS[id]=URL.createObjectURL(b);refreshPhoto(id)}catch(err){m.textContent="Dieses Bild konnte nicht gelesen werden."}});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-phrm]");if(!b)return;const id=b.dataset.phrm;try{await idbDo("readwrite",st=>st.delete(id))}catch(err){}if(PHOTOS[id])URL.revokeObjectURL(PHOTOS[id]);delete PHOTOS[id];refreshPhoto(id);$("#phm-"+id).textContent="Foto entfernt."});
 /* ---------- Ansichten ---------- */
 const show=(v,rid)=>{view=v;document.body.dataset.view=rid?"rezept":v;["rezepte","plan","einkauf"].forEach(x=>{$("#view-"+x).hidden=x!==v});$("#rfilter").style.display=v==="rezepte"?"contents":"none";RECIPES.forEach(r=>{document.getElementById(r.id).hidden=r.id!==rid});document.querySelectorAll(".tabs a,.dock a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})};
 
