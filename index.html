@@ -161,6 +161,14 @@ body[data-view=plan] .cover,body[data-view=einkauf] .cover{padding-bottom:28px}
 .total em{display:block;font-style:normal;font-weight:700;color:var(--red);margin-top:4px}
 .total small{display:block;font-size:13px;color:var(--soft);margin-top:6px}
 @media(max-width:600px){.pr small{display:none}.pr{min-width:70px}.item .q{font-size:14px}}
+#extraAisle{margin-top:8px;width:100%;font:inherit;font-size:16px;height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px}
+.ord{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.ord summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.ord ol{list-style:none;margin:6px 0 0;padding:0;counter-reset:o}
+.ord li{counter-increment:o;display:grid;grid-template-columns:minmax(0,1fr) 40px 40px;align-items:center;gap:4px;padding:3px 0;border-bottom:1px solid var(--line)}
+.ord li span::before{content:counter(o) ". ";color:var(--soft)}
+.ord li button{height:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.ord li button:disabled{opacity:.3;cursor:default}
 .pdfbtn{width:100%;margin-top:16px;display:flex;align-items:center;justify-content:center}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 #copyBox{width:100%;height:160px;margin-top:8px;font:14px/1.4 Figtree,sans-serif;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px}
@@ -272,7 +280,8 @@ body:not([data-view=rezepte]) .bar{display:none}
       <aside class="sum">
         <div class="total" id="shopSum"></div>
         <div class="meter"><div id="shopBar"></div></div><p id="shopProg"></p>
-        <form id="extraForm" class="extra"><label for="extra">Eigener Artikel</label><div><input id="extra" type="text" placeholder="z. B. Spülmittel" autocomplete="off"><button type="submit" class="chip on">Hinzufügen</button></div></form>
+        <form id="extraForm" class="extra"><label for="extra">Eigener Artikel</label><div><input id="extra" type="text" placeholder="z. B. Spülmittel" autocomplete="off"><button type="submit" class="chip on">Hinzufügen</button></div><select id="extraAisle" aria-label="Abteilung"><option value="">Abteilung automatisch erkennen</option></select></form>
+        <details class="ord"><summary>Reihenfolge im Markt anpassen</summary><p class="hint">Sortiere die Abteilungen so, wie du durch deinen Edeka läufst.</p><ol id="ordList"></ol></details>
         <button type="button" class="chip on pdfbtn" id="pdfList">Als PDF zum Drucken</button>
         <div class="acts"><button type="button" class="chip" id="copyList">Liste kopieren</button><button type="button" class="chip" id="resetList">Haken zurücksetzen</button></div>
         <p class="hint" id="copyMsg" aria-live="polite"></p>
@@ -612,9 +621,9 @@ document.addEventListener("input",e=>{
 });
 
 /* ---------- App-Zustand: Wochenplan & Einkaufsliste ---------- */
-let state={plan:{},checked:{},extras:{},prices:{},updated:0};
+let state={plan:{},checked:{},extras:{},prices:{},order:[],updated:0};
 let wk=0,view="rezepte";
-const loadLocal=()=>{const v=store.get("kb-app",null);if(v&&typeof v==="object")state={plan:v.plan||{},checked:v.checked||{},extras:v.extras||{},prices:v.prices||{},updated:v.updated||0}};
+const loadLocal=()=>{const v=store.get("kb-app",null);if(v&&typeof v==="object")state={plan:v.plan||{},checked:v.checked||{},extras:v.extras||{},prices:v.prices||{},order:v.order||[],updated:v.updated||0}};
 loadLocal();
 let ref=null,writing=false,dirty=false,timer=null,synced=false;
 const setSync=(txt,ok)=>["#sync1","#sync2"].forEach(id=>{const e=$(id);e.textContent=txt;e.classList.toggle("ok",!!ok)});
@@ -638,7 +647,7 @@ const save=()=>{state.updated=Date.now();store.set("kb-app",state);dirty=true;cl
       const d=snap.exists?snap.data():null;
       if(!d){if(state.updated){dirty=true;flush()}else if(synced)setSync("In deinem Claude-Konto gespeichert, auf allen Geräten gleich.",true);return}
       if(dirty||writing)return;
-      if((d.updated||0)>=state.updated){state={plan:{...(d.plan||{})},checked:{...(d.checked||{})},extras:{...(d.extras||{})},prices:{...(d.prices||{})},updated:d.updated||0};store.set("kb-app",state);renderApp()}
+      if((d.updated||0)>=state.updated){state={plan:{...(d.plan||{})},checked:{...(d.checked||{})},extras:{...(d.extras||{})},prices:{...(d.prices||{})},order:Array.isArray(d.order)?[...d.order]:[],updated:d.updated||0};store.set("kb-app",state);renderApp()}
       else{dirty=true;flush()}
       if(synced)setSync("In deinem Claude-Konto gespeichert, auf allen Geräten gleich.",true);
     },()=>{clearTimeout(t);setSync("Konto-Speicher gerade nicht erreichbar. Änderungen bleiben in diesem Browser.",false)});
@@ -654,16 +663,24 @@ const stepFor=r=>r.yield.n>=4?1:.5;
 /* Einkaufsliste: Zutaten zusammenfassen */
 const ALIAS={"ei":"eier"};
 const AISLES=[
-  ["Hast du wahrscheinlich da",/^salz|pfeffer|(^|\s)wasser|fett für|mehl für|starter/],
+  ["Hast du wahrscheinlich da",/^salz|^pfeffer|salz und pfeffer|^(lauwarmes )?wasser|fett für|mehl für|starter/],
+  ["Drogerie & Haushalt",/spül|toiletten|klopapier|zahnpasta|zahnbürste|shampoo|seife|duschgel|waschmittel|weichspüler|müll|küchenrolle|taschentücher|deo|schwamm|alufolie|frischhaltefolie|backpapier|batterie|reiniger|windel|kerze/],
+  ["Brot & Backwaren",/brot|brötchen|toast|baguette|croissant|laugen|kuchen/],
+  ["Fleisch & Wurst",/fleisch|hack|wurst|schinken|salami|hähnchen|huhn|pute|rind|schwein|speck|lachs|fisch|garnele|aufschnitt/],
+  ["Tiefkühl",/tiefkühl|^tk |pizza|eiscreme|pommes|^eis$|spinat, tk|erbsen tk/],
   ["Obst & Gemüse",/paprika|zwiebel|knoblauch|tomaten(?!mark)|kartoffel|karotte|möhre|zitrone|limette|koriander(?!,? gemahlen)|petersilie|basilikum|ingwer|salat|gurke|zucchini|aubergine|pilz|spinat|apfel|banane|lauch|chili|kräuter/],
   ["Kühlregal",/butter|(^|\s)eier?$|käse|crème|creme|sahne|(?<!kokos)milch|joghurt|quark|mascarpone|schmand|hefe/],
   ["Backen & Trockenwaren",/mehl|zucker|backpulver|stärke|vanille|reis|nudel|linsen|haferflocken/],
   ["Gewürze",/kreuzkümmel|cumin|kardamom|curry|gemahlen|zimt|paprikapulver|oregano|thymian|lorbeer/],
   ["Konserven & Gläser",/ajvar|tomatenmark|passiert|dose|brühe|senf|ketchup|öl$|(^|\s)öl|essig|kokosmilch|kichererbsen|bohnen|mais/],
-  ["Getränke",/mineralwasser|wein|bier|saft/]
+  ["Getränke",/mineralwasser|wasser|wein|bier|saft|cola|limo|sprudel|kaffee|tee$|^tee|schorle|sekt/],
+  ["Süßes & Snacks",/schoko|chips|keks|gummi|bonbon|nüsse|riegel|süß|kekse|popcorn|müsli/]
 ];
 const aisleOf=k=>(AISLES.find(a=>a[1].test(k))||["Sonstiges"])[0];
-const ORDER=["Obst & Gemüse","Kühlregal","Backen & Trockenwaren","Gewürze","Konserven & Gläser","Getränke","Sonstiges","Hast du wahrscheinlich da"];
+const DEF_ORDER=["Obst & Gemüse","Brot & Backwaren","Fleisch & Wurst","Kühlregal","Tiefkühl","Backen & Trockenwaren","Gewürze","Konserven & Gläser","Süßes & Snacks","Getränke","Drogerie & Haushalt","Sonstiges"];
+const orderNow=()=>{const o=(state.order||[]).filter(a=>DEF_ORDER.includes(a));DEF_ORDER.forEach(a=>{if(!o.includes(a))o.push(a)});return o};
+let ORDER=[];const syncOrder=()=>{ORDER=[...orderNow(),"Hast du wahrscheinlich da"]};syncOrder();
+const exAisle=x=>x.a&&DEF_ORDER.includes(x.a)?x.a:aisleOf(x.t.toLowerCase());
 const qtyTxt=(q,u)=>{if(u==="g"&&q>=1000)return String(Math.round(q/100)/10).replace(".",",")+" kg";if(u==="ml"&&q>=1000)return String(Math.round(q/100)/10).replace(".",",")+" l";if(!u)q=Math.ceil(q-.01);return fmt(q,u)};
 const buildList=()=>{
   const map=new Map();
@@ -725,18 +742,22 @@ const renderShop=()=>{
   $("#shopProg").textContent=total?`${done} von ${total} erledigt`:"Noch nichts auf der Liste";
   const t=totals(items);$("#shopSum").innerHTML=items.length?`<span>Summe ${t.est?"ca. ":""}</span><b>${eur(t.sum)}</b>${t.save>0?`<em>Du sparst ${eur(t.save)} durch Angebote</em>`:""}${t.unknown?`<small>${t.unknown} Artikel ohne Preis</small>`:""}<small>Schätzwerte sind mit „ca.“ markiert. Tippe auf einen Preis, um deinen Edeka-Preis oder ein Angebot einzutragen.</small>`:"";
   if(!items.length&&!extras.length){$("#shop").innerHTML=`<div class="emptybox">Für diese Woche ist noch nichts geplant. Leg im <a href="#plan">Wochenplan</a> Rezepte auf die Tage, dann erscheint hier die Einkaufsliste.</div>`;return}
-  const groups=ORDER.map(a=>[a,items.filter(i=>i.aisle===a).sort((x,y)=>checked.has(x.key)-checked.has(y.key)||x.name.localeCompare(y.name,"de"))]).filter(g=>g[1].length);
-  $("#shop").innerHTML=groups.map(([a,list])=>`<section class="aisle"><h3>${esc(a)}</h3>${list.map(i=>{const vor=a==="Hast du wahrscheinlich da";const pr=vor?null:priceOf(i);const o=state.prices[i.key]||{};const k=esc(i.key);
+  syncOrder();renderOrder();
+  const exAt=a=>extras.map((x,i)=>({x,i})).filter(o=>exAisle(o.x)===a).sort((p,q)=>p.x.done-q.x.done);
+  const exHTML=({x,i})=>`<div class="item ${x.done?"done":""}"><label class="ck"><input type="checkbox" data-ex="${i}" ${x.done?"checked":""}><span class="nm">${esc(x.t)}<span class="for">eigener Artikel</span></span></label><span></span><button type="button" class="del" data-exdel="${i}" aria-label="Löschen">×</button></div>`;
+  const groups=ORDER.map(a=>[a,items.filter(i=>i.aisle===a).sort((x,y)=>checked.has(x.key)-checked.has(y.key)||x.name.localeCompare(y.name,"de")),exAt(a)]).filter(g=>g[1].length||g[2].length);
+  $("#shop").innerHTML=groups.map(([a,list,exl])=>`<section class="aisle"><h3>${esc(a)}</h3>${exl.map(exHTML).join("")}${list.map(i=>{const vor=a==="Hast du wahrscheinlich da";const pr=vor?null:priceOf(i);const o=state.prices[i.key]||{};const k=esc(i.key);
     return `<div class="item ${checked.has(i.key)?"done":""}"><label class="ck"><input type="checkbox" data-key="${k}" ${checked.has(i.key)?"checked":""}><span class="nm">${esc(i.name)}<span class="for">für ${esc([...i.from].join(", "))}</span></span></label><span class="q">${esc(i.q||(i.open?"nach Bedarf":""))}</span>${vor?"<span></span>":`<button type="button" class="pr ${pr.deal?"deal":""} ${pr.own?"":"est"}" data-pr="${k}" aria-label="Preis ändern">${pr.pay==null?"Preis?":(pr.own?"":"ca. ")+eur(pr.pay)}${pr.deal?`<s>${eur(pr.reg)}</s>`:""}<small>${pr.deal?"Angebot"+(pr.until?" bis "+esc(pr.until.slice(8,10)+"."+pr.until.slice(5,7)+"."):""):esc(pr.label)}</small></button>`}</div>
-    ${vor?"":`<form class="pe" data-pe="${k}" hidden><label>Normalpreis <input type="text" inputmode="decimal" name="p" value="${pr.reg!=null?String(pr.reg).replace(".",","):""}" placeholder="0,00"> €</label><label class="dl"><input type="checkbox" name="deal" ${o.deal?"checked":""}> Angebot</label><label>Aktionspreis <input type="text" inputmode="decimal" name="dp" value="${typeof o.dp==="number"?String(o.dp).replace(".",","):""}" placeholder="0,00"> €</label><label>gültig bis <input type="date" name="until" value="${esc(o.until||"")}"></label><div class="pa"><button type="submit" class="chip on">Speichern</button>${state.prices[i.key]?`<button type="button" class="chip" data-prreset="${k}">Schätzwert</button>`:""}</div></form>`}`}).join("")}</section>`).join("")
-   +(extras.length?`<section class="aisle"><h3>Eigene Artikel</h3>${extras.map((x,i)=>`<label class="item ${x.done?"done":""}"><input type="checkbox" data-ex="${i}" ${x.done?"checked":""}><span class="nm">${esc(x.t)}</span><button type="button" class="del" data-exdel="${i}" aria-label="Löschen">×</button></label>`).join("")}</section>`:"");
+    ${vor?"":`<form class="pe" data-pe="${k}" hidden><label>Normalpreis <input type="text" inputmode="decimal" name="p" value="${pr.reg!=null?String(pr.reg).replace(".",","):""}" placeholder="0,00"> €</label><label class="dl"><input type="checkbox" name="deal" ${o.deal?"checked":""}> Angebot</label><label>Aktionspreis <input type="text" inputmode="decimal" name="dp" value="${typeof o.dp==="number"?String(o.dp).replace(".",","):""}" placeholder="0,00"> €</label><label>gültig bis <input type="date" name="until" value="${esc(o.until||"")}"></label><div class="pa"><button type="submit" class="chip on">Speichern</button>${state.prices[i.key]?`<button type="button" class="chip" data-prreset="${k}">Schätzwert</button>`:""}</div></form>`}`}).join("")}</section>`).join("");
 };
+function renderOrder(){const el=$("#ordList");if(!el)return;const o=orderNow();el.innerHTML=o.map((a,i)=>`<li><span>${esc(a)}</span><button type="button" data-mv="-1" data-i="${i}" aria-label="${esc(a)} nach oben" ${i?"":"disabled"}>↑</button><button type="button" data-mv="1" data-i="${i}" aria-label="${esc(a)} nach unten" ${i<o.length-1?"":"disabled"}>↓</button></li>`).join("")}
 const renderApp=()=>{renderPlan();renderShop()};
 renderApp();
 
 const listText=()=>{const wkk=wkKey();const checked=new Set(state.checked[wkk]||[]);const items=buildList().filter(i=>!checked.has(i.key)&&i.aisle!=="Hast du wahrscheinlich da");
-  const lines=[`Einkaufsliste ${rangeTxt(weekDays())}`];ORDER.forEach(a=>{const l=items.filter(i=>i.aisle===a);if(l.length){lines.push("",a+":");l.forEach(i=>lines.push("- "+(i.q?i.q+" ":"")+i.name))}});
-  const ex=(state.extras[wkk]||[]).filter(x=>!x.done);if(ex.length){lines.push("","Eigene Artikel:");ex.forEach(x=>lines.push("- "+x.t))}return lines.join("\n")};
+  const lines=[`Einkaufsliste ${rangeTxt(weekDays())}`];const ex=(state.extras[wkk]||[]).filter(x=>!x.done);
+  ORDER.forEach(a=>{const l=items.filter(i=>i.aisle===a);const e=ex.filter(x=>exAisle(x)===a);if(l.length||e.length){lines.push("",a+":");e.forEach(x=>lines.push("- "+x.t));l.forEach(i=>lines.push("- "+(i.q?i.q+" ":"")+i.name))}});
+  return lines.join("\n")};
 
 document.addEventListener("click",e=>{
   const t=e.target;let b;
@@ -756,7 +777,9 @@ document.addEventListener("change",e=>{
   if(t.matches("[data-key]")){const wkk=wkKey();const c=new Set(state.checked[wkk]||[]);t.checked?c.add(t.dataset.key):c.delete(t.dataset.key);state.checked[wkk]=[...c];save()}
   if(t.matches("[data-ex]")){state.extras[wkKey()][+t.dataset.ex].done=t.checked;save()}
 });
-$("#extraForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#extra").value.trim().slice(0,80);if(!v)return;(state.extras[wkKey()]=state.extras[wkKey()]||[]).push({t:v,done:false});$("#extra").value="";save()});
+$("#extraAisle").innerHTML+=DEF_ORDER.map(a=>`<option>${esc(a)}</option>`).join("");
+$("#extraForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#extra").value.trim().slice(0,80);if(!v)return;const it={t:v,done:false};const a=$("#extraAisle").value;if(a)it.a=a;(state.extras[wkKey()]=state.extras[wkKey()]||[]).push(it);$("#extra").value="";$("#extraAisle").value="";save()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-mv]");if(!b)return;const o=orderNow();const i=+b.dataset.i,j=i+(+b.dataset.mv);if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];state.order=o;save()});
 
 
 
@@ -791,8 +814,7 @@ const makePdf=()=>{
       if(q){doc.text(pdfSafe(q),price?158:Rr,y,{align:"right"})}if(price){doc.setFont("helvetica","normal");doc.text(pdfSafe(price),Rr,y,{align:"right"});doc.setFont("helvetica","bold")}
       let yy=y+(lines.length-1)*4.6;if(sub){doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(120,100,85);doc.text(pdfSafe(sub),L+8,yy+3.4);yy+=3.4}
       y=yy+2.2;doc.setDrawColor(234,223,211);doc.setLineWidth(.25);doc.line(L+8,y,Rr,y);y+=4.8});y+=2};
-  ORDER.forEach(a=>section(a==="Hast du wahrscheinlich da"?"Vorrat prüfen":a,items.filter(i=>i.aisle===a).map(i=>{const v=a==="Hast du wahrscheinlich da";const pr=v?null:priceOf(i);return [i.name,i.q||(i.open?"nach Bedarf":""),"für "+[...i.from].join(", "),pr&&pr.pay!=null?(pr.own?"":"ca. ")+eur(pr.pay)+(pr.deal?" (Angebot)":""):""]}),a==="Hast du wahrscheinlich da"));
-  section("Eigene Artikel",ex.map(x=>[x.t,"",""]));
+  ORDER.forEach(a=>section(a==="Hast du wahrscheinlich da"?"Vorrat prüfen":a,[...ex.filter(x=>exAisle(x)===a).map(x=>[x.t,"","eigener Artikel",""]),...items.filter(i=>i.aisle===a).map(i=>{const v=a==="Hast du wahrscheinlich da";const pr=v?null:priceOf(i);return [i.name,i.q||(i.open?"nach Bedarf":""),"für "+[...i.from].join(", "),pr&&pr.pay!=null?(pr.own?"":"ca. ")+eur(pr.pay)+(pr.deal?" (Angebot)":""):""]})],a==="Hast du wahrscheinlich da"));
   const tt=totals(items);if(items.length){need(18);doc.setDrawColor(34,23,15);doc.setLineWidth(.6);doc.line(110,y,Rr,y);y+=7;doc.setFont("times","bold");doc.setFontSize(15);doc.setTextColor(34,23,15);doc.text(pdfSafe("Summe "+(tt.est?"ca. ":"")+eur(tt.sum)),Rr,y,{align:"right"});y+=5.5;doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(120,100,85);
     if(tt.save>0){doc.setTextColor(210,59,38);doc.text(pdfSafe("Ersparnis durch Angebote: "+eur(tt.save)),Rr,y,{align:"right"});y+=4.5;doc.setTextColor(120,100,85)}
     if(tt.est)doc.text(pdfSafe("„ca.“ = geschätzter Supermarktpreis, keine echten Edeka-Preise."),Rr,y,{align:"right"})}
@@ -822,7 +844,7 @@ const go=()=>{const h=location.hash.slice(1);
   window.scrollTo(0,0)};
 window.addEventListener("hashchange",go);go();
 $("#expData").addEventListener("click",()=>{const b=new Blob([JSON.stringify(state,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="kochbuch-daten-"+iso(today)+".json";document.body.appendChild(a);a.click();a.remove();$("#bkMsg").textContent="Sicherung gespeichert."});
-$("#impData").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d.plan!=="object")throw 0;state={plan:d.plan||{},checked:d.checked||{},extras:d.extras||{},prices:d.prices||{},updated:Date.now()};save();$("#bkMsg").textContent="Daten geladen."}catch(err){$("#bkMsg").textContent="Die Datei ist keine gültige Kochbuch-Sicherung."}e.target.value=""});
+$("#impData").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d.plan!=="object")throw 0;state={plan:d.plan||{},checked:d.checked||{},extras:d.extras||{},prices:d.prices||{},order:Array.isArray(d.order)?d.order:[],updated:Date.now()};save();$("#bkMsg").textContent="Daten geladen."}catch(err){$("#bkMsg").textContent="Die Datei ist keine gültige Kochbuch-Sicherung."}e.target.value=""});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 }
