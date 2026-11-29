@@ -814,10 +814,7 @@ const makePdf=()=>{
       if(q){doc.text(pdfSafe(q),price?158:Rr,y,{align:"right"})}if(price){doc.setFont("helvetica","normal");doc.text(pdfSafe(price),Rr,y,{align:"right"});doc.setFont("helvetica","bold")}
       let yy=y+(lines.length-1)*4.6;if(sub){doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(120,100,85);doc.text(pdfSafe(sub),L+8,yy+3.4);yy+=3.4}
       y=yy+2.2;doc.setDrawColor(234,223,211);doc.setLineWidth(.25);doc.line(L+8,y,Rr,y);y+=4.8});y+=2};
-  ORDER.forEach(a=>section(a==="Hast du wahrscheinlich da"?"Vorrat prüfen":a,[...ex.filter(x=>exAisle(x)===a).map(x=>[x.t,"","eigener Artikel",""]),...items.filter(i=>i.aisle===a).map(i=>{const v=a==="Hast du wahrscheinlich da";const pr=v?null:priceOf(i);return [i.name,i.q||(i.open?"nach Bedarf":""),"für "+[...i.from].join(", "),pr&&pr.pay!=null?(pr.own?"":"ca. ")+eur(pr.pay)+(pr.deal?" (Angebot)":""):""]})],a==="Hast du wahrscheinlich da"));
-  const tt=totals(items);if(items.length){need(18);doc.setDrawColor(34,23,15);doc.setLineWidth(.6);doc.line(110,y,Rr,y);y+=7;doc.setFont("times","bold");doc.setFontSize(15);doc.setTextColor(34,23,15);doc.text(pdfSafe("Summe "+(tt.est?"ca. ":"")+eur(tt.sum)),Rr,y,{align:"right"});y+=5.5;doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(120,100,85);
-    if(tt.save>0){doc.setTextColor(210,59,38);doc.text(pdfSafe("Ersparnis durch Angebote: "+eur(tt.save)),Rr,y,{align:"right"});y+=4.5;doc.setTextColor(120,100,85)}
-    if(tt.est)doc.text(pdfSafe("„ca.“ = geschätzter Supermarktpreis, keine echten Edeka-Preise."),Rr,y,{align:"right"})}
+  ORDER.forEach(a=>section(a==="Hast du wahrscheinlich da"?"Vorrat prüfen":a,[...ex.filter(x=>exAisle(x)===a).map(x=>[x.t,"","eigener Artikel",""]),...items.filter(i=>i.aisle===a).map(i=>{return [i.name,i.q||(i.open?"nach Bedarf":""),"für "+[...i.from].join(", "),""]})],a==="Hast du wahrscheinlich da"));
   if(!items.length&&!ex.length){doc.setFont("helvetica","normal");doc.setFontSize(11);doc.text("Für diese Woche steht nichts auf der Liste.",L,y)}
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(138,108,85);doc.text(`Seite ${i} von ${n}`,Rr,290,{align:"right"});doc.text("Erstellt am "+today.toLocaleDateString("de-DE"),L,290)}
   return doc;
