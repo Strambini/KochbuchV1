@@ -141,6 +141,26 @@ body[data-view=plan] .cover,body[data-view=einkauf] .cover{padding-bottom:28px}
 .extra label{display:block;font-weight:600;margin-bottom:6px}
 .extra div{display:flex;gap:8px}
 .extra input{font:inherit;font-size:16px;height:44px;flex:1;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.item{grid-template-columns:minmax(0,1fr) auto auto!important;padding:4px 0}
+.ck{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;cursor:pointer;min-height:48px}
+.pr{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;min-height:44px;min-width:84px;padding:4px 10px;font:700 14px/1.2 Figtree,sans-serif;text-align:right;cursor:pointer;white-space:nowrap}
+.pr small{display:block;font-weight:400;font-size:11px;color:var(--soft);max-width:9em;overflow:hidden;text-overflow:ellipsis}
+.pr.est{font-weight:600;color:var(--soft)}
+.pr.deal{border-color:var(--red);color:var(--red)}
+.pr s{font-weight:400;font-size:12px;margin-left:5px;color:var(--soft)}
+.pe{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--card);border-radius:12px;padding:12px 14px;margin:6px 0 10px}
+.pe label{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
+.pe input[type=text]{width:6em;font:inherit;font-size:16px;height:40px;border:1.5px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg);color:var(--ink);text-align:right}
+.pe input[type=date]{font:inherit;font-size:16px;height:40px;border:1.5px solid var(--line);border-radius:8px;padding:0 6px;background:var(--bg);color:var(--ink)}
+.pe input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
+.pe .pa{display:flex;gap:8px}
+.pe[hidden]{display:none}
+.total{margin-bottom:14px}
+.total span{display:block;font-size:14px;color:var(--soft)}
+.total b{display:block;font:400 40px/1.05 "Young Serif",serif}
+.total em{display:block;font-style:normal;font-weight:700;color:var(--red);margin-top:4px}
+.total small{display:block;font-size:13px;color:var(--soft);margin-top:6px}
+@media(max-width:600px){.pr small{display:none}.pr{min-width:70px}.item .q{font-size:14px}}
 .pdfbtn{width:100%;margin-top:16px;display:flex;align-items:center;justify-content:center}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 #copyBox{width:100%;height:160px;margin-top:8px;font:14px/1.4 Figtree,sans-serif;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px}
@@ -250,6 +270,7 @@ body:not([data-view=rezepte]) .bar{display:none}
     <div class="planwrap">
       <div id="shop"></div>
       <aside class="sum">
+        <div class="total" id="shopSum"></div>
         <div class="meter"><div id="shopBar"></div></div><p id="shopProg"></p>
         <form id="extraForm" class="extra"><label for="extra">Eigener Artikel</label><div><input id="extra" type="text" placeholder="z. B. Spülmittel" autocomplete="off"><button type="submit" class="chip on">Hinzufügen</button></div></form>
         <button type="button" class="chip on pdfbtn" id="pdfList">Als PDF zum Drucken</button>
@@ -591,9 +612,9 @@ document.addEventListener("input",e=>{
 });
 
 /* ---------- App-Zustand: Wochenplan & Einkaufsliste ---------- */
-let state={plan:{},checked:{},extras:{},updated:0};
+let state={plan:{},checked:{},extras:{},prices:{},updated:0};
 let wk=0,view="rezepte";
-const loadLocal=()=>{const v=store.get("kb-app",null);if(v&&typeof v==="object")state={plan:v.plan||{},checked:v.checked||{},extras:v.extras||{},updated:v.updated||0}};
+const loadLocal=()=>{const v=store.get("kb-app",null);if(v&&typeof v==="object")state={plan:v.plan||{},checked:v.checked||{},extras:v.extras||{},prices:v.prices||{},updated:v.updated||0}};
 loadLocal();
 let ref=null,writing=false,dirty=false,timer=null,synced=false;
 const setSync=(txt,ok)=>["#sync1","#sync2"].forEach(id=>{const e=$(id);e.textContent=txt;e.classList.toggle("ok",!!ok)});
@@ -617,7 +638,7 @@ const save=()=>{state.updated=Date.now();store.set("kb-app",state);dirty=true;cl
       const d=snap.exists?snap.data():null;
       if(!d){if(state.updated){dirty=true;flush()}else if(synced)setSync("In deinem Claude-Konto gespeichert, auf allen Geräten gleich.",true);return}
       if(dirty||writing)return;
-      if((d.updated||0)>=state.updated){state={plan:{...(d.plan||{})},checked:{...(d.checked||{})},extras:{...(d.extras||{})},updated:d.updated||0};store.set("kb-app",state);renderApp()}
+      if((d.updated||0)>=state.updated){state={plan:{...(d.plan||{})},checked:{...(d.checked||{})},extras:{...(d.extras||{})},prices:{...(d.prices||{})},updated:d.updated||0};store.set("kb-app",state);renderApp()}
       else{dirty=true;flush()}
       if(synced)setSync("In deinem Claude-Konto gespeichert, auf allen Geräten gleich.",true);
     },()=>{clearTimeout(t);setSync("Konto-Speicher gerade nicht erreichbar. Änderungen bleiben in diesem Browser.",false)});
@@ -672,6 +693,29 @@ const renderPlan=()=>{
   $("#sum").innerHTML=meals.length?`<h3>Diese Woche</h3><p><span class="big">${meals.length}</span> ${meals.length===1?"Gericht":"Gerichte"} geplant</p><ul>${meals.map(x=>`<li>${WD[x.d.getDay()]}: ${esc(R(x.e.r).title)}</li>`).join("")}</ul><p>${items.length} Zutaten landen automatisch auf der Einkaufsliste.</p><a class="chip on" style="display:inline-flex;align-items:center;text-decoration:none" href="#einkauf">Zur Einkaufsliste</a>`:`<h3>Noch leer</h3><p>Wähle bei einem Tag ein Rezept aus oder tippe im Rezept auf „Einplanen“. Die Zutaten landen dann automatisch auf der Einkaufsliste.</p>`;
 };
 
+
+/* ---------- Preise (Schätzwerte, änderbar) ----------
+   [Muster, Packungspreis €, Packungsgröße, Einheit, Packungsname] */
+const PRICES=[
+  [/weizenmehl|^mehl$/,0.99,1000,"g","1 kg"],[/roggenmehl/,1.49,1000,"g","1 kg"],
+  [/butter/,2.29,250,"g","250 g"],[/^eier$/,2.19,6,"","6 Stück"],[/käse/,2.29,200,"g","200 g"],
+  [/crème fraîche|creme fraiche/,1.29,200,"g","200 g"],[/paprika/,0.89,1,"","Stück"],
+  [/kleine zwiebeln/,1.49,12,"","1-kg-Netz"],[/zwiebel/,1.49,1000,"g","1-kg-Netz"],
+  [/ajvar/,2.49,350,"g","350-g-Glas"],[/tomatenmark/,0.89,200,"g","200-g-Tube"],[/mineralwasser/,0.59,1,"Schuss","1,5 l"],
+  [/koriander$|frischer koriander/,1.29,8,"Stängel","Bund"],[/ingwer/,0.49,60,"g","Stück ca. 60 g"],
+  [/knoblauch/,0.69,10,"","Knolle"],[/kreuzkümmel|koriander, gemahlen|currypulver/,1.79,1,"x","Dose"],[/kardamom/,2.49,1,"x","Dose"],
+  [/brauner zucker/,1.49,500,"g","500 g"],[/^öl$/,2.49,1000,"g","1 l"],[/kokosmilch/,1.49,400,"g","400-ml-Dose"],
+  [/kichererbsen/,0.99,240,"g","Dose (240 g abgetropft)"],[/cherry-tomaten/,1.99,250,"g","250 g"]
+];
+const eur=v=>v.toLocaleString("de-DE",{style:"currency",currency:"EUR"});
+const isoToday=iso(today);
+const estimate=i=>{const m=PRICES.find(p=>p[0].test(i.key));if(!m)return null;const [,pp,size,unit,label]=m;
+  const q=i.amt[unit];const packs=q?Math.max(1,Math.ceil(q/size-.001)):1;return {p:Math.round(pp*packs*100)/100,label:(packs>1?packs+" × ":"")+label}};
+const priceOf=i=>{const o=state.prices[i.key];const est=estimate(i);
+  const reg=o&&typeof o.p==="number"?o.p:est?est.p:null;const own=!!(o&&typeof o.p==="number");
+  const dealOn=!!(o&&o.deal&&typeof o.dp==="number"&&(!o.until||o.until>=isoToday));
+  return {reg,own,label:est?est.label:"",deal:dealOn,pay:dealOn?o.dp:reg,until:o&&o.until||"",expired:!!(o&&o.deal&&o.until&&o.until<isoToday)}};
+const totals=(items,checkedSet)=>{let sum=0,save=0,unknown=0,est=false;items.filter(i=>i.aisle!=="Hast du wahrscheinlich da").forEach(i=>{const pr=priceOf(i);if(pr.pay==null){unknown++;return}sum+=pr.pay;if(pr.deal&&pr.reg!=null)save+=Math.max(0,pr.reg-pr.pay);if(!pr.own)est=true});return {sum,save,unknown,est}};
 const renderShop=()=>{
   const wkk=wkKey();const items=buildList();const checked=new Set(state.checked[wkk]||[]);const extras=state.extras[wkk]||[];
   const all=items.filter(i=>i.aisle!=="Hast du wahrscheinlich da");
@@ -679,9 +723,12 @@ const renderShop=()=>{
   const open=total-done;$("#shopCount").textContent=$("#shopCount2").textContent=open?String(open):"";
   $("#shopBar").style.width=total?(done/total*100)+"%":"0";
   $("#shopProg").textContent=total?`${done} von ${total} erledigt`:"Noch nichts auf der Liste";
+  const t=totals(items);$("#shopSum").innerHTML=items.length?`<span>Summe ${t.est?"ca. ":""}</span><b>${eur(t.sum)}</b>${t.save>0?`<em>Du sparst ${eur(t.save)} durch Angebote</em>`:""}${t.unknown?`<small>${t.unknown} Artikel ohne Preis</small>`:""}<small>Schätzwerte sind mit „ca.“ markiert. Tippe auf einen Preis, um deinen Edeka-Preis oder ein Angebot einzutragen.</small>`:"";
   if(!items.length&&!extras.length){$("#shop").innerHTML=`<div class="emptybox">Für diese Woche ist noch nichts geplant. Leg im <a href="#plan">Wochenplan</a> Rezepte auf die Tage, dann erscheint hier die Einkaufsliste.</div>`;return}
   const groups=ORDER.map(a=>[a,items.filter(i=>i.aisle===a).sort((x,y)=>checked.has(x.key)-checked.has(y.key)||x.name.localeCompare(y.name,"de"))]).filter(g=>g[1].length);
-  $("#shop").innerHTML=groups.map(([a,list])=>`<section class="aisle"><h3>${esc(a)}</h3>${list.map(i=>`<label class="item ${checked.has(i.key)?"done":""}"><input type="checkbox" data-key="${esc(i.key)}" ${checked.has(i.key)?"checked":""}><span class="nm">${esc(i.name)}<span class="for">für ${esc([...i.from].join(", "))}</span></span><span class="q">${esc(i.q||(i.open?"nach Bedarf":""))}</span></label>`).join("")}</section>`).join("")
+  $("#shop").innerHTML=groups.map(([a,list])=>`<section class="aisle"><h3>${esc(a)}</h3>${list.map(i=>{const vor=a==="Hast du wahrscheinlich da";const pr=vor?null:priceOf(i);const o=state.prices[i.key]||{};const k=esc(i.key);
+    return `<div class="item ${checked.has(i.key)?"done":""}"><label class="ck"><input type="checkbox" data-key="${k}" ${checked.has(i.key)?"checked":""}><span class="nm">${esc(i.name)}<span class="for">für ${esc([...i.from].join(", "))}</span></span></label><span class="q">${esc(i.q||(i.open?"nach Bedarf":""))}</span>${vor?"<span></span>":`<button type="button" class="pr ${pr.deal?"deal":""} ${pr.own?"":"est"}" data-pr="${k}" aria-label="Preis ändern">${pr.pay==null?"Preis?":(pr.own?"":"ca. ")+eur(pr.pay)}${pr.deal?`<s>${eur(pr.reg)}</s>`:""}<small>${pr.deal?"Angebot"+(pr.until?" bis "+esc(pr.until.slice(8,10)+"."+pr.until.slice(5,7)+"."):""):esc(pr.label)}</small></button>`}</div>
+    ${vor?"":`<form class="pe" data-pe="${k}" hidden><label>Normalpreis <input type="text" inputmode="decimal" name="p" value="${pr.reg!=null?String(pr.reg).replace(".",","):""}" placeholder="0,00"> €</label><label class="dl"><input type="checkbox" name="deal" ${o.deal?"checked":""}> Angebot</label><label>Aktionspreis <input type="text" inputmode="decimal" name="dp" value="${typeof o.dp==="number"?String(o.dp).replace(".",","):""}" placeholder="0,00"> €</label><label>gültig bis <input type="date" name="until" value="${esc(o.until||"")}"></label><div class="pa"><button type="submit" class="chip on">Speichern</button>${state.prices[i.key]?`<button type="button" class="chip" data-prreset="${k}">Schätzwert</button>`:""}</div></form>`}`}).join("")}</section>`).join("")
    +(extras.length?`<section class="aisle"><h3>Eigene Artikel</h3>${extras.map((x,i)=>`<label class="item ${x.done?"done":""}"><input type="checkbox" data-ex="${i}" ${x.done?"checked":""}><span class="nm">${esc(x.t)}</span><button type="button" class="del" data-exdel="${i}" aria-label="Löschen">×</button></label>`).join("")}</section>`:"");
 };
 const renderApp=()=>{renderPlan();renderShop()};
@@ -712,6 +759,15 @@ document.addEventListener("change",e=>{
 $("#extraForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#extra").value.trim().slice(0,80);if(!v)return;(state.extras[wkKey()]=state.extras[wkKey()]||[]).push({t:v,done:false});$("#extra").value="";save()});
 
 
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-pr]");if(b){const f=document.querySelector(`[data-pe="${CSS.escape(b.dataset.pr)}"]`);document.querySelectorAll(".pe").forEach(x=>{if(x!==f)x.hidden=true});f.hidden=!f.hidden;if(!f.hidden)f.querySelector("input").focus();return}
+  const r=e.target.closest("[data-prreset]");if(r){delete state.prices[r.dataset.prreset];save()}
+});
+document.addEventListener("submit",e=>{const f=e.target.closest(".pe");if(!f)return;e.preventDefault();
+  const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)&&n>=0?Math.round(n*100)/100:null};
+  const p=num(f.p.value),dp=num(f.dp.value);const o={};if(p!=null)o.p=p;if(f.deal.checked&&dp!=null){o.deal=true;o.dp=dp;if(f.until.value)o.until=f.until.value}
+  if(Object.keys(o).length)state.prices[f.dataset.pe]=o;else delete state.prices[f.dataset.pe];save()});
 /* ---------- Einkaufsliste als PDF ---------- */
 const pdfSafe=t=>String(t).replace(/⅓/g,"1/3").replace(/⅔/g,"2/3").replace(/[^\x20-\x7E -ÿ€–—’‘“”„…•]/g,"");
 const makePdf=()=>{
@@ -729,14 +785,17 @@ const makePdf=()=>{
   if(meals.length){doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(210,59,38);doc.text("GEPLANTE GERICHTE",L,y);y+=5;doc.setFont("helvetica","normal");doc.setTextColor(34,23,15);doc.setFontSize(10);
     doc.splitTextToSize(pdfSafe(meals.join("   ·   ")),Rr-L).forEach(l=>{need(5);doc.text(l,L,y);y+=4.8});y+=4}
   const section=(title,list,muted)=>{if(!list.length)return;need(16);doc.setFont("times","bold");doc.setFontSize(14);doc.setTextColor(34,23,15);doc.text(pdfSafe(title),L,y);y+=2.5;doc.setDrawColor(34,23,15);doc.setLineWidth(.5);doc.line(L,y,Rr,y);y+=6;
-    list.forEach(([name,q,sub])=>{const lines=doc.splitTextToSize(pdfSafe(name),120);const h=lines.length*4.6+(sub?3.4:0)+2;need(h+1);
+    list.forEach(([name,q,sub,price])=>{const lines=doc.splitTextToSize(pdfSafe(name),100);const h=lines.length*4.6+(sub?3.4:0)+2;need(h+1);
       doc.setDrawColor(138,108,85);doc.setLineWidth(.35);doc.roundedRect(L,y-3.6,4.2,4.2,.7,.7);
       doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(muted?110:34,muted?90:23,muted?75:15);doc.text(lines,L+8,y);
-      if(q){doc.text(pdfSafe(q),Rr,y,{align:"right"})}
+      if(q){doc.text(pdfSafe(q),price?158:Rr,y,{align:"right"})}if(price){doc.setFont("helvetica","normal");doc.text(pdfSafe(price),Rr,y,{align:"right"});doc.setFont("helvetica","bold")}
       let yy=y+(lines.length-1)*4.6;if(sub){doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(120,100,85);doc.text(pdfSafe(sub),L+8,yy+3.4);yy+=3.4}
       y=yy+2.2;doc.setDrawColor(234,223,211);doc.setLineWidth(.25);doc.line(L+8,y,Rr,y);y+=4.8});y+=2};
-  ORDER.forEach(a=>section(a==="Hast du wahrscheinlich da"?"Vorrat prüfen":a,items.filter(i=>i.aisle===a).map(i=>[i.name,i.q||(i.open?"nach Bedarf":""),"für "+[...i.from].join(", ")]),a==="Hast du wahrscheinlich da"));
+  ORDER.forEach(a=>section(a==="Hast du wahrscheinlich da"?"Vorrat prüfen":a,items.filter(i=>i.aisle===a).map(i=>{const v=a==="Hast du wahrscheinlich da";const pr=v?null:priceOf(i);return [i.name,i.q||(i.open?"nach Bedarf":""),"für "+[...i.from].join(", "),pr&&pr.pay!=null?(pr.own?"":"ca. ")+eur(pr.pay)+(pr.deal?" (Angebot)":""):""]}),a==="Hast du wahrscheinlich da"));
   section("Eigene Artikel",ex.map(x=>[x.t,"",""]));
+  const tt=totals(items);if(items.length){need(18);doc.setDrawColor(34,23,15);doc.setLineWidth(.6);doc.line(110,y,Rr,y);y+=7;doc.setFont("times","bold");doc.setFontSize(15);doc.setTextColor(34,23,15);doc.text(pdfSafe("Summe "+(tt.est?"ca. ":"")+eur(tt.sum)),Rr,y,{align:"right"});y+=5.5;doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(120,100,85);
+    if(tt.save>0){doc.setTextColor(210,59,38);doc.text(pdfSafe("Ersparnis durch Angebote: "+eur(tt.save)),Rr,y,{align:"right"});y+=4.5;doc.setTextColor(120,100,85)}
+    if(tt.est)doc.text(pdfSafe("„ca.“ = geschätzter Supermarktpreis, keine echten Edeka-Preise."),Rr,y,{align:"right"})}
   if(!items.length&&!ex.length){doc.setFont("helvetica","normal");doc.setFontSize(11);doc.text("Für diese Woche steht nichts auf der Liste.",L,y)}
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(138,108,85);doc.text(`Seite ${i} von ${n}`,Rr,290,{align:"right"});doc.text("Erstellt am "+today.toLocaleDateString("de-DE"),L,290)}
   return doc;
@@ -763,7 +822,7 @@ const go=()=>{const h=location.hash.slice(1);
   window.scrollTo(0,0)};
 window.addEventListener("hashchange",go);go();
 $("#expData").addEventListener("click",()=>{const b=new Blob([JSON.stringify(state,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="kochbuch-daten-"+iso(today)+".json";document.body.appendChild(a);a.click();a.remove();$("#bkMsg").textContent="Sicherung gespeichert."});
-$("#impData").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d.plan!=="object")throw 0;state={plan:d.plan||{},checked:d.checked||{},extras:d.extras||{},updated:Date.now()};save();$("#bkMsg").textContent="Daten geladen."}catch(err){$("#bkMsg").textContent="Die Datei ist keine gültige Kochbuch-Sicherung."}e.target.value=""});
+$("#impData").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d.plan!=="object")throw 0;state={plan:d.plan||{},checked:d.checked||{},extras:d.extras||{},prices:d.prices||{},updated:Date.now()};save();$("#bkMsg").textContent="Daten geladen."}catch(err){$("#bkMsg").textContent="Die Datei ist keine gültige Kochbuch-Sicherung."}e.target.value=""});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 }
