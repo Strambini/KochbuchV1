@@ -190,7 +190,7 @@ body[data-view=plan] .cover,body[data-view=einkauf] .cover{padding-bottom:28px}
 .card{scroll-snap-align:start;border-radius:18px;background:var(--card);overflow:hidden;text-decoration:none;color:var(--ink);border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .15s}
 .card:hover{transform:translateY(-2px)}
 .thumb{aspect-ratio:16/9;background:#3b2416;position:relative}
-.thumb svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.thumb svg,.thumb .lart,.rban .lart{position:absolute;inset:0;width:100%;height:100%;display:block}
 .thumb .tg{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap}
 .thumb .tg span{background:rgba(255,255,255,.92);color:#22170f;font-size:12px;font-weight:700;padding:3px 9px;border-radius:12px}
 .cb{padding:12px 14px 14px}
@@ -5636,19 +5636,546 @@ ${Array.from({length:60},(_,i)=>{const s=(i*7919)%997;const a=s/997*6.283,r=((s*
 /* Generic plate for future recipes without own art */
 const plateSVG=(c="#d23b26")=>`<svg viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect y="330" width="1200" height="50" fill="#2a170c"/><ellipse cx="600" cy="320" rx="300" ry="40" fill="#1c0f07" opacity=".6"/><ellipse cx="600" cy="290" rx="300" ry="70" fill="#f3ebe2"/><ellipse cx="600" cy="284" rx="220" ry="46" fill="#e3d7c8"/><ellipse cx="600" cy="276" rx="170" ry="34" fill="${c}"/>${[0,1,2,3,4,5].map(i=>`<ellipse cx="${500+i*38}" cy="${272+(i%2)*10}" rx="12" ry="8" fill="#f1d38a"/>`).join("")}${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${480+i*34}" cy="${266+(i%3)*8}" r="7" fill="#7cb873"/>`).join('')}</svg>`;
 
-const artOf=r=>({brot:breadSVG,quiche:quicheSVG}[r.art]||plateSVG)(r.color);
+/*ART-START*/
+const DishArt=(()=>{
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const mk=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}};
+const hx=c=>{c=c.slice(1);if(c.length===3)c=c.replace(/./g,"$&$&");return[0,2,4].map(i=>parseInt(c.substr(i,2),16))};
+const mix=(a,b,t)=>"#"+hx(a).map((v,i)=>Math.round(v+(hx(b)[i]-v)*t).toString(16).padStart(2,"0")).join("");
+const L=(c,t)=>mix(c,"#ffffff",t),D=(c,t)=>mix(c,"#000000",t);
+const f=v=>Math.round(v*10)/10;
+const sm=(pts,closed=true)=>{const m=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];const n=pts.length;
+  if(closed){const s=m(pts[n-1],pts[0]);let d=`M${f(s[0])} ${f(s[1])}`;for(let i=0;i<n;i++){const p=pts[i],q=m(p,pts[(i+1)%n]);d+=`Q${f(p[0])} ${f(p[1])} ${f(q[0])} ${f(q[1])}`}return d+"Z"}
+  let d=`M${f(pts[0][0])} ${f(pts[0][1])}`;for(let i=1;i<n-1;i++){const q=m(pts[i],pts[i+1]);d+=`Q${f(pts[i][0])} ${f(pts[i][1])} ${f(q[0])} ${f(q[1])}`}return d+`L${f(pts[n-1][0])} ${f(pts[n-1][1])}`};
+const blob=(C,cx,cy,rx,ry,w=.12,n=11)=>{const pts=[];for(let i=0;i<n;i++){const a=i/n*6.2832,k=1+(C.r()*2-1)*w;pts.push([cx+Math.cos(a)*rx*k,cy+Math.sin(a)*ry*k])}return sm(pts)};
+const G=(x,y,s,rot,body,fl=.62)=>`<g transform="translate(${f(x)} ${f(y)}) scale(${f(s*100)/100} ${f(s*fl*100)/100}) rotate(${Math.round(rot)})">${body}</g>`;
+const E=(cx,cy,rx,ry,fill,extra="")=>`<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="${fill}" ${extra}/>`;
+const lerp=(a,b,t)=>a+(b-a)*t;
+
+/* ---------- Toppings ---------- */
+const leaf=(c,c2,w=10,h=16)=>`<path d="M0 -${h}C${w} -${h*.7} ${w*1.15} ${h*.4} 0 ${h}C-${w*1.15} ${h*.4} -${w} -${h*.7} 0 -${h}Z" fill="${c}"/><path d="M0 -${h*.8}V${h*.85}" stroke="${c2}" stroke-width="1.6"/><path d="M0 -${h}C${w} -${h*.7} ${w*1.15} ${h*.4} 0 ${h}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>`;
+const T={
+ basilikum:{s:1.1,d:()=>leaf("#3d8f37","#78c25e")},
+ minze:{s:.8,d:()=>leaf("#4da34a","#9ad87e",9,12)},
+ spinat:{s:1.4,d:()=>leaf("#2c6a2a","#5f9a48",11,17)},
+ rucola:{s:1.2,d:()=>`<path d="M0 16C-2 8 -9 6 -6 0C-10-4-4-8-3-12C-1-16 3-14 2-10C6-12 9-6 4-3C8 0 4 6 2 8Z" fill="#4c8a2f"/><path d="M0 16V-12" stroke="#8fc46b" stroke-width="1.2"/>`},
+ koriander:{s:.9,d:()=>`<g fill="#4f9c3c"><circle cx="-5" cy="-3" r="4.6"/><circle cx="5" cy="-3" r="4.6"/><circle cx="0" cy="-8" r="4.6"/><circle cx="0" cy="2" r="3.6"/></g><g fill="#76bd57"><circle cx="-5" cy="-4" r="1.6"/><circle cx="5" cy="-4" r="1.6"/><circle cx="0" cy="-9" r="1.6"/></g><path d="M0 2V12" stroke="#7cbf5a" stroke-width="1.5"/>`},
+ petersilie:{s:.8,d:C=>`<g fill="#2f7d2e">${[0,1,2,3,4].map(i=>`<circle cx="${f(Math.cos(i*1.26)*6)}" cy="${f(Math.sin(i*1.26)*6)}" r="4"/>`).join("")}<circle r="4" fill="#4c9b3e"/></g>`},
+ dill:{s:1,d:()=>`<g stroke="#5f9e4a" stroke-width="1.3" fill="none" stroke-linecap="round"><path d="M0 12V-12"/>${[-8,-3,2,7].map(y=>`<path d="M0 ${y}l-7 -5M0 ${y}l7 -5"/>`).join("")}</g>`},
+ schnittlauch:{s:1,d:()=>`<path d="M-4 0h8" stroke="#5aa43c" stroke-width="2.6" stroke-linecap="round"/>`},
+ kraeuter:{s:1,d:()=>`<rect x="-2" y="-1.5" width="4" height="3" rx="1" fill="#3f8a33"/>`},
+ lauchzwiebel:{s:1,d:()=>`<circle r="4.2" fill="#eef5d8" stroke="#64a83a" stroke-width="2.2"/>`},
+ tomatehalb:{s:1,d:()=>`<circle r="12" fill="#c62c1e"/><circle r="9.6" fill="#e9533b"/><circle r="4" fill="#f47e60"/><g fill="#f7d98c"><ellipse cx="-5" cy="2" rx="1.8" ry="1.1"/><ellipse cx="4" cy="3" rx="1.8" ry="1.1"/><ellipse cx="0" cy="-5" rx="1.8" ry="1.1"/></g><ellipse cx="-5" cy="-6" rx="4" ry="2" fill="#fff" opacity=".35"/>`},
+ kirschtomate:{s:1,fl:1,d:()=>`<circle r="11" fill="#d1301f"/><circle cx="2" cy="2" r="9" fill="#b8241a" opacity=".5"/><ellipse cx="-4" cy="-4" rx="4" ry="2.6" fill="#fff" opacity=".5"/><path d="M0 -10l2 -4M0 -10l-3 -3M0 -10l4 -1" stroke="#3c7a2f" stroke-width="2" stroke-linecap="round"/>`},
+ tomatenwuerfel:{s:1,d:()=>`<rect x="-6" y="-6" width="12" height="12" rx="3" fill="#d8392a"/><rect x="-3" y="-3" width="6" height="6" rx="2" fill="#f26c51"/>`},
+ tomatenscheibe:{s:1.5,d:()=>`<circle r="13" fill="#d1321f"/><circle r="10.5" fill="#e8553c"/><g fill="#f6b38a">${[0,1,2,3,4].map(i=>`<ellipse cx="${f(Math.cos(i*1.257)*6)}" cy="${f(Math.sin(i*1.257)*6)}" rx="2.6" ry="1.5" transform="rotate(${i*72} ${f(Math.cos(i*1.257)*6)} ${f(Math.sin(i*1.257)*6)})"/>`).join("")}</g><circle r="2.6" fill="#f08a6a"/>`},
+ kichererbse:{s:1,fl:.85,d:()=>`<circle r="7" fill="#e3bb72"/><circle r="7" fill="none" stroke="#b9883e" stroke-width="1.4"/><circle cx="-2" cy="-2.5" r="2.3" fill="#f7e0ae"/><path d="M1 -6c2 2 2 5 0 7" stroke="#c99a52" stroke-width="1" fill="none"/>`},
+ bohne:{s:1,fl:.8,d:()=>`<ellipse rx="8.5" ry="5.2" fill="#7a1d22"/><ellipse cx="-2" cy="-2" rx="3.4" ry="1.4" fill="#c4545b" opacity=".7"/>`},
+ weissebohne:{s:1,fl:.8,d:()=>`<ellipse rx="8" ry="5" fill="#efe4c8"/><ellipse cx="-2" cy="-1.6" rx="3.2" ry="1.3" fill="#fff"/>`},
+ mais:{s:1,fl:.9,d:()=>`<rect x="-3.6" y="-3.6" width="7.2" height="7.2" rx="2.6" fill="#f3c23a"/><circle cx="-1" cy="-1" r="1.5" fill="#fde68e"/>`},
+ erbse:{s:1,fl:.9,d:()=>`<circle r="5.2" fill="#6aa83a"/><circle cx="-1.6" cy="-1.6" r="1.7" fill="#a9db79"/>`},
+ edamame:{s:1,fl:.9,d:()=>`<ellipse rx="6" ry="4.6" fill="#7fb64a"/><ellipse cx="-1.6" cy="-1.4" rx="2.2" ry="1.4" fill="#b7df8d"/>`},
+ brokkoli:{s:1.15,fl:.9,d:()=>`<path d="M-3 12L-2 2h4l1 10z" fill="#8fc767"/><g fill="#2c7529"><circle cx="-7" cy="-1" r="6"/><circle cx="0" cy="-6" r="7"/><circle cx="7" cy="-1" r="6"/><circle cx="-3" cy="3" r="5"/><circle cx="4" cy="3" r="5"/></g><g fill="#56a043"><circle cx="-8" cy="-3" r="1.8"/><circle cx="-1" cy="-9" r="2"/><circle cx="6" cy="-3" r="1.8"/><circle cx="2" cy="-4" r="1.4"/></g>`},
+ blumenkohl:{s:1.2,fl:.9,d:()=>`<path d="M-3 12L-2 2h4l1 10z" fill="#e9e1c6"/><g fill="#f1e2bd"><circle cx="-7" cy="-1" r="6"/><circle cx="0" cy="-6" r="7"/><circle cx="7" cy="-1" r="6"/><circle cx="-3" cy="3" r="5"/><circle cx="4" cy="3" r="5"/></g><g fill="#d9a248" opacity=".75"><circle cx="-1" cy="-9" r="3"/><circle cx="6" cy="-3" r="2.4"/><circle cx="-6" cy="1" r="2"/></g>`},
+ champignon:{s:1,d:()=>`<path d="M-12 2C-12 -10 12 -10 12 2Z" fill="#a97b4f"/><path d="M-10 1C-10 -7 10 -7 10 1Z" fill="#efdcc0"/><rect x="-3.5" y="0" width="7" height="9" rx="2" fill="#efdcc0"/><path d="M-12 2C-12 -10 12 -10 12 2" fill="none" stroke="#7d5733" stroke-width="1.2"/>`},
+ pilz:{s:1,d:()=>`<path d="M-11 0C-12 -9 11 -10 12 -1C10 4 -9 5 -11 0Z" fill="#8a6239"/><path d="M-8 -3C-4 -6 4 -6 8 -3" stroke="#b88c5c" stroke-width="2" fill="none"/>`},
+ garnele:{s:1.1,fl:.8,d:()=>`<path d="M-10 6C-14 -6 0 -14 10 -6C13 -3 12 2 9 4" fill="none" stroke="#ef8352" stroke-width="9" stroke-linecap="round"/><path d="M-10 6C-14 -6 0 -14 10 -6" fill="none" stroke="#f9b48c" stroke-width="3" stroke-linecap="round"/><path d="M-7 -3L-4 2M-1 -8L0 -2M5 -8L3 -2" stroke="#d9653b" stroke-width="1.6"/><path d="M8 4l8 5-1-8z" fill="#cf4628"/>`},
+ haehnchen:{s:1.05,d:(C,o)=>{const c=o.c||"#e2ad62";return `<path d="M-12 -6C-6 -12 8 -11 12 -4C15 3 8 10 -1 9C-10 9 -15 1 -12 -6Z" fill="${c}"/><path d="M-8 -5C-2 -9 6 -8 9 -3" stroke="${L(c,.35)}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-12 -6C-15 1 -10 9 -1 9" stroke="${D(c,.25)}" stroke-width="2.5" fill="none" opacity=".7"/>`}},
+ rind:{s:1.05,d:()=>`<path d="M-11 -7C-4 -12 9 -10 12 -3C14 5 6 10 -2 9C-11 8 -15 0 -11 -7Z" fill="#6a2a17"/><path d="M-7 -6C-2 -9 5 -8 8 -4" stroke="#9c4a2a" stroke-width="3" fill="none" stroke-linecap="round"/>`},
+ hack:{s:1,d:()=>`<path d="M-6 -3C-3 -7 4 -6 6 -2C7 3 2 5 -2 4C-6 4 -8 0 -6 -3Z" fill="#7a3420"/><circle cx="-1" cy="-2" r="1.6" fill="#a4553a"/>`},
+ soja:{s:1,d:()=>`<path d="M-9 -5C-4 -10 7 -8 9 -2C11 4 4 8 -2 7C-9 6 -12 0 -9 -5Z" fill="#9a6235"/><path d="M-6 -4C-2 -7 4 -6 6 -3" stroke="#c48a50" stroke-width="2.4" fill="none" stroke-linecap="round"/>`},
+ gyros:{s:1.1,d:()=>`<path d="M-13 -2C-6 -6 6 -5 13 0C8 5 -6 5 -13 2Z" fill="#a0562b"/><path d="M-10 -2C-4 -4 4 -4 10 -1" stroke="#cf8642" stroke-width="2.2" fill="none"/><path d="M-6 1l2 2M2 0l2 2" stroke="#5e2f14" stroke-width="1.4"/>`},
+ ente:{s:1.2,d:()=>`<path d="M-15 0C-9 -6 9 -6 15 0C9 4 -9 4 -15 0Z" fill="#d07d72"/><path d="M-15 0C-9 -6 9 -6 15 0" stroke="#6e3417" stroke-width="3.4" fill="none"/><path d="M-9 0C-4 -2 4 -2 9 0" stroke="#e8a59a" stroke-width="1.6" fill="none"/>`},
+ schwein:{s:1.15,fl:.7,d:()=>`<ellipse rx="12" ry="9" fill="#b9733e"/><ellipse rx="9.6" ry="6.8" fill="#f0d0b2"/><ellipse cx="-2" cy="-2" rx="4" ry="2" fill="#fae6d2"/>`},
+ wurst:{s:1,fl:.8,d:()=>`<circle r="9" fill="#8f3324"/><circle r="7.4" fill="#c4634a"/><g fill="#f1b9a2">${[[-3,-2],[2,-3],[3,2],[-2,3],[0,0]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.1"/>`).join("")}</g>`},
+ wiener:{s:1,fl:.8,d:()=>`<circle r="8" fill="#b4533a"/><circle r="6.4" fill="#e39478"/>`},
+ salami:{s:1.4,fl:.9,d:()=>`<circle r="12" fill="#a92b25"/><circle r="10.5" fill="#c8413a"/><g fill="#f4c2b4">${[[-4,-3],[3,-5],[5,2],[-2,4],[0,0],[-6,2],[6,-1]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.3"/>`).join("")}</g>`},
+ schinken:{s:1,d:()=>`<rect x="-6" y="-5" width="12" height="10" rx="2" fill="#e58b86"/><rect x="-6" y="-5" width="12" height="3.2" rx="1.5" fill="#f7c7c0"/>`},
+ speck:{s:1,d:()=>`<rect x="-5" y="-4" width="10" height="8" rx="2" fill="#b8473d"/><rect x="-5" y="-1" width="10" height="2.4" fill="#f2d2c2"/>`},
+ kartoffel:{s:1.1,d:(C,o)=>{const c=o.c||"#f0c95a";return `<path d="M-11 -4C-8 -11 8 -11 11 -3C13 5 5 10 -2 9C-10 8 -13 2 -11 -4Z" fill="${c}"/><path d="M-7 -5C-2 -8 5 -8 8 -4" stroke="${L(c,.45)}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-11 -4C-13 2 -10 8 -2 9C5 10 13 5 11 -3" stroke="${D(c,.22)}" stroke-width="1.6" fill="none" opacity=".7"/>`}},
+ drilling:{s:1.25,fl:.8,d:()=>`<ellipse rx="13" ry="10" fill="#e6b65a"/><ellipse rx="13" ry="10" fill="none" stroke="#b07b2c" stroke-width="1.6"/><ellipse cx="-4" cy="-3" rx="5" ry="2.6" fill="#f8dc95"/><circle cx="5" cy="3" r="1.1" fill="#9a6a2a"/><circle cx="-3" cy="5" r="1" fill="#9a6a2a"/>`},
+ moehre:{s:1,d:()=>`<circle r="7.5" fill="#ec7a1c"/><circle r="4.6" fill="#f6a347"/>`},
+ zucchini:{s:1,d:()=>`<circle r="10" fill="#2f6b2a"/><circle r="8.3" fill="#dfe8b4"/><circle r="4" fill="#ccd998"/>`},
+ aubergine:{s:1.1,d:()=>`<circle r="11" fill="#3b1d3b"/><circle r="9.4" fill="#ece0b6"/><g fill="#b9a46a">${[0,1,2,3,4,5].map(i=>`<circle cx="${f(Math.cos(i)*5)}" cy="${f(Math.sin(i)*5)}" r="1"/>`).join("")}</g>`},
+ paprika:{s:1,d:(C,o)=>{const c=o.c||C.pick(["#d8352a","#f2b630","#3f8f3a","#d8352a"]);return `<path d="M-12 0C-6 -5 6 -5 12 0" stroke="${c}" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="M-9 -2C-4 -5 4 -5 9 -2" stroke="#fff" stroke-opacity=".35" stroke-width="1.6" fill="none"/>`}},
+ paprikawuerfel:{s:1,d:(C,o)=>{const c=o.c||C.pick(["#d8352a","#f2b630","#3f8f3a"]);return `<rect x="-6" y="-5" width="12" height="10" rx="3" fill="${c}"/><rect x="-4" y="-3.5" width="6" height="2" rx="1" fill="#fff" opacity=".35"/>`}},
+ zwiebelring:{s:1,d:()=>`<circle r="9" fill="none" stroke="#9c477a" stroke-width="2.4"/><circle r="6" fill="none" stroke="#e9c6da" stroke-width="1.6"/>`},
+ zwiebel:{s:1,d:(C,o)=>`<path d="M-10 0C-5 -4 5 -4 10 0" stroke="${o.c||"#f1e2c4"}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`},
+ feta:{s:1,fl:.85,d:()=>`<rect x="-6" y="-6" width="12" height="12" rx="2" fill="#fbf8ef"/><rect x="-6" y="2" width="12" height="4" rx="1.5" fill="#e4ddc9"/>`},
+ fetabroesel:{s:1,d:C=>`<path d="${blob(C,0,0,6,5,.3,7)}" fill="#fbf8ef"/><path d="${blob(C,1,2,3,2,.3,6)}" fill="#e7e0cc"/>`},
+ mozzarella:{s:1.1,fl:.85,d:()=>`<circle r="10" fill="#fffdf6"/><circle r="10" fill="none" stroke="#e5dfcf" stroke-width="1.6"/><ellipse cx="-3" cy="-3" rx="5" ry="3" fill="#fff"/>`},
+ ziegenkaese:{s:1.1,fl:.85,d:()=>`<circle r="11" fill="#f6f1e4"/><circle r="11" fill="none" stroke="#d9cfb6" stroke-width="2"/><circle r="8" fill="#fbf8ef"/>`},
+ parmesan:{s:1,d:()=>`<path d="M-8 -3L7 -5L9 2L-6 4Z" fill="#f3e2a2"/><path d="M-8 -3L7 -5" stroke="#fff6cf" stroke-width="1.4"/>`},
+ reibekaese:{s:1,d:C=>`<path d="M-6 0q6 -${f(1+C.r()*3)} 12 0" stroke="#f2cc58" stroke-width="2.4" fill="none" stroke-linecap="round"/>`},
+ olive:{s:1,fl:.9,d:()=>`<ellipse rx="7" ry="5.6" fill="#2a231f"/><ellipse rx="2.6" ry="2" fill="#5c4a3a"/><ellipse cx="-2.6" cy="-2.2" rx="2" ry="1" fill="#fff" opacity=".35"/>`},
+ olivegruen:{s:1,fl:.9,d:()=>`<ellipse rx="7" ry="5.6" fill="#7d8b2e"/><ellipse rx="2.6" ry="2" fill="#c84a2a"/><ellipse cx="-2.6" cy="-2.2" rx="2" ry="1" fill="#fff" opacity=".35"/>`},
+ zitrone:{s:1.2,d:()=>`<circle r="15" fill="#efbd2a"/><circle r="13" fill="#fbe07a"/><g stroke="#f0c43a" stroke-width="1.4">${[0,1,2,3,4,5,6,7].map(i=>`<path d="M0 0L${f(Math.cos(i*.785)*12)} ${f(Math.sin(i*.785)*12)}"/>`).join("")}</g><circle r="2.4" fill="#fff6c8"/>`},
+ limette:{s:1.1,d:()=>`<path d="M-14 0A14 14 0 0 1 14 0Z" fill="#5e9e2c"/><path d="M-12 0A12 12 0 0 1 12 0Z" fill="#c9e47a"/><g stroke="#93c24a" stroke-width="1.2"><path d="M0 0L-8 -8M0 0V-11M0 0L8 -8"/></g>`,fl:.9},
+ zitronenspalte:{s:1.1,d:()=>`<path d="M-14 0A14 14 0 0 1 14 0Z" fill="#efbd2a"/><path d="M-12 0A12 12 0 0 1 12 0Z" fill="#fbe07a"/><g stroke="#f0c43a" stroke-width="1.2"><path d="M0 0L-8 -8M0 0V-11M0 0L8 -8"/></g>`,fl:.9},
+ sesam:{s:1,d:()=>`<ellipse rx="2.1" ry="1.1" fill="#f6e8c6"/>`},
+ sesamschwarz:{s:1,d:()=>`<ellipse rx="2" ry="1.1" fill="#2a2522"/>`},
+ chili:{s:1,d:()=>`<circle r="4.6" fill="none" stroke="#d8261f" stroke-width="2.4"/><circle r="1.4" fill="#f6d25a"/>`},
+ chiliflocken:{s:1,d:()=>`<rect x="-1.5" y="-1" width="3" height="2" fill="#c8261c"/>`},
+ crouton:{s:1,fl:.9,d:()=>`<rect x="-6" y="-6" width="12" height="12" rx="2.5" fill="#d99c44"/><rect x="-6" y="-6" width="12" height="5" rx="2" fill="#f0c576"/>`},
+ erdnuss:{s:1,d:()=>`<ellipse rx="5.6" ry="3.8" fill="#cf9550"/><ellipse cx="-1" cy="-1" rx="2.8" ry="1.5" fill="#ebc086"/>`},
+ walnuss:{s:1,d:()=>`<path d="M-8 0C-8 -7 8 -7 8 0C8 6 -8 6 -8 0Z" fill="#94643a"/><path d="M-5 -2c2 2 3 -2 5 0s3 -2 5 0M-5 2c2 2 3 -2 5 0s3 -2 5 0" stroke="#5e3b1c" stroke-width="1.2" fill="none"/>`},
+ cashew:{s:1,d:()=>`<path d="M-7 -2C-7 -8 6 -8 7 -1C7 4 2 3 1 0C-1 -2 -4 1 -7 -2Z" fill="#ecd3a2"/>`},
+ pinienkern:{s:1,d:()=>`<ellipse rx="3.4" ry="1.8" fill="#f2e1b0"/>`},
+ mandel:{s:1,d:()=>`<ellipse rx="5" ry="3" fill="#f3e3c2" stroke="#d6b88a" stroke-width="1"/>`},
+ tofu:{s:1,fl:.8,d:(C,o)=>`<rect x="-8" y="-8" width="16" height="16" rx="3" fill="${o.c||"#f2dfb0"}"/><rect x="-8" y="-8" width="16" height="16" rx="3" fill="none" stroke="#c98d3c" stroke-width="2.6"/>`},
+ lachswuerfel:{s:1,fl:.85,d:()=>`<rect x="-7" y="-6" width="14" height="12" rx="3" fill="#f2836a"/><path d="M-4 -6l4 12M2 -6l4 12" stroke="#fbd0c0" stroke-width="1.6"/>`},
+ lachsstreifen:{s:1.1,d:()=>`<path d="M-12 -2C-5 -7 6 -6 12 -1C7 4 -6 5 -12 2Z" fill="#f08a70"/><path d="M-6 -4l3 7M0 -5l3 7M6 -3l2 5" stroke="#fdd3c4" stroke-width="1.4"/>`},
+ avocado:{s:1.3,d:()=>`<path d="M-14 4C-10 -8 10 -8 14 4C8 -1 -8 -1 -14 4Z" fill="#2c5a26"/><path d="M-12 3C-8 -5 8 -5 12 3C7 0 -7 0 -12 3Z" fill="#c4db76"/><path d="M-9 1C-5 -3 5 -3 9 1" stroke="#e2eea8" stroke-width="1.4" fill="none"/>`},
+ suesskartoffel:{s:1,fl:.85,d:()=>`<rect x="-7" y="-7" width="14" height="14" rx="3" fill="#ec822a"/><rect x="-7" y="-7" width="14" height="6" rx="2" fill="#f6a65a"/><path d="M-7 5h14" stroke="#b95a18" stroke-width="2"/>`},
+ kuerbis:{s:1,fl:.85,d:()=>`<rect x="-7" y="-7" width="14" height="14" rx="3" fill="#f09a2a"/><rect x="-7" y="-7" width="14" height="6" rx="2" fill="#f8bc62"/>`},
+ rotkohl:{s:1,d:C=>`<path d="M-9 ${f(C.r()*2)}q9 -${f(3+C.r()*3)} 18 0" stroke="#7a2f6a" stroke-width="2.2" fill="none" stroke-linecap="round"/>`},
+ salat:{s:1.3,d:C=>`<path d="${blob(C,0,0,12,9,.28,9)}" fill="#8cc456"/><path d="M-8 0C-3 -3 3 -3 8 0" stroke="#c6e690" stroke-width="1.5" fill="none"/>`},
+ gurke:{s:1,fl:.85,d:()=>`<circle r="9" fill="#3d7a32"/><circle r="7.5" fill="#d9ebb2"/><g fill="#b8d58a"><circle cx="-2" cy="0" r="1"/><circle cx="2" cy="0" r="1"/><circle cx="0" cy="2.5" r="1"/></g>`},
+ apfel:{s:1.2,d:()=>`<path d="M-12 4C-9 -7 9 -7 12 4Z" fill="#f4e6b8"/><path d="M-12 4C-9 -7 9 -7 12 4" stroke="#c0392b" stroke-width="2.6" fill="none"/><ellipse cx="0" cy="1" rx="2" ry="1" fill="#8a5a2a"/>`},
+ blaubeere:{s:1,fl:1,d:()=>`<circle r="5" fill="#3b3f7c"/><circle cx="-1.6" cy="-1.6" r="1.6" fill="#8d92cc"/><path d="M-1.2 3.4h2.4" stroke="#20244a" stroke-width="1.2"/>`},
+ himbeere:{s:1,fl:1,d:()=>`<circle r="5.6" fill="#cf2f4b"/><g fill="#ec5f78">${[[-2,-2],[2,-2],[0,1],[-3,2],[3,2]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.6"/>`).join("")}</g>`},
+ kirsche:{s:1,fl:1,d:()=>`<circle r="6" fill="#9b1b2a"/><ellipse cx="-2" cy="-2" rx="2" ry="1.3" fill="#fff" opacity=".4"/>`},
+ rosine:{s:1,d:()=>`<ellipse rx="3.2" ry="2.4" fill="#6a3a22"/><ellipse cx="-1" cy="-.8" rx="1.2" ry=".7" fill="#9b6040"/>`},
+ zimt:{s:1,d:()=>`<circle r="1.3" fill="#8a4f24"/>`},
+ puderzucker:{s:1,d:()=>`<circle r="1.4" fill="#fffdf7" opacity=".9"/>`},
+ schoko:{s:1,d:()=>`<path d="M-4 -1c2 -3 6 -1 4 2" stroke="#4a2a18" stroke-width="2.4" fill="none" stroke-linecap="round"/>`},
+ weisseschoko:{s:1,d:()=>`<path d="M-4 -1c2 -3 6 -1 4 2" stroke="#f6eedc" stroke-width="2.6" fill="none" stroke-linecap="round"/>`},
+ linse:{s:1,d:()=>`<circle r="2.2" fill="#e57a2e"/>`},
+ spaetzle:{s:1,d:(C,o)=>`<path d="M-8 ${f(C.r()*3)}C-4 -4 0 4 4 -2S8 2 9 0" stroke="${o.c||"#f1cc58"}" stroke-width="4.2" fill="none" stroke-linecap="round"/><path d="M-7 -1C-4 -4 0 2 4 -3" stroke="#fbe7a0" stroke-width="1.2" fill="none"/>`},
+ gnocchi:{s:1,fl:.8,d:(C,o)=>{const c=o.c||"#f1d79c";return `<ellipse rx="11" ry="8" fill="${c}"/><g stroke="${D(c,.18)}" stroke-width="1.3"><path d="M-6 -5v10M-2 -6.5v13M2 -6.5v13M6 -5v10"/></g><ellipse cx="-3" cy="-3" rx="4" ry="2" fill="#fff" opacity=".3"/>`}},
+ tortellini:{s:1.15,fl:.85,d:()=>`<path d="M-11 2C-12 -9 11 -10 11 0C11 7 3 9 -1 6C3 4 3 -1 -1 -1C-5 -1 -6 3 -11 2Z" fill="#f0cf7f"/><path d="M-11 2C-6 3 -5 -1 -1 -1" stroke="#c99a4a" stroke-width="1.4" fill="none"/>`},
+ maultasche:{s:1.4,fl:.8,d:()=>`<rect x="-12" y="-8" width="24" height="16" rx="3" fill="#efd08c"/><rect x="-12" y="-8" width="24" height="16" rx="3" fill="none" stroke="#c9a058" stroke-width="1.6"/><path d="M-8 -4h16" stroke="#fae6b4" stroke-width="1.6"/>`},
+ knoedelscheibe:{s:1.4,fl:.75,d:()=>`<ellipse rx="13" ry="12" fill="#efdfb8"/><ellipse rx="13" ry="12" fill="none" stroke="#c9a467" stroke-width="2"/><g fill="#5c8a3a">${[[-4,-3],[3,2],[5,-4],[-2,5]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1"/>`).join("")}</g><g fill="#d9c08a">${[[-6,2],[1,-6],[6,5]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.5"/>`).join("")}</g>`},
+ vanille:{s:1,d:()=>`<path d="M-18 2C-6 -2 6 -2 18 2" stroke="#3a2416" stroke-width="3" fill="none" stroke-linecap="round"/>`},
+ mohn:{s:1,d:()=>`<circle r="1.2" fill="#2d2a3a"/>`},
+ nori:{s:1,d:()=>`<rect x="-9" y="-3" width="18" height="6" rx="1" fill="#1f3a2a"/>`},
+ pakchoi:{s:1.4,d:()=>`<path d="M0 14C-3 6 -12 2 -9 -8C-6 -15 6 -15 9 -8C12 2 3 6 0 14Z" fill="#3d8a36"/><path d="M0 14C-1 6 -2 0 0 -6C2 0 1 6 0 14Z" fill="#e9f1d2"/>`},
+ creme:{s:1,d:()=>`<path d="M-9 0C-9 -6 9 -6 9 0C9 5 -9 5 -9 0Z" fill="#fbf7ee"/><ellipse cx="-2" cy="-2" rx="4" ry="1.6" fill="#fff"/>`},
+ teigball:{s:1.5,fl:.85,d:()=>`<circle r="11" fill="#d99a48"/><circle cx="-1" cy="-2" r="8.5" fill="#ecb862"/><ellipse cx="-3" cy="-5" rx="4" ry="2.4" fill="#f8dc9a"/>`},
+ cannelloni:{s:1.3,fl:.8,d:()=>`<rect x="-26" y="-9" width="52" height="18" rx="9" fill="#efd08c"/><ellipse cx="-26" cy="0" rx="5" ry="9" fill="#c9a058"/><path d="M-20 -6h40" stroke="#fae6b4" stroke-width="2"/>`},
+ makkaroni:{s:1.2,fl:.85,d:()=>`<path d="M-12 4C-12 -8 8 -10 10 2" stroke="#f2cf6a" stroke-width="9" fill="none" stroke-linecap="round"/><ellipse cx="10" cy="3" rx="4.5" ry="3" fill="#b9892e"/>`},
+ penne:{s:1.2,fl:.85,d:()=>`<path d="M-15 -6L9 -6L15 6L-9 6Z" fill="#f0cf7a"/><path d="M-6 -6L0 6M0 -6L6 6" stroke="#c9a058" stroke-width="1.3"/><ellipse cx="-12" cy="0" rx="3" ry="6" fill="#b9892e" transform="rotate(-25 -12 0)"/>`},
+ swirl:{s:2.1,fl:.55,d:(C,o)=>`<path d="M0 0c4 -2 6 3 2 6c-5 3 -11 -2 -9 -8c3 -8 15 -9 19 0c4 9 -4 17 -14 16" fill="none" stroke="${o.c||"#fffaf0"}" stroke-width="4.2" stroke-linecap="round"/>`},
+};
+
+/* ---------- Scatter & layers ---------- */
+const scatter=(C,cx,cy,rx,ry,n,minD=0,avoid)=>{const out=[];let k=0;while(out.length<n&&k<n*60){k++;const a=C.r()*6.2832,d=Math.sqrt(C.r());const x=cx+Math.cos(a)*rx*d,y=cy+Math.sin(a)*ry*d;if(avoid&&avoid(x,y))continue;if(minD&&out.some(p=>Math.hypot(p[0]-x,(p[1]-y)*1.7)<minD))continue;out.push([x,y,d])}return out};
+const parseTop=t=>(t||"").split(",").filter(Boolean).map(x=>{const [n,c]=x.split("*");return [n.trim(),c?+c:0]});
+const DEFN={swirl:1,creme:3,zitrone:1,zitronenspalte:2,limette:2,avocado:5,vanille:1,mohn:60,zimt:50,puderzucker:70,sesam:40,sesamschwarz:25,kraeuter:40,chiliflocken:25,reibekaese:30,linse:30,schnittlauch:20,lauchzwiebel:10};
+/* draw toppings into area; area = {cx,cy,rx,ry,h(dome height),avoid,scale} */
+const TS=1.6;
+const toppings=(C,area,list,o={})=>{const items=[];const sc=(area.scale||1)*TS;
+  list.forEach(([name,cnt])=>{const t=T[name];if(!t)return;const n=cnt||DEFN[name]||8;
+    const big=t.s*sc>1.6||name==="swirl";const md=n>=25?0:(name==="swirl"?0:12*t.s*sc);
+    scatter(C,area.cx,area.cy,area.rx*(name==="swirl"?.25:1),area.ry*(name==="swirl"?.25:1),n,md,area.avoid).forEach(([x,y,d])=>{
+      const lift=area.h?area.h*(1-d*d):0;items.push({y,svg:G(x,y-lift,t.s*sc*(.85+C.r()*.3)*(area.persp?(.85+.3*(y-area.cy+area.ry)/(2*area.ry)):1),C.r()*360,t.d(C,{c:o[name]}),t.fl||.62),z:n>=25?1:(name==="swirl"?2:0)})})});
+  return `<g ${C.ds}>`+items.sort((a,b)=>a.z-b.z||a.y-b.y).map(i=>i.svg).join("")+"</g>"};
+const steam=(x,y,w=60)=>`<g opacity=".55" stroke="#ead9c4" stroke-width="4" fill="none" stroke-linecap="round">${[-1,0,1].map(i=>`<path d="M${f(x+i*w*.5)} ${y} c-12 -14 12 -24 0 -40 c-10 -12 6 -20 0 -30"/>`).join("")}</g>`;
+const gloss=(cx,cy,rx,ry,o=.28)=>E(cx-rx*.28,cy-ry*.35,rx*.42,ry*.28,"#fff",`opacity="${o}"`);
+
+/* ---------- Table & props ---------- */
+const table=C=>`<rect x="0" y="0" width="1200" height="380" fill="#3b2416"/><rect x="0" y="150" width="1200" height="230" fill="#33200f"/><path d="M0 150H1200" stroke="#4a2e1a" stroke-width="2"/>${[210,268,330].map(y=>`<path d="M0 ${y}H1200" stroke="#2a1a0c" stroke-width="2" opacity=".6"/>`).join("")}`;
+const napkin=(x,y,col="#e9dcc8",check)=>{const id="n"+x;return `<g transform="translate(${x} ${y})"><path d="M0 0L150 -14L178 70L18 86Z" fill="${col}"/>${check?`<g stroke="${check}" stroke-width="7" opacity=".55"><path d="M37 -3L55 81M74 -7L92 77M111 -10L130 73M5 25L160 10M10 50L168 35"/></g>`:""}<path d="M0 0L150 -14" stroke="#fff" stroke-opacity=".3" stroke-width="2"/></g>`};
+const fork=(x,y,r=-12)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-4" y="20" width="8" height="120" rx="4" fill="#cfd3d6"/><rect x="-11" y="-30" width="22" height="54" rx="7" fill="#cfd3d6"/>${[-8,-3,2,7].map(xx=>`<rect x="${xx}" y="-62" width="3.4" height="40" rx="1.7" fill="#cfd3d6"/>`).join("")}<rect x="-2" y="24" width="2" height="110" fill="#fff" opacity=".5"/></g>`;
+const spoon=(x,y,r=-12)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-4" y="10" width="8" height="125" rx="4" fill="#cfd3d6"/><ellipse cx="0" cy="-16" rx="20" ry="30" fill="#cfd3d6"/><ellipse cx="-5" cy="-22" rx="7" ry="14" fill="#fff" opacity=".45"/></g>`;
+const chopsticks=(x,y)=>`<g transform="translate(${x} ${y}) rotate(-28)"><rect x="0" y="0" width="9" height="230" rx="4" fill="#c99a5a"/><rect x="16" y="6" width="9" height="230" rx="4" fill="#b8874a"/></g>`;
+const breadSlice=(x,y,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-46 30C-50 -10 -40 -34 0 -36C40 -34 50 -10 46 30Z" fill="#b8742e"/><path d="M-38 24C-42 -6 -34 -26 0 -28C34 -26 42 -6 38 24Z" fill="#f1dcae"/><g fill="#dcc08a">${[[-14,-8],[10,-14],[16,6],[-6,10],[-20,12],[4,-2]].map(p=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="3" ry="2"/>`).join("")}</g></g>`;
+const sprig=(x,y,r,c="#3d8f37")=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0V-70" stroke="#5f9a3a" stroke-width="3"/>${[0,1,2,3].map(i=>`<g transform="translate(0 ${-14-i*16}) rotate(${i%2?40:-40})"><path d="M0 0C8 -6 10 -16 0 -24C-10 -16 -8 -6 0 0Z" fill="${c}"/></g>`).join("")}</g>`;
+const smallBowl=(x,y,fill,col="#f1e9dc",top="")=>`<g transform="translate(${x} ${y})">${E(0,26,62,16,"#120904",'opacity=".45"')}<path d="M-58 0C-56 30 -30 40 0 40C30 40 56 30 58 0Z" fill="${D(col,.12)}"/>${E(0,0,58,18,col)}${E(0,2,50,14,fill)}${E(-14,-2,16,4,"#fff",'opacity=".3"')}${top}</g>`;
+const lemonHalf=(x,y)=>`<g transform="translate(${x} ${y})">${E(0,10,30,12,"#120904",'opacity=".4"')}<path d="M-30 0C-30 18 30 18 30 0Z" fill="#e8b020"/>${E(0,0,30,12,"#f2c230")}${E(0,0,26,10,"#fbe27a")}<g stroke="#f0c43a" stroke-width="1.5">${[0,1,2,3,4,5].map(i=>`<path d="M0 0L${f(Math.cos(i*1.047)*24)} ${f(Math.sin(i*1.047)*9)}"/>`).join("")}</g></g>`;
+const garlic=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-22 10C-28 -10 -10 -26 0 -34C10 -26 28 -10 22 10C14 20 -14 20 -22 10Z" fill="#f4ede0"/><path d="M0 -34C-6 -14 -6 4 0 18M-12 -16C-14 -4 -12 8 -8 16M12 -16C14 -4 12 8 8 16" stroke="#ddd0b8" stroke-width="2" fill="none"/></g>`;
+const tomatoWhole=(x,y,r=26)=>`<g transform="translate(${x} ${y})">${E(0,r*.8,r*1.1,r*.35,"#120904",'opacity=".4"')}<circle r="${r}" fill="#d1301f"/><circle cx="${r*.15}" cy="${r*.15}" r="${r*.8}" fill="#b8241a" opacity=".45"/><ellipse cx="${-r*.35}" cy="${-r*.35}" rx="${r*.35}" ry="${r*.2}" fill="#fff" opacity=".45"/><path d="M0 ${-r}l6 -8M0 ${-r}l-8 -5M0 ${-r}l10 -1M0 ${-r}l-9 3" stroke="#3c7a2f" stroke-width="4" stroke-linecap="round"/></g>`;
+
+/* ---------- Vessels ---------- */
+const plate=(C,col="#f3ece3",cx=600,cy=258,rx=300,ry=106)=>E(cx,cy+22,rx+8,ry+4,"#120904",'opacity=".5"')+E(cx,cy+8,rx,ry,D(col,.14))+E(cx,cy,rx,ry,col)+E(cx,cy+6,rx*.72,ry*.7,D(col,.06))+`<path d="M${cx-rx*.72} ${cy+6}A${rx*.72} ${ry*.7} 0 0 1 ${cx+rx*.72} ${cy+6}" fill="none" stroke="${D(col,.13)}" stroke-width="3"/>`+E(cx,cy,rx-3,ry-3,"none",`stroke="#fff" stroke-opacity=".45" stroke-width="2.5"`);
+const BOWL={cx:600,cy:196,rx:252,ry:90};
+const bowl=(C,col,inner)=>{const {cx,cy,rx,ry}=BOWL;const id=C.id();
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${D(col,.25)}"/><stop offset=".35" stop-color="${col}"/><stop offset=".6" stop-color="${L(col,.12)}"/><stop offset="1" stop-color="${D(col,.3)}"/></linearGradient></defs>`
+  +E(cx,340,250,30,"#120904",'opacity=".55"')+E(cx,334,92,13,D(col,.35))
+  +`<path d="M${cx-rx} ${cy}C${cx-rx+4} ${cy+100} ${cx-130} ${cy+134} ${cx} ${cy+134}C${cx+130} ${cy+134} ${cx+rx-4} ${cy+100} ${cx+rx} ${cy}Z" fill="url(#${id})"/>`
+  +E(cx,cy,rx,ry,L(col,.08))+E(cx,cy+3,rx-14,ry-11,inner||D(col,.3))};
+const bowlClip=(C,body)=>{const id=C.id();const {cx,cy,rx,ry}=BOWL;return `<clipPath id="${id}"><ellipse cx="${cx}" cy="${cy+3}" rx="${rx-14}" ry="${ry-11}"/></clipPath><g clip-path="url(#${id})">${body}</g>`};
+const PAN={cx:585,cy:228,rx:264,ry:98};
+const pan=(C)=>{const {cx,cy,rx,ry}=PAN;return E(cx,cy+40,rx+12,ry+6,"#120904",'opacity=".55"')+`<path d="M${cx+rx-20} ${cy-10}L1050 168" stroke="#1d1b1a" stroke-width="30" stroke-linecap="round"/><path d="M${cx+rx-20} ${cy-16}L1048 162" stroke="#3a3735" stroke-width="6" stroke-linecap="round"/>`+E(cx,cy+20,rx,ry,"#1d1b1a")+E(cx,cy,rx,ry,"#2f2c2a")+E(cx,cy+4,rx-14,ry-10,"#1a1817")+E(cx,cy,rx-1,ry-1,"none",'stroke="#5a5552" stroke-width="2"')};
+const panClip=(C,body)=>{const id=C.id();const {cx,cy,rx,ry}=PAN;return `<clipPath id="${id}"><ellipse cx="${cx}" cy="${cy+4}" rx="${rx-14}" ry="${ry-10}"/></clipPath><g clip-path="url(#${id})">${body}</g>`};
+/* casserole: trapezoid */
+const CAS={tl:[372,138],tr:[828,138],br:[900,304],bl:[300,304]};
+const casPt=(u,v,inset=0)=>{const a=CAS;const l=lerp(a.tl[0],a.bl[0],v)+inset,r=lerp(a.tr[0],a.br[0],v)-inset;return [lerp(l,r,u),lerp(a.tl[1]+inset*.6,a.bl[1]-inset*.6,v)]};
+const casPoly=(inset,wob=0,C)=>{const pts=[];const N=14;for(let i=0;i<=N;i++)pts.push(casPt(i/N,0,inset));for(let i=1;i<=N;i++)pts.push(casPt(1,i/N,inset));for(let i=N-1;i>=0;i--)pts.push(casPt(i/N,1,inset));for(let i=N-1;i>0;i--)pts.push(casPt(0,i/N,inset));
+  if(wob)pts.forEach(p=>{p[0]+=(C.r()-.5)*wob;p[1]+=(C.r()-.5)*wob*.6});return sm(pts)};
+const casserole=(C,col)=>{const a=CAS;return E(600,330,330,34,"#120904",'opacity=".55"')
+  +`<path d="M${a.bl[0]} ${a.bl[1]}L${a.br[0]} ${a.br[1]}L${a.br[0]-10} ${a.br[1]+42}L${a.bl[0]+10} ${a.bl[1]+42}Z" fill="${D(col,.18)}"/><path d="M${a.bl[0]+10} ${a.bl[1]+30}L${a.br[0]-10} ${a.br[1]+30}" stroke="${D(col,.3)}" stroke-width="3" opacity=".5"/>`
+  +`<path d="M${a.bl[0]-34} ${a.bl[1]-60}h36l-4 40h-40z" fill="${D(col,.1)}"/><path d="M${a.br[0]-2} ${a.br[1]-60}h36l8 40h-40z" fill="${D(col,.1)}"/>`
+  +`<path d="${casPoly(-6)}" fill="${col}"/><path d="${casPoly(10)}" fill="${D(col,.3)}"/>`};
+const casArea=(inset=26)=>{const t=casPt(.5,0,inset),b=casPt(.5,1,inset);return {cx:600,cy:(t[1]+b[1])/2,rx:250,ry:(b[1]-t[1])/2-4,persp:1,scale:1.25}};
+const board=(C,cx=600,cy=270,rx=310,ry=88,col="#b9824c")=>E(cx,cy+24,rx+10,ry+4,"#120904",'opacity=".5"')+E(cx,cy+12,rx,ry,D(col,.25))+E(cx,cy,rx,ry,col)+[0,1,2,3].map(i=>`<path d="M${cx-rx*.7+i*40} ${cy-ry*.5+i*28}q${rx*.6} -10 ${rx*1.2} 6" stroke="${D(col,.12)}" stroke-width="2" fill="none" opacity=".6"/>`).join("");
+const rectBoard=(C,col="#b9824c")=>`${E(600,332,340,26,"#120904",'opacity=".5"')}<path d="M300 190L900 190L960 318L240 318Z" fill="${col}"/><path d="M240 318L960 318L960 334L240 334Z" fill="${D(col,.28)}"/>${[0,1,2,3].map(i=>`<path d="M${290-i*12} ${214+i*28}H${910+i*12}" stroke="${D(col,.1)}" stroke-width="2" opacity=".7"/>`).join("")}<circle cx="935" cy="300" r="8" fill="${D(col,.35)}"/>`;
+const tray=(C)=>`${E(600,332,350,26,"#120904",'opacity=".5"')}<path d="M290 180L910 180L968 318L232 318Z" fill="#3a3a3c"/><path d="M304 188L896 188L948 310L252 310Z" fill="#e9e2d6"/><path d="M232 318L968 318L962 332L238 332Z" fill="#242425"/>`;
+
+/* ---------- Food building blocks ---------- */
+const sauceTop=(C,cx,cy,rx,ry,col,o={})=>{const id=C.id();return `<defs><radialGradient id="${id}" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="${L(col,.18)}"/><stop offset=".7" stop-color="${col}"/><stop offset="1" stop-color="${D(col,.18)}"/></radialGradient></defs>`
+  +`<path d="${o.blob?blob(C,cx,cy,rx,ry,o.blob):`M${cx-rx} ${cy}a${rx} ${ry} 0 1 0 ${rx*2} 0a${rx} ${ry} 0 1 0 ${-rx*2} 0Z`}" fill="url(#${id})"/>`
+  +(o.oil?scatter(C,cx,cy,rx*.85,ry*.8,o.oil).map(([x,y])=>E(x,y,2+C.r()*4,1.2+C.r()*2,L(col,.35),'opacity=".55"')).join(""):"")+gloss(cx,cy,rx,ry,o.gl??.18)};
+const mound=(C,cx,cy,rx,h,col,tex)=>{const ry=rx*.34;let s=`<path d="M${f(cx-rx)} ${f(cy)}C${f(cx-rx)} ${f(cy-h*1.1)} ${f(cx+rx)} ${f(cy-h*1.1)} ${f(cx+rx)} ${f(cy)}A${rx} ${ry} 0 0 1 ${f(cx-rx)} ${f(cy)}Z" fill="${col}"/>`;
+  const pts=[];for(let i=0;i<(tex==="reis"?150:tex?90:0);i++){const x=cx+(C.r()*2-1)*rx*.95;const t=1-Math.pow((x-cx)/rx,2);const top=cy-h*.82*t;const y=lerp(top,cy+ry*Math.sqrt(Math.max(0,t))*.9,C.r());pts.push([x,y])}
+  if(tex==="reis")s+=pts.map(([x,y])=>`<ellipse cx="${f(x)}" cy="${f(y)}" rx="3.2" ry="1.5" transform="rotate(${Math.round(C.r()*180)} ${f(x)} ${f(y)})" fill="${C.r()<.5?"#ffffff":"#e4dccb"}"/>`).join("");
+  if(tex==="cous")s+=pts.map(([x,y])=>`<circle cx="${f(x)}" cy="${f(y)}" r="1.6" fill="${C.r()<.5?L(col,.3):D(col,.12)}"/>`).join("");
+  if(tex==="risotto")s+=pts.map(([x,y])=>`<ellipse cx="${f(x)}" cy="${f(y)}" rx="3.4" ry="2" fill="${L(col,.35)}" opacity=".8"/>`).join("");
+  return s+E(cx-rx*.25,cy-h*.75,rx*.3,h*.12,"#fff",'opacity=".25"')};
+/* noodles */
+const PASTA="#f0cf7a";
+const strands=(C,cx,cy,rx,ry,n,col,w=5,kind="")=>{let back="",front="";for(let i=0;i<n;i++){const a0=C.r()*6.28,sw=1.6+C.r()*2.6,rr=.25+C.r()*.75;const pts=[];const K=9;for(let k=0;k<K;k++){const a=a0+sw*k/K;const rj=rr*(1+(C.r()-.5)*.25);let x=cx+Math.cos(a)*rx*rj,y=cy+Math.sin(a)*ry*rj-(1-rj*rj)*ry*.9;if(kind==="mie"){x+=(k%2?3:-3);y+=(k%2?-2:2)}pts.push([x,y])}
+  const d=sm(pts,false);back+=`<path d="${d}" stroke="${D(col,.22)}" stroke-width="${w+2.4}" fill="none" stroke-linecap="round"/>`;front+=`<path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${L(col,.4)}" stroke-width="${w*.28}" fill="none" stroke-linecap="round" opacity=".6" transform="translate(-1 -1)"/>`}
+  return `<g>${back}${front}</g>`};
+const PIECE={
+ penne:(c)=>`<path d="M-15 -6L9 -6L15 6L-9 6Z" fill="${c}"/><path d="M-13 -6L9 -6L11 -2L-11 -2Z" fill="${L(c,.25)}"/><path d="M-6 -6L0 6M0 -6L6 6M6 -6L11 4" stroke="${D(c,.14)}" stroke-width="1.3"/><ellipse cx="-12" cy="0" rx="3" ry="6" fill="${D(c,.4)}" transform="rotate(-25 -12 0)"/>`,
+ fusilli:(c)=>`<rect x="-13" y="-5" width="26" height="10" rx="5" fill="${c}"/><path d="M-9 -5l4 10M-3 -5l4 10M3 -5l4 10M9 -5l3 7" stroke="${D(c,.2)}" stroke-width="2"/>`,
+ farfalle:(c)=>`<path d="M-15 -9L-1 -2L-1 2L-15 9C-17 3 -17 -3 -15 -9ZM15 -9L1 -2L1 2L15 9C17 3 17 -3 15 -9Z" fill="${c}"/><rect x="-3" y="-4" width="6" height="8" rx="2" fill="${D(c,.12)}"/><path d="M-13 -6v12M13 -6v12" stroke="${D(c,.15)}" stroke-width="1.4"/>`,
+ makkaroni:(c)=>`<path d="M-12 4C-12 -8 8 -10 10 2" stroke="${c}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M-12 4C-12 -8 8 -10 10 2" stroke="${L(c,.35)}" stroke-width="2" fill="none" transform="translate(-1 -2)"/>${E(10,3,4.5,3,D(c,.35))}`,
+ rigatoni:(c)=>`<rect x="-8" y="-11" width="16" height="22" rx="3" fill="${c}"/><path d="M-4 -11v22M0 -11v22M4 -11v22" stroke="${D(c,.15)}" stroke-width="1.3"/>${E(0,-11,8,3,D(c,.35))}`,
+ cannelloni:(c)=>`<rect x="-26" y="-9" width="52" height="18" rx="9" fill="${c}"/>${E(-26,0,5,9,D(c,.3))}<path d="M-20 -6h40" stroke="${L(c,.35)}" stroke-width="2"/>`,
+};
+const pieces=(C,cx,cy,rx,ry,n,kind,col,h=40,sc=1)=>{const pts=scatter(C,cx,cy,rx,ry,n,0).sort((a,b)=>a[1]-b[1]);return `<g ${C.ds}>`+pts.map(([x,y,d])=>G(x,y-h*(1-d*d),sc*(.9+C.r()*.2),C.r()*360,(PIECE[kind]||PIECE.penne)(mix(col,C.r()<.5?"#000":"#fff",C.r()*.1)),.85)).join("")+"</g>"};
+/* cheese crust for casseroles / pizza */
+const cheeseCrust=(C,area,col="#efbf55",n=34,pathD,sauce)=>{const id=C.id();let s=pathD?`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L(col,.08)}"/><stop offset="1" stop-color="${D(col,.1)}"/></linearGradient></defs><path d="${pathD}" fill="url(#${id})"/>`:"";
+  if(sauce)s+=scatter(C,area.cx,area.cy,area.rx*.95,area.ry*.92,Math.round(n/4)).map(([x,y])=>`<path d="${blob(C,x,y,4+C.r()*8,3+C.r()*4,.35,7)}" fill="${sauce}" opacity=".85"/>`).join("");
+  s+=scatter(C,area.cx,area.cy,area.rx*.95,area.ry*.9,n*2).map(([x,y])=>`<path d="${blob(C,x,y,3+C.r()*9,2+C.r()*5,.35,7)}" fill="${C.pick(["#d9963a","#c47e2a","#a9621e","#e2a446"])}" opacity="${f(.5+C.r()*.4)}"/>`).join("");
+  s+=scatter(C,area.cx,area.cy,area.rx*.9,area.ry*.85,Math.round(n*.6)).map(([x,y])=>E(x,y,2+C.r()*5,1.4+C.r()*2.6,L(col,.5),'opacity=".75"')).join("");
+  return s};
+
+/* ---------- Compositions ---------- */
+const K={};
+K.curry=(C,o)=>{const {cx,cy}=BOWL;let s=bowl(C,o.bowl||"#2f6f73");let inner=sauceTop(C,cx,cy+8,240,80,o.c,{oil:o.oil??16});
+  let avoid=null;if(o.side==="reis"){inner+=E(cx-96,cy+30,112,30,D(o.c,.35),'opacity=".55"')+mound(C,cx-96,cy+24,108,62,"#fbf8f1","reis");avoid=(x,y)=>Math.hypot((x-(cx-96))/118,(y-(cy+10))/46)<1}
+  if(o.noodles)inner+=strands(C,cx,cy+14,190,58,30,"#f3e6c4",9);
+  if(o.side==="naan")inner+=`<path d="${blob(C,cx-110,cy+14,100,44,.12)}" fill="#e7c27c"/>`+scatter(C,cx-110,cy+14,80,30,12).map(([x,y])=>E(x,y,6,3.5,"#b9782e",'opacity=".7"')).join("");
+  inner+=toppings(C,{cx:cx+(o.side?66:0),cy:cy+14,rx:o.side?148:205,ry:58,avoid},parseTop(o.t),o.tc||{});
+  return s+bowlClip(C,inner)+steam(cx+40,96)};
+K.soup=(C,o)=>{const {cx,cy}=BOWL;let s=bowl(C,o.bowl||"#f1e9dc");let inner=sauceTop(C,cx,cy+8,240,80,o.c,{oil:o.oil??10,gl:.22});
+  if(o.noodles)inner+=strands(C,cx,cy+14,170,52,22,o.noodles,7,"mie");
+  inner+=toppings(C,{cx,cy:cy+12,rx:200,ry:60},parseTop(o.t),o.tc||{});
+  return (o.bread===false?"":breadSlice(292,300,-14))+s+bowlClip(C,inner)+spoon(905,262,24)+steam(cx,96)};
+K.pasta=(C,o)=>{const cx=600,cy=250;let s=plate(C,o.plate);const pc=o.pc||PASTA;
+  if(["spaghetti","band","mie","udon","zoodle"].includes(o.p)){const w={spaghetti:7,band:15,mie:5.5,udon:13,zoodle:9}[o.p];s+=strands(C,cx,cy+8,196,70,{spaghetti:58,band:28,mie:60,udon:26,zoodle:40}[o.p],pc,w,o.p==="mie"?"mie":"");
+    if(o.c&&!o.mixed)s+=E(cx+5,cy-20,122,40,D(o.c,.3),'opacity=".35"')+sauceTop(C,cx+5,cy-30,118,44,o.c,{blob:.14,oil:8});
+    if(o.c&&o.mixed)s+=scatter(C,cx,cy-14,165,56,34).map(([x,y])=>`<path d="${blob(C,x,y,10+C.r()*12,5+C.r()*6,.3,7)}" fill="${o.c}" opacity=".9"/>`).join("");}
+  else if(["gnocchi","spaetzle","tortellini","maultasche"].includes(o.p)){s+=(o.c?sauceTop(C,cx,cy+6,206,72,o.c,{blob:.08,oil:10}):"");s+=toppings(C,{cx,cy:cy,rx:180,ry:60,h:30},[[o.p,{gnocchi:34,spaetzle:90,tortellini:30,maultasche:8}[o.p]]],{[o.p]:o.pc});}
+  else {s+=(o.c?sauceTop(C,cx,cy+8,200,70,o.c,{blob:.1}):"");s+=pieces(C,cx,cy,182,62,o.n||64,o.p,o.c?mix(pc,o.c,o.mix??.3):pc,46,1.9);}
+  s+=toppings(C,{cx,cy:cy-18,rx:150,ry:48,h:["spaghetti","band","mie","udon"].includes(o.p)?34:26},parseTop(o.t),o.tc||{});
+  return napkin(872,250,"#efe4d2","#c8513a")+s+fork(948,196,-18)+steam(cx,104,50)};
+K.onepot=(C,o)=>{const {cx,cy}=PAN;let s=pan(C);let inner=sauceTop(C,cx,cy+6,250,88,o.c,{oil:10});
+  if(o.p==="reis")inner+=scatter(C,cx,cy+4,232,80,420).map(([x,y])=>`<ellipse cx="${f(x)}" cy="${f(y)}" rx="4.4" ry="2" transform="rotate(${Math.round(C.r()*180)} ${f(x)} ${f(y)})" fill="${C.r()<.5?L(o.c,.6):L(o.c,.3)}"/>`).join("");
+  else if(["gnocchi","spaetzle","tortellini"].includes(o.p))inner+=toppings(C,{cx,cy:cy+4,rx:226,ry:76},[[o.p,{gnocchi:44,spaetzle:110,tortellini:40}[o.p]]],{[o.p]:o.pc||mix("#f1d79c",o.c,.3)});
+  else if(o.p)inner+=pieces(C,cx,cy+6,226,78,o.n||95,o.p,L(mix(o.pc||PASTA,o.c,o.mix??.3),.08),10,1.9);
+  if(o.noodles)inner+=strands(C,cx,cy+6,220,74,54,o.noodles,6,"mie");
+  if(o.cheese)inner+=scatter(C,cx,cy+4,200,66,26).map(([x,y])=>`<path d="${blob(C,x,y,10+C.r()*16,5+C.r()*7,.3,8)}" fill="${o.cheese}" opacity=".9"/>`).join("");
+  inner+=toppings(C,{cx,cy:cy+4,rx:215,ry:72},parseTop(o.t),o.tc||{});
+  return s+panClip(C,inner)+steam(cx,104)};
+K.casserole=(C,o)=>{let s=casserole(C,o.dish||"#f2ece4");const a=casArea(22);
+  let inner=`<path d="${casPoly(10)}" fill="${o.c||"#c8442c"}"/>`;
+  if(o.rolls){for(let i=0;i<5;i++){const v=.12+i*.19;const l=casPt(.04,v,16),r=casPt(.96,v,16);const h=(r[0]-l[0])*.075;inner+=`<path d="M${f(l[0])} ${f(l[1]-h)}L${f(r[0])} ${f(r[1]-h)}A${f(h*.5)} ${f(h)} 0 0 1 ${f(r[0])} ${f(r[1]+h)}L${f(l[0])} ${f(l[1]+h)}A${f(h*.5)} ${f(h)} 0 0 1 ${f(l[0])} ${f(l[1]-h)}Z" fill="#e6c487"/><path d="M${f(l[0])} ${f(l[1]-h*.5)}L${f(r[0])} ${f(r[1]-h*.5)}" stroke="#f4dcaa" stroke-width="${f(h*.4)}"/>`}
+    inner+=scatter(C,a.cx,a.cy,a.rx,a.ry,20).map(([x,y])=>`<path d="${blob(C,x,y,14+C.r()*16,6+C.r()*6,.3,8)}" fill="${o.c}" opacity=".9"/>`).join("")}
+  if(o.cheese!==false&&!o.rolls)inner+=cheeseCrust(C,a,o.cheese||"#ebb34a",o.spots||40,casPoly(22,10,C),o.peek===false?null:(o.c||"#c8442c"));
+  if(o.bubble){inner+=toppings(C,a,[["teigball",40]]);}
+  if(o.under){inner+=toppings(C,{...a},parseTop(o.under),o.tc||{});if(o.cheese!==false)inner+=scatter(C,a.cx,a.cy,a.rx,a.ry,22).map(([x,y])=>`<path d="${blob(C,x,y,10+C.r()*14,5+C.r()*6,.3,8)}" fill="${o.cheese||"#efbf55"}" opacity=".85"/>`).join("")+scatter(C,a.cx,a.cy,a.rx*.9,a.ry*.9,30).map(([x,y])=>`<path d="${blob(C,x,y,3+C.r()*6,2+C.r()*3,.3,7)}" fill="#c47e2a" opacity=".6"/>`).join("")}
+  if(o.rolls&&o.cheese!==false)inner+=scatter(C,a.cx,a.cy,a.rx*.85,a.ry*.8,16).map(([x,y])=>`<path d="${blob(C,x,y,12+C.r()*18,5+C.r()*6,.3,8)}" fill="#f2c85a" opacity=".9"/>`).join("");
+  inner+=toppings(C,a,parseTop(o.t),o.tc||{});
+  if(o.cut){const L1=casPt(.06,.5,10),R1=casPt(.38,.5,10),L2=casPt(.06,1,10),R2=casPt(.38,1,10);const h=42;
+    inner+=`<path d="M${L1[0]} ${L1[1]}L${R1[0]} ${R1[1]}L${R2[0]} ${R2[1]}L${L2[0]} ${L2[1]}Z" fill="${D(o.dish||"#f2ece4",.12)}"/>`;
+    const lay=o.cut.split(",");inner+=lay.map((c,i)=>`<path d="M${L1[0]} ${L1[1]+i*h/lay.length}L${R1[0]} ${R1[1]+i*h/lay.length}L${R1[0]} ${R1[1]+(i+1)*h/lay.length}L${L1[0]} ${L1[1]+(i+1)*h/lay.length}Z" fill="${c}"/>`).join("")}
+  return s+inner+steam(600,100,70)};
+K.plate=(C,o)=>{const cx=600,cy=258;let s=plate(C,o.plate);let parts=(o.parts||"").split("|");
+  const slots=parts.length===1?[[cx,cy]]:parts.length===2?[[cx-72,cy],[cx+72,cy-2]]:[[cx-92,cy+4],[cx+14,cy-16],[cx+98,cy+10]];
+  const order=parts.map((p,i)=>[p,slots[i]]).sort((a,b)=>a[1][1]-b[1][1]);
+  const sc=o.sc||1.4;s+=`<g transform="translate(${cx} ${cy}) scale(${sc}) translate(${-cx} ${-cy})">`;
+  if(o.c)s+=sauceTop(C,cx+(o.so||0),cy+8,o.sr||150,o.sr?o.sr*.3:46,o.c,{blob:.12});
+  order.forEach(([p,[x,y]])=>{s+=PART(C,p.trim(),x,y,o)});if(o.extra)s+=PART(C,o.extra,cx,cy+6,o);
+  s+="</g>"+toppings(C,{cx,cy:cy-8,rx:190,ry:58},parseTop(o.t),o.tc||{});
+  return napkin(870,256,"#efe4d2")+s+fork(940,206,-18)+(o.hot===false?"":steam(cx,118,50))};
+const PART=(C,p,x,y,o)=>{const [k,arg]=p.split(":");
+  switch(k){
+   case "reis":return mound(C,x,y,92,52,"#f7f2e8","reis");
+   case "couscous":return mound(C,x,y,96,40,"#e8c46a","cous")+toppings(C,{cx:x,cy:y-14,rx:70,ry:20},[["brokkoli",5]]);
+   case "risotto":return `<path d="${blob(C,x,y,118,40,.1)}" fill="${arg||"#efe0b2"}"/>`+mound(C,x,y-4,100,24,arg||"#efe0b2","risotto");
+   case "kartoffeln":return toppings(C,{cx:x,cy:y-6,rx:60,ry:24,h:20},[["drilling",7],["petersilie",5]]);
+   case "pueree":return mound(C,x,y,90,34,"#f6e6b0")+`<path d="M${x-40} ${y-22}q40 -16 80 0" stroke="#fff6d6" stroke-width="5" fill="none"/>`;
+   case "spaetzle":return toppings(C,{cx:x,cy:y-4,rx:80,ry:28,h:22},[["spaetzle",60]]);
+   case "nudeln":return strands(C,x,y,95,32,22,PASTA,10);
+   case "knoedel":return [-38,38].map(dx=>`<g>${E(x+dx,y+14,40,12,"#000",'opacity=".18"')}<circle cx="${x+dx}" cy="${y-16}" r="38" fill="#ecd9aa"/><circle cx="${x+dx-12}" cy="${y-30}" r="12" fill="#fff" opacity=".3"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${f(x+dx+Math.cos(i*1.3)*22)}" cy="${f(y-16+Math.sin(i*1.3)*22)}" r="2.6" fill="#c9a467"/>`).join("")}<circle cx="${x+dx+8}" cy="${y-24}" r="1.8" fill="#4d8a3a"/></g>`).join("");
+   case "servietten":return toppings(C,{cx:x,cy:y-4,rx:70,ry:26},[["knoedelscheibe",5]]);
+   case "lachs":return `<g>${E(x,y+10,80,18,"#000",'opacity=".18"')}<path d="M${x-80} ${y-6}C${x-70} ${y-40} ${x+60} ${y-44} ${x+84} ${y-12}C${x+88} ${y+8} ${x+50} ${y+18} ${x} ${y+16}C${x-50} ${y+16} ${x-86} ${y+10} ${x-80} ${y-6}Z" fill="#f08a6e"/><path d="M${x-80} ${y-6}C${x-70} ${y-30} ${x+60} ${y-34} ${x+84} ${y-12}" fill="none" stroke="#d0613f" stroke-width="7" opacity=".7"/>${[-50,-25,0,25,50].map(dx=>`<path d="M${x+dx-6} ${y-28}q10 18 4 40" stroke="#fdd6c8" stroke-width="3" fill="none"/>`).join("")}</g>`;
+   case "fleischsauce":return sauceTop(C,x,y,100,34,arg||"#8c3a22",{blob:.15,oil:5})+toppings(C,{cx:x,cy:y-2,rx:84,ry:24,h:8},[["rind",9]]);
+   case "geschnetzeltes":return sauceTop(C,x,y,100,34,arg||"#e2c58a",{blob:.15,oil:5})+toppings(C,{cx:x,cy:y-2,rx:84,ry:24,h:8},[[o.meat||"haehnchen",10],...(o.meatT?parseTop(o.meatT):[])],{haehnchen:o.meatC});
+   case "gruenkohl":return `<path d="${blob(C,x,y,92,32,.14)}" fill="#2e5a26"/>`+scatter(C,x,y-4,84,26,55).map(([xx,yy])=>`<circle cx="${f(xx)}" cy="${f(yy-8)}" r="${f(3+C.r()*5)}" fill="${C.pick(["#2c5a24","#3d7230","#24481e","#4a8236"])}"/>`).join("");
+   case "wuerstchen":return [0,1,2].map(i=>`<g transform="translate(${x-30+i*28} ${y-6+i*4}) rotate(${-18+i*12})"><rect x="-58" y="-11" width="116" height="22" rx="11" fill="#9a4a2c"/><rect x="-52" y="-9" width="104" height="6" rx="3" fill="#c4744a" opacity=".7"/></g>`).join("");
+   case "salat":return toppings(C,{cx:x,cy:y-4,rx:90,ry:30,h:18},[["kartoffel",14],["gurke",6],["dill",6],["zwiebelring",4]],{kartoffel:"#f2dc9a"});
+   case "zoodle":return strands(C,x,y,110,36,30,"#8cc061",7);
+   case "tomatenragout":return sauceTop(C,x,y,130,44,"#c8392a",{blob:.12,oil:8})+toppings(C,{cx:x,cy:y,rx:110,ry:34},[["tomatenwuerfel",12]]);
+   case "spinatknoedel":return [-40,40].map(dx=>`<g>${E(x+dx,y+6,38,11,"#000",'opacity=".2"')}<circle cx="${x+dx}" cy="${y-22}" r="34" fill="#3f7a35"/><circle cx="${x+dx-10}" cy="${y-34}" r="10" fill="#fff" opacity=".18"/>${[0,1,2,3,4,5,6].map(i=>`<circle cx="${f(x+dx+Math.cos(i*.9)*20)}" cy="${f(y-22+Math.sin(i*.9)*20)}" r="3" fill="${i%2?"#e9d9a8":"#2b5a26"}"/>`).join("")}</g>`).join("")+toppings(C,{cx:x,cy:y-48,rx:60,ry:10},[["parmesan",6]]);
+   case "ratatouille":return toppings(C,{cx:x,cy:y,rx:140,ry:44,h:10},[["zucchini",14],["aubergine",10],["paprikawuerfel",14],["tomatenwuerfel",10]]);
+   default:return toppings(C,{cx:x,cy:y,rx:70,ry:24,h:16},[[k,+arg||10]])}};
+K.buddha=(C,o)=>{const {cx,cy}=BOWL;let s=bowl(C,o.bowl||"#e9e1d4");const segs=(o.segs||"").split("|");const n=segs.length;
+  let inner=E(cx,cy+8,240,80,"#f3ede0")+scatter(C,cx,cy+8,236,78,520).map(([x,y])=>`<ellipse cx="${f(x)}" cy="${f(y)}" rx="4" ry="1.9" transform="rotate(${Math.round(C.r()*180)} ${f(x)} ${f(y)})" fill="${C.r()<.5?"#ffffff":"#e2d9c6"}"/>`).join("");
+  segs.forEach((sg,i)=>{const a=-Math.PI/2+(i+.5)*2*Math.PI/n;const x=cx+Math.cos(a)*150,y=cy+14+Math.sin(a)*50;const [k,c]=sg.split(":");inner+=toppings(C,{cx:x,cy:y,rx:66,ry:24,h:14,scale:1.25},[[k,+c||9]],o.tc||{})});
+  inner+=toppings(C,{cx,cy:cy+12,rx:205,ry:60},parseTop(o.t),o.tc||{});return s+bowlClip(C,inner)+chopsticks(880,90)};
+K.pizza=(C,o)=>{const cx=600,cy=250;let s=board(C,cx,cy+8,300,90)+`<rect x="880" y="236" width="140" height="34" rx="17" fill="#a06c3a"/>`;
+  s+=E(cx,cy+6,250,80,"#c98a3c")+E(cx,cy,250,80,"#dfa451")+E(cx,cy,226,70,o.c||"#c8392a");
+  s+=cheeseCrust(C,{cx,cy,rx:220,ry:66},"#f4d27a",14,blob(C,cx,cy,214,66,.06,16));
+  s+=toppings(C,{cx,cy,rx:200,ry:60},parseTop(o.t),o.tc||{});
+  s+=`<path d="M${cx} ${cy}L${cx+226} ${cy-10}M${cx} ${cy}L${cx-60} ${cy+68}" stroke="#a8641e" stroke-width="2.5" opacity=".6"/>`;
+  return s+steam(cx,120)};
+K.pide=(C,o)=>{let s=rectBoard(C);[[510,250,-5],[710,270,7]].forEach(([x,y,r])=>{s+=`<g transform="translate(${x} ${y}) rotate(${r})">${E(0,24,150,24,"#120904",'opacity=".3"')}<path d="M-176 0C-110 -62 110 -62 176 0C110 62 -110 62 -176 0Z" fill="#cf8f3e"/><path d="M-138 0C-84 -38 84 -38 138 0C84 38 -84 38 -138 0Z" fill="${o.c}"/><path d="M-164 -2C-110 -54 110 -54 164 -2" stroke="#f0c47a" stroke-width="6" fill="none" opacity=".7"/>${scatter(C,0,0,110,20,10).map(([a,b])=>`<path d="${blob(C,a,b,8+C.r()*8,4+C.r()*3,.3,7)}" fill="${D(o.c,.18)}" opacity=".7"/>`).join("")}</g>`;
+  s+=toppings(C,{cx:x,cy:y,rx:110,ry:20,scale:.9},parseTop(o.t),o.tc||{})});
+  if(o.dip)s+=smallBowl(320,306,o.dip);return s};
+K.langos=(C,o)=>{let s=plate(C,"#f3ece3");const cx=600,cy=250;s+=`<path d="${blob(C,cx,cy,220,72,.08,14)}" fill="#c98a36"/><path d="${blob(C,cx,cy-8,206,64,.08,14)}" fill="#e3ad52"/>`+`<path d="${blob(C,cx,cy-8,170,50,.12,12)}" fill="#fbf4e4"/>`+toppings(C,{cx,cy:cy-10,rx:160,ry:46},[["reibekaese",70],["schnittlauch",14]]);return s};
+K.burger=(C,o)=>{let s=rectBoard(C);const x=600,y=300;s+=E(x,y+4,150,24,"#120904",'opacity=".35"')
+  +`<path d="M${x-130} ${y-20}C${x-130} ${y+8} ${x+130} ${y+8} ${x+130} ${y-20}Z" fill="#d18a3c"/>`
+  +`<path d="M${x-140} ${y-34}C${x-100} ${y-10} ${x+100} ${y-10} ${x+140} ${y-34}C${x+120} ${y-46} ${x-120} ${y-46} ${x-140} ${y-34}Z" fill="#7cb342"/>`
+  +`<rect x="${x-128}" y="${y-74}" width="256" height="40" rx="20" fill="${o.c||"#6a3a22"}"/><path d="M${x-120} ${y-62}h240" stroke="${L(o.c||"#6a3a22",.2)}" stroke-width="4" opacity=".6"/>`
+  +`<path d="M${x-120} ${y-78}L${x+120} ${y-78}L${x+100} ${y-58}L${x+40} ${y-62}L${x+10} ${y-48}L${x-20} ${y-64}L${x-90} ${y-60}Z" fill="#f2c43a"/>`
+  +`<ellipse cx="${x-50}" cy="${y-84}" rx="40" ry="10" fill="#d8352a"/><ellipse cx="${x+40}" cy="${y-84}" rx="40" ry="10" fill="#e04a3a"/>`
+  +`<path d="M${x-135} ${y-88}C${x-135} ${y-190} ${x+135} ${y-190} ${x+135} ${y-88}Z" fill="#dc9a45"/><path d="M${x-100} ${y-150}C${x-60} ${y-176} ${x+40} ${y-178} ${x+90} ${y-150}" stroke="#f0c070" stroke-width="10" fill="none" stroke-linecap="round" opacity=".6"/>`
+  +scatter(C,x,y-140,100,26,22).map(([a,b])=>`<ellipse cx="${f(a)}" cy="${f(b)}" rx="3.4" ry="1.8" fill="#fbf0d0" transform="rotate(${Math.round(C.r()*180)} ${f(a)} ${f(b)})"/>`).join("");
+  s+=toppings(C,{cx:840,cy:286,rx:70,ry:20},[["kartoffel",8]],{kartoffel:"#e2a43c"})+smallBowl(360,290,"#f6efdc");return s};
+const wrapRoll=(C,x,y,r,fill,tort="#ecd29a",len=150)=>{const ix=C.id();const R=Math.round(len*.21),R2=R-4;return `<g transform="translate(${x} ${y}) rotate(${r})">${E(10,R+6,len*.6,14,"#120904",'opacity=".35"')}<path d="M${-len/2} -${R}L${len/2-20} -${R}C${len/2} -${R} ${len/2} ${R} ${len/2-20} ${R}L${-len/2} ${R}Z" fill="${tort}"/>${[0,1,2,3,4].map(i=>`<path d="M${-len/2+24+i*34} -${R-2}q8 ${R} 0 ${2*R-4}" stroke="${D(tort,.12)}" stroke-width="2.4" fill="none"/>`).join("")}${[0,1,2].map(i=>`<ellipse cx="${-len/2+40+i*50}" cy="${-R*.4}" rx="10" ry="5" fill="${D(tort,.2)}" opacity=".6"/>`).join("")}<ellipse cx="${len/2-20}" cy="0" rx="${R*.55}" ry="${R}" fill="${D(tort,.18)}"/><clipPath id="${ix}"><ellipse cx="${len/2-20}" cy="0" rx="${R*.47}" ry="${R2}"/></clipPath><g clip-path="url(#${ix})"><rect x="${len/2-20-R}" y="-${R}" width="${2*R}" height="${2*R}" fill="${fill[0]}"/>${fill.slice(1).map((c,i)=>`<circle cx="${len/2-20+((i*7)%13-6)}" cy="${-R*.7+i*R*.32}" r="${R*.26}" fill="${c}"/>`).join("")}</g></g>`};
+K.wrap=(C,o)=>{let s=rectBoard(C)+napkin(250,228,"#f2ead8");const fill=(o.fill||"#8cc456,#d8352a,#f2c43a,#7a2f6a,#f6efdc").split(",");s+=wrapRoll(C,500,248,-8,fill,o.tort,230)+wrapRoll(C,690,284,-22,fill,o.tort,230);if(o.dip)s+=smallBowl(880,292,o.dip);return s};
+K.pinwheel=(C,o)=>{let s=rectBoard(C);const cols=(o.fill||"#f2836a,#4c8a2f,#fbf7ee").split(",");scatter(C,600,256,250,46,7,90).sort((a,b)=>a[1]-b[1]).forEach(([x,y])=>{s+=`<g transform="translate(${f(x)} ${f(y)}) scale(1 .62)">${E(0,10,40,40,"#120904",'opacity=".3"')}<circle r="38" fill="#e8cf96"/><circle r="34" fill="${cols[2]}"/><path d="M0 0m-4 0a4 4 0 1 1 8 0a10 10 0 1 1 -18 0a16 16 0 1 1 28 0a22 22 0 1 1 -38 0a28 28 0 1 1 48 0" fill="none" stroke="${cols[0]}" stroke-width="5"/><path d="M0 0m-7 0a7 7 0 1 1 14 0a13 13 0 1 1 -24 0a19 19 0 1 1 34 0a25 25 0 1 1 -44 0" fill="none" stroke="${cols[1]}" stroke-width="3"/><path d="M0 0m-4 0a4 4 0 1 1 8 0a10 10 0 1 1 -18 0a16 16 0 1 1 28 0a22 22 0 1 1 -38 0a28 28 0 1 1 48 0" fill="none" stroke="#e8cf96" stroke-width="1.6"/></g>`});return s};
+K.hotdog=(C,o)=>{let s=rectBoard(C);[[500,262,-6],[700,276,6]].forEach(([x,y,r])=>{s+=`<g transform="translate(${x} ${y}) rotate(${r})">${E(0,36,120,16,"#120904",'opacity=".35"')}<path d="M-120 -6C-120 40 120 40 120 -6Z" fill="#d99a48"/><rect x="-112" y="-26" width="224" height="34" rx="12" fill="#c8735a"/><rect x="-104" y="-24" width="208" height="8" rx="4" fill="#e09a7f" opacity=".7"/><path d="M-96 -24l16 -10l16 10l16 -10l16 10l16 -10l16 10l16 -10l16 10l16 -10l16 10l16 -10" stroke="#f2c43a" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M-110 -20C-100 -46 100 -46 110 -20" stroke="#8cc456" stroke-width="10" fill="none" opacity=".9"/><path d="M-124 -10C-124 -56 124 -56 124 -10C80 -30 -80 -30 -124 -10Z" fill="#e3a855"/></g>`});return s+smallBowl(320,300,"#f2c43a")};
+K.bruschetta=(C,o)=>{let s=rectBoard(C);[[420,250,-8],[560,272,4],[700,248,-4],[820,282,8]].forEach(([x,y,r],i)=>{s+=`<g transform="translate(${x} ${y}) rotate(${r})">${E(0,24,70,14,"#120904",'opacity=".35"')}<path d="M-72 0C-74 -20 -60 -34 0 -36C60 -34 74 -20 72 0C70 20 60 26 0 26C-60 26 -70 20 -72 0Z" fill="#c98a3c"/><path d="M-62 -2C-64 -18 -50 -28 0 -30C50 -28 64 -18 62 -2C60 14 50 18 0 18C-50 18 -60 14 -62 -2Z" fill="${o.cheese?"#f4d27a":"#e8c48a"}"/></g>`;
+    s+=toppings(C,{cx:x,cy:y-8,rx:50,ry:14},parseTop(o.t),o.tc||{})});return s};
+K.loaf=(C,o)=>{let s=rectBoard(C);const x=540,y=296;const col=o.c||"#e7b75a",crumb=o.crumb||"#f7e1a0";
+  s+=E(x+20,y+8,230,24,"#120904",'opacity=".35"')
+  +`<path d="M${x+150} ${y}L${x+200} ${y-44}L${x+200} ${y-130}C${x+200} ${y-150} ${x+170} ${y-146} ${x+150} ${y-110}Z" fill="${D(col,.22)}"/>`
+  +`<path d="M${x-190} ${y-110}C${x-190} ${y-150} ${x+150} ${y-150} ${x+150} ${y-110}L${x+200} ${y-130}C${x+200} ${y-170} ${x-140} ${y-176} ${x-140} ${y-150}Z" fill="${L(col,.08)}"/>`
+  +`<path d="M${x-150} ${y-138}C${x-60} ${y-160} ${x+80} ${y-160} ${x+176} ${y-140}" stroke="${D(col,.3)}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M${x-140} ${y-140}C${x-60} ${y-158} ${x+80} ${y-158} ${x+170} ${y-142}" stroke="${L(crumb,.2)}" stroke-width="3" fill="none"/>`
+  +`<path d="M${x-190} ${y}L${x-190} ${y-110}C${x-190} ${y-150} ${x+150} ${y-150} ${x+150} ${y-110}L${x+150} ${y}Z" fill="${col}"/><path d="M${x-170} ${y-112}C${x-170} ${y-140} ${x+10} ${y-142} ${x+60} ${y-136}" stroke="${L(col,.35)}" stroke-width="8" fill="none" stroke-linecap="round" opacity=".6"/>`
+  +(o.glaze?`<path d="M${x-196} ${y-112}C${x-196} ${y-156} ${x+156} ${y-156} ${x+156} ${y-112}L${x+152} ${y-86}C${x+148} ${y-70} ${x+138} ${y-70} ${x+136} ${y-90}L${x+120} ${y-98}L${x+96} ${y-60}C${x+92} ${y-48} ${x+80} ${y-50} ${x+80} ${y-64}L${x+70} ${y-100}L${x+30} ${y-96}L${x+14} ${y-74}C${x+10} ${y-64} ${x} ${y-66} ${x} ${y-78}L${x-20} ${y-100}L${x-70} ${y-98}L${x-86} ${y-56}C${x-90} ${y-44} ${x-104} ${y-46} ${x-104} ${y-58}L${x-120} ${y-100}L${x-160} ${y-96}L${x-176} ${y-80}C${x-182} ${y-70} ${x-196} ${y-72} ${x-196} ${y-86}Z" fill="${o.glaze}"/><path d="M${x-196} ${y-112}C${x-196} ${y-156} ${x+156} ${y-156} ${x+156} ${y-112}L${x+200} ${y-130}C${x+200} ${y-172} ${x-140} ${y-180} ${x-140} ${y-152}Z" fill="${o.glaze}"/>`:"")
+  +[0,1].map(i=>`<g transform="translate(${820+i*44} ${296-i*12}) rotate(${-6+i*5})">${E(0,8,48,10,"#120904",'opacity=".3"')}<path d="M-34 -60C-34 -74 34 -74 34 -60V6H-34Z" fill="${col}"/><path d="M-30 -56C-30 -68 30 -68 30 -56V2H-30Z" fill="${crumb}"/>${scatter(C,0,-26,22,24,10).map(([a,b])=>E(a,b,2.2,1.5,D(crumb,.12),'opacity=".7"')).join("")}${o.glaze?`<path d="M-36 -62C-36 -78 36 -78 36 -62L36 -54C30 -50 -30 -50 -36 -54Z" fill="${o.glaze}"/>`:""}${o.dots?scatter(C,0,-26,22,24,6).map(([a,b])=>`<circle cx="${f(a)}" cy="${f(b)}" r="3" fill="${o.dots}"/>`).join(""):""}</g>`).join("")
+  +toppings(C,{cx:x,cy:y-150,rx:140,ry:12},parseTop(o.t),o.tc||{})+(o.lemon?lemonHalf(300,300):"");return s};
+K.cake=(C,o)=>{const x=560,y=190,rx=196,ry=64,h=96;const col=o.c||"#c98a4a",top=o.top||"#fbf3e2",crumb=o.crumb||L(col,.35),lay=o.layer||top;
+  let s=plate(C,"#f3ece3",600,292,300,92);
+  const a1=.12,a2=1.0;const P=(a,yy)=>[x+Math.cos(a)*rx,yy+Math.sin(a)*ry];const [p1x,p1y]=P(a1,y),[p2x,p2y]=P(a2,y);
+  s+=E(x,y+h+6,rx+8,ry+6,"#120904",'opacity=".18"');
+  s+=`<path d="M${x-rx} ${y}V${y+h}A${rx} ${ry} 0 0 0 ${x+rx} ${y+h}V${y}A${rx} ${ry} 0 0 1 ${x-rx} ${y}Z" fill="${col}"/>`;
+  s+=`<path d="M${x-rx} ${y+h*.48}A${rx} ${ry} 0 0 0 ${x+rx} ${y+h*.48}" stroke="${lay}" stroke-width="10" fill="none"/>`;
+  s+=`<path d="M${x-rx+20} ${y+h*.2}A${rx} ${ry} 0 0 0 ${x-40} ${y+ry+h*.3}" stroke="${L(col,.2)}" stroke-width="8" fill="none" opacity=".5"/>`;
+  s+=E(x,y,rx,ry,top)+`<path d="M${x-rx} ${y}A${rx} ${ry} 0 0 0 ${x+rx} ${y}" stroke="${D(top,.08)}" stroke-width="4" fill="none"/>`;
+  s+=toppings(C,{cx:x-20,cy:y-4,rx:rx*.8,ry:ry*.75,avoid:(a,b)=>{const ang=Math.atan2((b-y)/ry,(a-x)/rx);return ang>a1-.2&&ang<a2+.2}},parseTop(o.t),o.tc||{});
+  const [q1x,q1y]=P(a1,y+h),[q2x,q2y]=P(a2,y+h);
+  s+=`<path d="M${x} ${y}L${f(p1x)} ${f(p1y)}L${f(q1x)} ${f(q1y)}A${rx} ${ry} 0 0 1 ${f(q2x)} ${f(q2y)}L${f(p2x)} ${f(p2y)}Z" fill="#ebe3d8"/>`;
+  s+=`<path d="M${x} ${y}L${f(p1x)} ${f(p1y)}L${f(q1x)} ${f(q1y)}L${x} ${y+h}Z" fill="${crumb}"/>`+`<path d="M${x} ${y+h*.48}L${f(p1x)} ${f(p1y+h*.48)}" stroke="${lay}" stroke-width="9"/>`+`<path d="M${x} ${y}L${f(p1x)} ${f(p1y)}" stroke="${top}" stroke-width="9" stroke-linecap="round"/>`
+   +scatter(C,(x+p1x)/2,y+h*.3,(p1x-x)*.4,h*.12,8).map(([a,b])=>E(a,b,2.4,1.6,D(crumb,.12),'opacity=".7"')).join("")+`<path d="M${x} ${y}V${y+h}" stroke="${D(crumb,.2)}" stroke-width="2"/>`;
+  const sx=830,sy=262;s+=`<g transform="translate(${sx} ${sy})">${E(0,40,96,26,"#120904",'opacity=".35"')}${E(0,34,92,26,"#f6f1ea")}${E(0,36,70,18,"#e9e1d6")}
+   <path d="M-70 -14L50 -40L50 16L-70 40Z" fill="${crumb}"/><path d="M-70 13L50 -12" stroke="${lay}" stroke-width="8"/><path d="M50 -40Q76 -22 74 6L74 50Q62 30 50 16Z" fill="${col}"/><path d="M-70 -14L50 -40Q76 -22 74 6Z" fill="${top}"/>${scatter(C,-10,0,40,16,8).map(([a,b])=>E(a,b,2.4,1.6,D(crumb,.12),'opacity=".7"')).join("")}</g>`;
+  return s+fork(985,190,-14)};
+K.tart=(C,o)=>{let s=board(C,600,276,300,84,"#e9e1d4");const x=590,y=258;s+=E(x,y+30,240,64,"#120904",'opacity=".25"')+`<path d="M${x-230} ${y}V${y+28}A230 66 0 0 0 ${x+230} ${y+28}V${y}Z" fill="#c98a3c"/>`+E(x,y,230,66,"#dfa451")+Array.from({length:36},(_,i)=>{const a=i/36*6.283;return E(x+Math.cos(a)*222,y+Math.sin(a)*63,10,7,"#e8b866")}).join("")+E(x,y,206,56,o.c||"#4a4a8a");
+  s+=toppings(C,{cx:x,cy:y,rx:196,ry:52},parseTop(o.t),o.tc||{});return s};
+K.brownies=(C,o)=>{let s=rectBoard(C);const cube=(x,y,w,c)=>`<g transform="translate(${x} ${y})"><path d="M0 0L${w} 0L${w+18} 24L18 24Z" fill="${L(c,.12)}"/><path d="M18 24L${w+18} 24L${w+18} ${24+w*.55}L18 ${24+w*.55}Z" fill="${c}"/><path d="M${w} 0L${w+18} 24L${w+18} ${24+w*.55}L${w} ${w*.55}Z" fill="${D(c,.25)}"/>${[0,1,2].map(i=>`<path d="M${8+i*w/3} ${6+i*5}l${w/4} 4" stroke="${L(c,.3)}" stroke-width="2"/>`).join("")}</g>`;
+  [[430,200],[560,196],[690,204],[470,250],[610,252],[740,258],[520,150]].forEach(([x,y])=>s+=cube(x,y,96,o.c||"#4a2a1a"));
+  s+=scatter(C,600,240,240,60,90).map(([x,y])=>E(x,y,1.4,1.4,"#fffdf7",'opacity=".8"')).join("");return s};
+K.waffles=(C,o)=>{let s=plate(C);const cx=600,cy=246;const col=o.c||"#e7b04a";const heart="M0 34C-46 2 -46 -30 -20 -36C-7 -39 0 -28 0 -22C0 -28 7 -39 20 -36C46 -30 46 2 0 34Z";
+  s+=E(cx,cy+18,220,72,"#120904",'opacity=".18"');
+  for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;const x=cx+Math.cos(a)*92,y=cy+Math.sin(a)*92*.6;const id=C.id();
+    s+=`<g transform="translate(${f(x)} ${f(y)}) scale(1.75 1.05) rotate(${f(a*180/Math.PI+90)})"><path d="${heart}" fill="${D(col,.2)}" transform="translate(0 4)"/><path d="${heart}" fill="${col}"/><clipPath id="${id}"><path d="${heart}"/></clipPath><g clip-path="url(#${id})" stroke="${D(col,.22)}" stroke-width="3.2">${Array.from({length:9},(_,k)=>`<path d="M${-48+k*12} -44V40M-48 ${-40+k*10}H48"/>`).join("")}</g><path d="${heart}" fill="none" stroke="${D(col,.28)}" stroke-width="3"/></g>`}
+  s+=toppings(C,{cx,cy:cy-6,rx:200,ry:62},parseTop(o.t||"puderzucker*110,himbeere*7,blaubeere*9,minze*2"),o.tc||{});return napkin(872,250,"#efe4d2","#c8513a")+s+fork(948,196,-18)};
+K.buns=(C,o)=>{let s=tray(C);const col=o.c||"#c9853e";scatter(C,600,246,270,54,o.n||7,118).sort((a,b)=>a[1]-b[1]).forEach(([x,y])=>{s+=`<g transform="translate(${f(x)} ${f(y)})">${E(0,22,64,16,"#120904",'opacity=".3"')}<path d="M-62 0V14C-62 30 62 30 62 14V0Z" fill="${D(col,.15)}"/>${E(0,0,62,26,col)}<path d="M0 0m-6 0a6 3 0 1 1 12 0a16 8 0 1 1 -30 0a26 12 0 1 1 48 0a36 16 0 1 1 -66 0a46 20 0 1 1 86 0" fill="none" stroke="${D(col,.35)}" stroke-width="4"/>${o.icing?`<path d="M-44 -6q14 10 26 -4t26 4t26 -6" stroke="#fbf6ea" stroke-width="5" fill="none" stroke-linecap="round"/>`:""}</g>`});
+  return s+toppings(C,{cx:600,cy:240,rx:260,ry:50},parseTop(o.t),o.tc||{})};
+K.franz=(C,o)=>{let s=tray(C);scatter(C,600,246,250,52,6,130).sort((a,b)=>a[1]-b[1]).forEach(([x,y])=>{s+=`<g transform="translate(${f(x)} ${f(y)}) rotate(${Math.round(C.r()*20-10)})">${E(0,24,70,14,"#120904",'opacity=".3"')}<path d="M-70 10C-70 -26 -30 -36 0 -18C30 -36 70 -26 70 10C40 26 -40 26 -70 10Z" fill="#b8692c"/><path d="M-56 4C-46 -18 -20 -22 0 -8C20 -22 46 -18 56 4" stroke="#e0a053" stroke-width="7" fill="none"/><path d="M-40 10C-30 -6 -14 -6 0 4C14 -6 30 -6 40 10" stroke="#7a3f18" stroke-width="5" fill="none"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${-40+i*16}" cy="${-4-Math.abs(i-2.5)*3}" r="2" fill="#f7e7c3"/>`).join("")}</g>`});return s};
+K.rolls=(C,o)=>{let s=tray(C);scatter(C,600,246,260,54,8,108).sort((a,b)=>a[1]-b[1]).forEach(([x,y])=>{s+=`<g transform="translate(${f(x)} ${f(y)})">${E(0,18,56,14,"#120904",'opacity=".3"')}<path d="M-54 0V10C-54 24 54 24 54 10V0Z" fill="#c98a3c"/>${E(0,0,54,22,"#e0a858")}${E(0,-2,46,18,o.c||"#d8452f")}</g>`;s+=cheeseCrust(C,{cx:x,cy:y-2,rx:40,ry:14},"#f4d27a",4,blob(C,x,y-2,40,15,.15,9))+toppings(C,{cx:x,cy:y-2,rx:36,ry:12},parseTop(o.t),o.tc||{})});return s};
+K.toast=(C,o)=>{let s=tray(C);[[430,230,-6],[600,250,4],[770,232,-3],[520,296,6],[700,300,-5]].forEach(([x,y,r])=>{s+=`<g transform="translate(${x} ${y}) rotate(${r})">${E(0,22,78,12,"#120904",'opacity=".3"')}<path d="M-78 -26H78V20H-78Z" fill="#c98a3c"/><path d="M-72 -22H72V16H-72Z" fill="#f2c86a"/>${scatter(C,0,-3,64,14,14).map(([a,b])=>`<path d="${blob(C,a,b,4+C.r()*9,2+C.r()*4,.3,7)}" fill="#c98632" opacity=".7"/>`).join("")}</g>`;s+=toppings(C,{cx:x,cy:y-4,rx:58,ry:12},parseTop(o.t),o.tc||{})});return s};
+K.glass=(C,o)=>{const x=600,y=316;let s=E(x,y+10,170,24,"#120904",'opacity=".45"')+E(x,y,180,40,"#f3ece3")+E(x,y-4,120,26,"#e3dbd0");const lay=(o.layers||"#f2d27a").split(",");const top=y-190;
+  const W=(yy)=>96+(y-yy)/(y-top)*22;s+=`<path d="M${x-96} ${y-6}L${x-118} ${top}L${x+118} ${top}L${x+96} ${y-6}Z" fill="#e2eaee" opacity=".5"/>`;
+  const H=(y-6-(top+40))/lay.length;lay.forEach((c,i)=>{const y1=y-6-i*H,y2=y1-H;s+=`<path d="M${x-W(y1)+4} ${y1}L${x-W(y2)+4} ${y2}L${x+W(y2)-4} ${y2}L${x+W(y1)-4} ${y1}Z" fill="${c}"/>`});
+  const ty=top+40;s+=E(x,ty,W(ty)-4,22,o.top||lay[lay.length-1])+toppings(C,{cx:x,cy:ty,rx:80,ry:14},parseTop(o.t),o.tc||{});
+  s+=E(x,top,118,26,"none",'stroke="#f4f8fa" stroke-width="4" opacity=".8"')+`<path d="M${x-104} ${top+40}L${x-90} ${y-24}" stroke="#fff" stroke-width="7" opacity=".5" stroke-linecap="round"/>`;
+  return s+spoon(850,262,22)+(o.berries?toppings(C,{cx:360,cy:300,rx:50,ry:14},parseTop(o.berries)):"")};
+K.icecream=(C,o)=>{const x=600;const c=o.c||"#f6e8b8";let s=E(x,334,140,20,"#120904",'opacity=".5"')+E(x,326,96,18,"#d9e4e8")+`<path d="M${x-14} 326L${x-10} 268H${x+10}L${x+14} 326Z" fill="#cfdde2"/>`+`<path d="M${x-190} 214C${x-170} 282 ${x+170} 282 ${x+190} 214Z" fill="#dfe9ed" opacity=".85"/>`;
+  const scoop=(sx,sy,r)=>`<g>${E(sx,sy+r*.55,r*1.05,r*.28,D(c,.25),'opacity=".5"')}<path d="M${sx-r} ${sy+r*.3}C${sx-r*1.05} ${sy-r*.9} ${sx+r*1.05} ${sy-r*.9} ${sx+r} ${sy+r*.3}${Array.from({length:8},(_,i)=>`Q${f(sx+r-(i+.5)*r/4)} ${f(sy+r*.62)} ${f(sx+r-(i+1)*r/4)} ${f(sy+r*.36)}`).join("")}Z" fill="${c}"/><path d="M${sx-r*.6} ${sy-r*.35}C${sx-r*.4} ${sy-r*.72} ${sx} ${sy-r*.78} ${sx+r*.25} ${sy-r*.68}" stroke="#fff" stroke-width="${r*.14}" fill="none" stroke-linecap="round" opacity=".55"/>${scatter(C,sx,sy-r*.1,r*.75,r*.45,12).map(([a,b])=>E(a,b,1.8,1.6,"#3a2416",'opacity=".6"')).join("")}</g>`;
+  s+=scoop(x-80,206,74)+scoop(x+78,210,72)+scoop(x,150,78);
+  s+=`<path d="M${x-190} 214C${x-170} 282 ${x+170} 282 ${x+190} 214" fill="none" stroke="#f4f9fb" stroke-width="4" opacity=".8"/>`+`<g transform="translate(${x+70} 70) rotate(28)"><rect x="0" y="0" width="38" height="130" rx="4" fill="#e2b66a"/>${[0,1,2,3,4,5].map(i=>`<path d="M0 ${i*22+10}h38" stroke="#c48d3e" stroke-width="2.4"/>`).join("")}<path d="M19 0v130" stroke="#c48d3e" stroke-width="2"/></g>`;
+  return s+toppings(C,{cx:x-10,cy:110,rx:40,ry:10},parseTop(o.t),o.tc||{})+`<g transform="translate(860 300) rotate(-10)"><path d="M-90 0C-30 -10 30 -10 90 0" stroke="#3a2416" stroke-width="7" fill="none" stroke-linecap="round"/></g>`};
+K.porridge=(C,o)=>{const {cx,cy}=BOWL;const c=o.c||"#e8d2a6";let s=bowl(C,o.bowl||"#f1e9dc");let inner=sauceTop(C,cx,cy+8,240,80,c,{gl:.15});
+  inner+=scatter(C,cx,cy+8,232,76,o.tex==="reis"?420:260).map(([x,y])=>`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${o.tex==="reis"?4.4:5.6}" ry="${o.tex==="reis"?2:3}" transform="rotate(${Math.round(C.r()*180)} ${f(x)} ${f(y)})" fill="${C.r()<.5?L(c,.4):D(c,.1)}"/>`).join("");
+  inner+=toppings(C,{cx,cy:cy+12,rx:200,ry:60},parseTop(o.t),o.tc||{});return s+bowlClip(C,inner)+(o.sticks?chopsticks(880,90):spoon(905,262,24))};
+K.dumpling=(C,o)=>{let s=plate(C);const cx=600,cy=258;s+=sauceTop(C,cx,cy+8,212,72,o.c||"#f2dc8a",{blob:.06,gl:.25});
+  if(o.mus)s+=`<path d="${blob(C,cx+120,cy+20,46,16,.2,8)}" fill="#5a2340"/>`;
+  (o.two?[[cx-88,cy-4],[cx+88,cy]]:[[cx,cy-4]]).forEach(([x,y])=>{const r=o.two?80:110;s+=E(x,y+r*.25,r*1.02,r*.32,"#000",'opacity=".15"')+`<path d="${blob(C,x,y-r*.45,r,r*.76,.04,16)}" fill="#f6efe2"/>`+`<path d="${blob(C,x,y-r*.45,r,r*.76,.04,16)}" fill="none" stroke="#e2d6c2" stroke-width="3"/>`+E(x-r*.3,y-r*.8,r*.35,r*.18,"#fff",'opacity=".6"');
+    s+=scatter(C,x,y-r*.85,r*.55,r*.22,o.top==="zimt"?70:150).map(([a,b])=>E(a,b,2,1.6,o.top==="zimt"?"#8a4f24":"#2d2a3a")).join("")+`<path d="${blob(C,x+r*.05,y-r*.92,r*.3,r*.1,.2,8)}" fill="#f7d86a" opacity=".9"/>`});
+  return s+spoon(948,236,-18)};
+K.schupf=(C,o)=>{let s=plate(C);const cx=600,cy=256;s+=sauceTop(C,cx,cy+8,212,72,"#f2dc8a",{blob:.06,gl:.25});s+=`<g ${C.ds}>`+scatter(C,cx,cy-2,170,52,22,30).sort((a,b)=>a[1]-b[1]).map(([x,y])=>G(x,y-10,2.2,C.r()*360,`<path d="M-16 0C-16 -6 16 -6 16 0C16 6 -16 6 -16 0Z" fill="#dc9c40"/><path d="M-12 -2C-6 -4 6 -4 12 -2" stroke="#f6d48e" stroke-width="2" fill="none"/><path d="M-14 2C-6 4 6 4 14 2" stroke="#b8742a" stroke-width="1.6" fill="none"/>`,.7)).join("")+"</g>"+toppings(C,{cx,cy:cy-12,rx:150,ry:44},[["mohn",90],["puderzucker",50]]);return s+fork(948,196,-18)};
+K.jar=(C,o)=>{const x=520,y=322;const c=o.c||"#3f8a3a";let s=E(x,y,150,24,"#120904",'opacity=".45"');
+  const body=`M${x-112} ${y-150}C${x-112} ${y-186} ${x-80} ${y-196} ${x-74} ${y-206}V${y-224}H${x+74}V${y-206}C${x+80} ${y-196} ${x+112} ${y-186} ${x+112} ${y-150}V${y-16}C${x+112} ${y+6} ${x-112} ${y+6} ${x-112} ${y-16}Z`;
+  s+=`<path d="${body}" fill="${c}"/>`+scatter(C,x,y-100,96,90,80).map(([a,b])=>E(a,b,2+C.r()*4,1.6+C.r()*2.4,C.r()<.5?L(c,.25):D(c,.22),'opacity=".85"')).join("")
+  +`<path d="${body}" fill="#fff" opacity=".1"/><path d="M${x-92} ${y-160}V${y-30}" stroke="#fff" stroke-width="12" opacity=".35" stroke-linecap="round"/><path d="M${x+86} ${y-150}V${y-40}" stroke="#fff" stroke-width="5" opacity=".2" stroke-linecap="round"/>`
+  +`<rect x="${x-84}" y="${y-252}" width="168" height="34" rx="8" fill="#c9c2b6"/><rect x="${x-84}" y="${y-252}" width="168" height="10" rx="5" fill="#e4ded4"/>`
+  +`<rect x="${x-86}" y="${y-120}" width="172" height="58" rx="6" fill="#f6efe2"/><path d="M${x-60} ${y-96}h120M${x-44} ${y-80}h88" stroke="${D(c,.1)}" stroke-width="5" stroke-linecap="round"/>`
+  +(o.side==="tomato"?tomatoWhole(760,290,40)+tomatoWhole(840,310,32)+sprig(300,330,-30):garlic(760,300)+sprig(300,330,-30)+`<g>${toppings(C,{cx:860,cy:312,rx:50,ry:12},[["pinienkern",16]])}</g>`);return s};
+K.bottle=(C,o)=>{const x=520,y=320;const c=o.c||"#f0a040";let s=E(x,y,110,22,"#120904",'opacity=".45"')+`<path d="M${x-80} ${y-150}C${x-80} ${y-190} ${x-30} ${y-200} ${x-24} ${y-250}V${y-300}H${x+24}V${y-250}C${x+30} ${y-200} ${x+80} ${y-190} ${x+80} ${y-150}V${y-12}C${x+80} ${y+6} ${x-80} ${y+6} ${x-80} ${y-12}Z" fill="#dfeef0" opacity=".5"/>`
+  +`<path d="M${x-72} ${y-140}C${x-72} ${y-150} ${x+72} ${y-150} ${x+72} ${y-140}V${y-14}C${x+72} ${y} ${x-72} ${y} ${x-72} ${y-14}Z" fill="${c}"/><path d="M${x-56} ${y-130}V${y-24}" stroke="#fff" stroke-width="10" opacity=".35" stroke-linecap="round"/><rect x="${x-28}" y="${y-330}" width="56" height="34" rx="6" fill="#8a5a2a"/>`
+  +`<g transform="translate(${x+220} ${y})">${E(0,0,60,14,"#120904",'opacity=".45"')}<path d="M-46 -110L46 -110L30 -6C28 4 -28 4 -30 -6Z" fill="#e6f0f2" opacity=".55"/><path d="M-38 -70L38 -70L30 -10C28 0 -28 0 -30 -10Z" fill="${c}"/>${E(0,-110,46,10,"none",'stroke="#f4f8fa" stroke-width="3"')}</g>`
+  +`<g transform="translate(${x-230} ${y-30})">${E(0,30,56,12,"#120904",'opacity=".4"')}<circle r="48" fill="#f3a05a"/><circle cx="14" cy="10" r="40" fill="#e9734a" opacity=".5"/><ellipse cx="-16" cy="-18" rx="14" ry="8" fill="#fff" opacity=".35"/><path d="M0 -48c4 -10 14 -14 22 -12" stroke="#5a3a1a" stroke-width="4" fill="none"/></g>`
+  +`<g transform="translate(${x+360} ${y-14})">${E(0,16,46,10,"#120904",'opacity=".4"')}<circle r="40" fill="#5a2a4a"/><circle r="32" fill="#f2c230"/>${scatter(C,0,0,24,24,18).map(([a,b])=>`<circle cx="${f(a)}" cy="${f(b)}" r="2.6" fill="#2a1a10"/>`).join("")}</g>`;return s};
+K.potatoes=(C,o)=>{let s=tray(C);const pts=scatter(C,640,240,240,50,9,92).sort((a,b)=>a[1]-b[1]);
+  pts.forEach(([x,y])=>{s+=`<g>${E(x,y+10,48,16,"#120904",'opacity=".25"')}<path d="${blob(C,x,y,50,26,.18,12)}" fill="#c47f2c"/><path d="${blob(C,x,y-4,42,20,.2,12)}" fill="#eab650"/>${scatter(C,x,y-4,32,14,7).map(([a,b])=>`<path d="${blob(C,a,b,4+C.r()*6,2+C.r()*3,.3,6)}" fill="${C.r()<.5?"#f8d98a":"#b8722a"}" opacity=".85"/>`).join("")}</g>`});
+  s+=toppings(C,{cx:640,cy:236,rx:240,ry:50},[["petersilie",12],["puderzucker",30]]);
+  s+=smallBowl(330,300,"#f6eedb","#f1e9dc",`<g>${scatter(C,0,0,34,8,16).map(([a,b])=>`<rect x="${f(a)}" y="${f(b)}" width="3" height="2" fill="#c8261c"/>`).join("")}</g>`);return s};
+/* ---------- Public ---------- */
+const render=(spec,id,mode)=>{const C={r:mk(hash(id)),k:0,p:"da"+(mode||"b")+hash(id).toString(36)};C.id=()=>C.p+"_"+(C.k++);C.ds=mode==="p"?"":`filter="url(#${C.p}_ds)"`;C.pick=a=>a[Math.floor(C.r()*a.length)];
+  const fn=K[spec.k]||K.plate;return `<defs><filter id="${C.p}_ds" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#2a1205" flood-opacity=".35"/></filter></defs>`+table(C)+fn(C,spec)};
+return {render,K,T};
+})();
+const dishSVG=(r,mode)=>{const sp=(typeof ART_SPEC!=="undefined"&&ART_SPEC[r.id])||{k:"plate",parts:"reis",c:r.color||"#d23b26"};return `<svg viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${DishArt.render(sp,r.id,mode)}</svg>`};
+const ART_SPEC={
+"paprika-zwiebel-quiche":{k:"tart",c:"#f0c95a",t:"paprikawuerfel*12,zwiebelring*6,petersilie*6",tc:{paprikawuerfel:"#d8352a"}},
+"kichererbsen-kokos-curry":{k:"curry",c:"#e08a2a",side:"reis",t:"kichererbse*12,kirschtomate*4,koriander*6,swirl",bowl:"#2f6f73"},
+"lachs-wraps":{k:"pinwheel",fill:"#f2836a,#4c8a2f,#fbf7ee"},
+"bruschetta-mit-tomate-und-mozzarella":{k:"bruschetta",t:"tomatenwuerfel*5,mozzarella*1,basilikum*1,olive*1"},
+"spaetzletopf":{k:"onepot",p:"spaetzle",c:"#ead7a8",t:"champignon*7,schinken*8,schnittlauch*16"},
+"ueberbackenes-brot":{k:"toast",t:"tomatenscheibe*1,basilikum*1"},
+"zimtschnecken":{k:"buns",c:"#c9853e",icing:1,t:"zimt*40"},
+"klassische-waffeln":{k:"waffles",c:"#e3a646",t:"puderzucker*120,kirsche*8,creme*2"},
+"zitronenkuchen":{k:"loaf",c:"#e9b84e",glaze:"#fbf3dc",crumb:"#f9e7a6",lemon:1},
+"waffeln":{k:"waffles",c:"#ebb552",t:"puderzucker*110,himbeere*6,blaubeere*9,minze*2"},
+"pizzabroetchen":{k:"rolls",c:"#d8452f",t:"salami*1,paprikawuerfel*2,champignon*1"},
+"chili-bohnen-reis":{k:"onepot",p:"reis",c:"#c0442c",t:"bohne*16,mais*18,lauchzwiebel*8,creme*3"},
+"one-pot-paprika-pasta":{k:"onepot",p:"penne",c:"#d6402b",t:"paprika*10,basilikum*4,parmesan*6",tc:{paprika:"#e8b030"}},
+"one-pot-haehnchen-pasta":{k:"onepot",p:"penne",c:"#efe0bd",mix:.1,t:"haehnchen*8,zucchini*8,mozzarella*5,petersilie*6"},
+"gnocchi-tricolore":{k:"pasta",p:"gnocchi",c:"#c8392a",t:"basilikum*6,parmesan*7"},
+"bohnen-burger-vegan":{k:"burger",c:"#6a3a22"},
+"curry-moehren-risotto":{k:"plate",parts:"risotto:#f0a63c",t:"moehre*10,koriander*5,swirl",hot:true},
+"lachs-mit-zitronenrisotto":{k:"plate",parts:"risotto:#f1e4b4|lachs",t:"zitrone*1,parmesan*6,dill*3"},
+"wraps-mit-curry-bohnen-paste":{k:"wrap",fill:"#c9a03a,#8cc456,#d8352a,#d9ebb2,#f6efdc",dip:"#f6efdc"},
+"mie-nudeln-mit-gemuese-in-kokos-erdnuss-sauce":{k:"pasta",p:"mie",c:"#e2a23b",mixed:1,pc:"#efc664",t:"brokkoli*5,moehre*8,paprika*8,erdnuss*10,koriander*4",plate:"#2f5d62"},
+"vegane-suesskartoffel-bowl":{k:"buddha",segs:"suesskartoffel:9|kichererbse:12|spinat:4|kirschtomate:6|avocado:3",t:"sesam*30,swirl",tc:{swirl:"#e9cf9a"},bowl:"#c66a3d"},
+"wuerzig-gebratene-udon-nudeln-mit-ente-und-sesam":{k:"pasta",p:"udon",c:"#9b4a2a",mixed:1,pc:"#f2dc9e",t:"ente*6,moehre*6,chili*5,sesam*30,sesamschwarz*20",plate:"#2f2a28"},
+"lachs-teriyaki-bowl":{k:"buddha",segs:"lachswuerfel:9|avocado:4|spinat:4|edamame:12",t:"sesam*34,lauchzwiebel*8",bowl:"#34302c"},
+"moehrenkuchen-schwedisch":{k:"cake",c:"#c27a3a",top:"#fbf1dc",layer:"#fbf1dc",slice:1,t:"walnuss*6,zimt*20"},
+"rindergulasch-mit-semmelknoedeln":{k:"plate",parts:"knoedel|fleischsauce:#7e3520",t:"petersilie*6"},
+"blumenkohlcremesuppe-mit-glasierten-blumenkohlroeschen":{k:"soup",c:"#efe0b2",t:"blumenkohl*5,swirl,schnittlauch*10",tc:{swirl:"#c8742a"},bowl:"#3f5a78"},
+"basilikumpesto":{k:"jar",c:"#3f8a3a"},
+"brownies":{k:"brownies",c:"#4a2a1a"},
+"brokkoli-couscous-mit-joghurt-curry-haehnchen":{k:"plate",parts:"couscous|geschnetzeltes:#e9c46a",meat:"haehnchen",meatC:"#e2a24a",t:"cashew*8,paprikawuerfel*8,chili*3,koriander*4"},
+"veganes-seitan-geschnetzeltes-mit-spaetzle":{k:"plate",parts:"spaetzle|geschnetzeltes:#e3c897",meat:"soja",meatT:"champignon*5",t:"petersilie*6"},
+"gnocchi-auflauf-mit-haehnchen-und-spinat":{k:"casserole",c:"#efe0bd",under:"gnocchi*16,spinat*6",t:"spinat*3,chiliflocken*20",dish:"#3f5f8a"},
+"schinken-spinat-pasta":{k:"pasta",p:"penne",c:"#f1e6cc",mix:.12,t:"schinken*10,spinat*6,schnittlauch*10"},
+"champignon-spinat-nudeln":{k:"pasta",p:"fusilli",c:"#e9d6b4",mix:.2,t:"champignon*8,spinat*5,kirschtomate*5"},
+"farfalle-mit-spinat-und-cherry-tomaten":{k:"pasta",p:"farfalle",c:"#f2e6c8",mix:.12,t:"spinat*6,tomatehalb*7,fetabroesel*6,pinienkern*10"},
+"quetsch-kartoffeln-mit-scharfer-aioli":{k:"potatoes"},
+"veganes-butter-chicken":{k:"curry",c:"#e06c2a",side:"reis",t:"soja*10,koriander*6,swirl,chili*3",bowl:"#f1e9dc"},
+"cremiger-nudelauflauf-mit-tomaten":{k:"casserole",c:"#d9472e",under:"penne*0",t:"kirschtomate*9,basilikum*5",dish:"#f2ece4"},
+"nudel-schinken-gratin":{k:"casserole",c:"#e8b24a",t:"schinken*8,schnittlauch*14",dish:"#b8402e"},
+"gruenkohl-spaetzle-auflauf":{k:"casserole",c:"#c8442c",t:"wurst*8,rucola*5",tc:{rucola:"#2e5a26"},dish:"#f2ece4"},
+"gruenkohl-kabanossi-gratin":{k:"casserole",c:"#3d6a2e",t:"wurst*10,suesskartoffel*6",dish:"#3f5f8a"},
+"gnocchi-caprese":{k:"pasta",p:"gnocchi",c:"#d8452f",t:"mozzarella*6,tomatehalb*6,basilikum*6"},
+"langos-klassisch":{k:"langos"},
+"gruenkohl-mit-kartoffeln-und-mettwuerstchen":{k:"plate",parts:"kartoffeln|gruenkohl|wuerstchen",hot:true},
+"butter-chicken":{k:"curry",c:"#e0702e",side:"reis",t:"haehnchen*10,koriander*6,swirl,chili*3",tc:{haehnchen:"#d98a3e"},bowl:"#34302c"},
+"cheesy-gnocchi-salat":{k:"buddha",segs:"gnocchi:9|kirschtomate:6|gurke:6|rucola:6",t:"parmesan*8,pinienkern*10,basilikum*3",tc:{gnocchi:"#e8b55a"},bowl:"#f1e9dc"},
+"pilz-gemuese-curry-eintopf":{k:"curry",c:"#8fae4a",t:"champignon*7,zucchini*6,aubergine*4,erbse*0,koriander*6,limette*2,chili*4",bowl:"#f1e9dc"},
+"tomaten-paprika-reis-mit-gemuese-und-schafskaese":{k:"onepot",p:"reis",c:"#d9572e",t:"paprikawuerfel*14,zucchini*7,feta*8,petersilie*4"},
+"ofen-gnocchi":{k:"casserole",c:"#d9472e",cheese:false,under:"gnocchi*26",t:"kirschtomate*12,feta*8,basilikum*4",tc:{gnocchi:"#ecc278"},dish:"#f2ece4"},
+"ofenpasta-in-gemuesesauce":{k:"casserole",c:"#d6582e",t:"rucola*6,paprikawuerfel*6,zucchini*4",dish:"#3f5f8a"},
+"huhn-suess-sauer-mit-basmatireis":{k:"plate",parts:"reis|geschnetzeltes:#e8902e",meat:"haehnchen",meatC:"#e7a24a",meatT:"paprikawuerfel*6,moehre*4",t:"lauchzwiebel*6,sesam*20"},
+"garnelencurry":{k:"curry",c:"#e8873a",side:"reis",t:"garnele*8,paprikawuerfel*6,koriander*6,limette*1",bowl:"#2f6f73"},
+"gyros-eintopf":{k:"soup",c:"#c8502e",t:"gyros*8,paprikawuerfel*6,mais*10,olivegruen*5,creme*2",bowl:"#3f5a78"},
+"gyros-auflauf":{k:"casserole",c:"#b8502e",t:"gyros*8,feta*8,paprikawuerfel*5",dish:"#f2ece4"},
+"tortellini-tomatensuppe":{k:"soup",c:"#d8452f",t:"tortellini*7,basilikum*4,parmesan*6,swirl",bowl:"#f1e9dc"},
+"kartoffelcremesuppe":{k:"soup",c:"#f0d48a",t:"speck*10,schnittlauch*14,swirl,petersilie*3",bowl:"#2f6f73"},
+"erbsensuppe-mit-wuerstchen":{k:"soup",c:"#a3ad46",t:"wiener*8,moehre*6,petersilie*5",bowl:"#f1e9dc"},
+"gemueseeintopf-mit-kartoffeln-und-wuerstchen":{k:"soup",c:"#e4a04a",oil:14,t:"kartoffel*6,moehre*7,brokkoli*4,wurst*6,petersilie*5",bowl:"#c66a3d"},
+"linsen-moussaka":{k:"casserole",c:"#8a3a3a",cheese:"#f1d58a",spots:24,t:"petersilie*6",cut:"#f1d58a,#f6ecd2,#5a2a4a,#b8402e,#5a2a4a",dish:"#f2ece4"},
+"ezogelin-corbasi-rote-linsensuppe":{k:"soup",c:"#e0702e",t:"minze*6,zitronenspalte*2,chiliflocken*30",oil:20,bowl:"#3f5a78"},
+"tagliatelle-mit-tomaten-ziegenkaese-und-walnuss-parmesan":{k:"pasta",p:"band",c:"#d64a33",mixed:1,t:"ziegenkaese*5,tomatehalb*6,spinat*4,walnuss*6"},
+"tandoori-pizza":{k:"pizza",c:"#e0702e",t:"haehnchen*9,zwiebelring*6,paprikawuerfel*8,koriander*6",tc:{haehnchen:"#d9803a"}},
+"pide-mit-gemuesefuellung-und-dip":{k:"pide",c:"#c8642e",t:"paprikawuerfel*3,fetabroesel*3,minze*1",dip:"#f6efdc"},
+"pide-mit-spinatfuellung":{k:"pide",c:"#3f6e32",t:"fetabroesel*4",dip:"#f6efdc"},
+"leberkaese-hotdogs":{k:"hotdog"},
+"kuerbis-cannelloni":{k:"casserole",c:"#f2e8d0",cheese:"#f0c95a",peek:false,under:"cannelloni*0",t:"kuerbis*8,petersilie*6",dish:"#c66a3d"},
+"blumenkohl-tikka-masala-fuer-zwei":{k:"curry",c:"#e0862e",side:"naan",t:"blumenkohl*7,koriander*6,swirl",bowl:"#2f6f73"},
+"ratatouille-mit-schafskaese":{k:"onepot",c:"#c8502e",t:"zucchini*10,aubergine*7,paprikawuerfel*10,feta*6,petersilie*5"},
+"gnocchi-mit-kraeutergarnelen":{k:"onepot",p:"gnocchi",c:"#e8a07a",t:"garnele*8,kirschtomate*6,petersilie*6",pc:"#f2cf8a"},
+"asia-nudeln-mit-gemuese":{k:"pasta",p:"mie",c:"#e2a23b",mixed:1,pc:"#efc664",t:"zucchini*5,moehre*8,paprika*8,lauchzwiebel*8,chiliflocken*25",plate:"#2f5d62"},
+"veganer-dueruem":{k:"wrap",fill:"#7a2f6a,#8cc456,#d8352a,#9a6235,#f6efdc",dip:"#f6efdc"},
+"makkaroni-mit-paprika-frischkaese-sauce":{k:"pasta",p:"makkaroni",c:"#e0603a",mix:.35,t:"kirschtomate*5,petersilie*6"},
+"schnelle-tomaten-lachs-nudeln":{k:"pasta",p:"spaghetti",c:"#e0603a",mixed:1,t:"lachsstreifen*7,basilikum*5"},
+"schwedische-blaubeertarte":{k:"tart",c:"#3d3f7c",t:"blaubeere*40,puderzucker*40",tc:{}},
+"schwedischer-kartoffelsalat-mit-lachs":{k:"plate",parts:"salat|lachs",hot:false,t:"dill*4,zitronenspalte*1"},
+"garnelen-pasta-mit-pesto-sauce":{k:"pasta",p:"penne",c:"#7fa84a",mix:.3,t:"garnele*7,kirschtomate*5,spinat*3,pinienkern*8"},
+"kaesspatzen":{k:"onepot",p:"spaetzle",c:"#f0d58a",cheese:"#f6dc8a",t:"zwiebel*16,schnittlauch*16",tc:{zwiebel:"#a8621e"},pc:"#f1cc58"},
+"diavolo-spaghetti":{k:"pasta",p:"spaghetti",c:"#c8302a",t:"basilikum*4,petersilie*4,chili*5"},
+"veggie-bubble-up-pizza":{k:"casserole",c:"#d8452f",cheese:false,t:"kirschtomate*8,paprikawuerfel*8,fetabroesel*8,pinienkern*10,basilikum*4",dish:"#2f2c2a",bubble:1},
+"soja-gulasch-mit-serviettenknoedel":{k:"plate",parts:"servietten|fleischsauce:#7e3520",t:"petersilie*6"},
+"paprika-haehnchen-geschnetzeltes-zu-bandnudeln":{k:"plate",parts:"nudeln|geschnetzeltes:#d6502e",meat:"haehnchen",meatC:"#e2a24a",meatT:"paprika*6",t:"petersilie*4"},
+"putengeschnetzeltes-in-sahnesauce":{k:"plate",parts:"spaetzle|geschnetzeltes:#ecd9a8",meat:"haehnchen",meatT:"champignon*5",t:"schnittlauch*14"},
+"bolognesesauce":{k:"pasta",p:"spaghetti",c:"#a8402a",t:"hack*14,parmesan*6,basilikum*3"},
+"curry-nudeln-mit-gebratenem-schweinefilet":{k:"pasta",p:"mie",c:"#e0a03a",mixed:1,pc:"#efc664",t:"schwein*6,brokkoli*4,erdnuss*10,koriander*4",plate:"#34302c"},
+"gebratene-mie-nudeln-mit-gemuese":{k:"onepot",p:"",c:"#b8702e",t:"champignon*5,moehre*8,paprika*8,lauchzwiebel*8",noodles:"#e8b850"},
+"vegane-erdnuss-ramensuppe":{k:"soup",c:"#d9903a",noodles:"#f0d38a",t:"tofu*6,pakchoi*2,lauchzwiebel*8,chili*4,koriander*3,erdnuss*6",bowl:"#34302c",bread:false},
+"reis-mit-wokgemuese-und-erdnuss-sauce":{k:"curry",c:"#d9a040",side:"reis",t:"brokkoli*4,paprika*6,moehre*6,erdnuss*10,lauchzwiebel*5",bowl:"#c66a3d"},
+"cremige-mie-nudeln":{k:"pasta",p:"mie",c:"#e0862e",mixed:1,pc:"#efc664",t:"brokkoli*4,champignon*4,paprika*6,koriander*4,limette*1",plate:"#f3ece3"},
+"afrikanischer-erdnuss-eintopf":{k:"curry",c:"#c8702e",t:"suesskartoffel*10,kichererbse*8,spinat*3,erdnuss*10,koriander*4",bowl:"#2f6f73"},
+"maultaschen-auflauf":{k:"casserole",c:"#efe0bd",t:"maultasche*4,speck*8,schnittlauch*10",dish:"#3f5f8a"},
+"schwaebische-lasagne":{k:"casserole",c:"#c8442c",t:"basilikum*5",cut:"#f0c95a,#c8442c,#efd08c,#c8442c,#efd08c",dish:"#b8402e"},
+"sushireis":{k:"porridge",c:"#f7f3ea",tex:"reis",t:"nori*3,sesamschwarz*20",sticks:1,bowl:"#34302c"},
+"mac-and-cheese":{k:"casserole",c:"#f2b83a",cheese:"#f2c04a",spots:40,under:"makkaroni*0",t:"petersilie*5",dish:"#f2ece4"},
+"pfirsich-maracuja-likoer":{k:"bottle",c:"#f0a040"},
+"milchreis":{k:"porridge",c:"#f6efe0",tex:"reis",t:"kirsche*8,zimt*50",bowl:"#3f5a78"},
+"apfel-porridge":{k:"porridge",c:"#e8d2a6",t:"apfel*5,himbeere*5,blaubeere*8",bowl:"#f1e9dc"},
+"apfel-zimt-porridge-mit-sultaninen":{k:"porridge",c:"#e3c690",t:"apfel*5,rosine*12,mandel*10,zimt*40",bowl:"#c66a3d"},
+"franzbroetchen":{k:"franz"},
+"weisser-schoko-kuchen":{k:"cake",c:"#f3e6c6",top:"#fbf6ea",layer:"#f6efe0",slice:1,t:"weisseschoko*20,himbeere*6"},
+"vanilleeis":{k:"icecream",c:"#f6e8b8"},
+"vanillepudding":{k:"glass",layers:"#f2d27a,#f4da8a",t:"himbeere*3,minze*1",berries:"himbeere*5,blaubeere*6"},
+"pizzasuppe":{k:"soup",c:"#c8502e",t:"hack*10,champignon*5,paprikawuerfel*6,swirl,petersilie*4",bowl:"#f1e9dc"},
+"vegane-pizzasuppe":{k:"soup",c:"#d6602e",t:"soja*8,mais*10,champignon*5,paprikawuerfel*6,petersilie*4",bowl:"#2f6f73"},
+"bandnudeln-mit-brokkoli-lachs-sauce":{k:"pasta",p:"band",c:"#f2e3c4",mixed:1,t:"lachswuerfel*7,brokkoli*5,dill*3,zitronenspalte*1"},
+"lachsfilet-mit-brokkoli-kartoffeln-und-dillsauce":{k:"plate",parts:"kartoffeln|lachs|brokkoli:6",c:"#f3edd8",sr:190,t:"dill*4,zitronenspalte*1"},
+"ratatouille-lasagne":{k:"casserole",c:"#b8402e",t:"zucchini*5,basilikum*5,paprikawuerfel*4",cut:"#f0c95a,#b8402e,#f0cf7a,#3f7a35,#f0cf7a",dish:"#3f5f8a"},
+"spinat-feta-lasagne":{k:"casserole",c:"#3d6a2e",t:"kirschtomate*7,fetabroesel*6,pinienkern*10",cut:"#f0c95a,#2f6a2a,#f6edd8,#2f6a2a,#f0cf7a",dish:"#f2ece4"},
+"lasagne":{k:"casserole",c:"#b8402e",t:"basilikum*5",cut:"#f0c95a,#9c3a22,#f6edd8,#9c3a22,#f0cf7a",dish:"#f2ece4"},
+"gemuese-doener":{k:"wrap",fill:"#f6efdc,#8cc456,#d8352a,#7a2f6a,#f2c43a",tort:"#e6c487",dip:"#f6efdc"},
+"germknoedel":{k:"dumpling",c:"#f2dc8a",mus:1},
+"frische-tomatensuppe":{k:"soup",c:"#d63a26",t:"swirl,basilikum*5,crouton*6",bowl:"#f1e9dc"},
+"vegetarische-lasagne":{k:"casserole",c:"#c8442c",t:"basilikum*5,parmesan*6",cut:"#f0c95a,#c8442c,#f6edd8,#e08a3a,#f0cf7a",dish:"#3f5f8a"},
+"ueberbackene-vegetarische-enchiladas":{k:"casserole",c:"#d6502e",under:"cannelloni*0",t:"mais*10,bohne*8,koriander*6,creme*3",dish:"#c66a3d",rolls:1},
+"soja-bolognese-mit-zucchini-nudeln":{k:"pasta",p:"zoodle",pc:"#9cc46a",c:"#b8442c",t:"soja*8,basilikum*3"},
+"tofu-bolognese":{k:"pasta",p:"fusilli",c:"#b8442c",mix:.25,t:"tofu*8,basilikum*4",tc:{tofu:"#d9a24a"}},
+"auberginen-bolognese-zu-nudeln":{k:"pasta",p:"rigatoni",c:"#8a3a3a",mix:.2,t:"aubergine*6,parmesan*6,basilikum*3"},
+"nuss-bolognese":{k:"pasta",p:"spaghetti",c:"#9a5a3a",t:"walnuss*6,basilikum*4,parmesan*4"},
+"rotes-linsen-dal":{k:"curry",c:"#e88a2a",side:"reis",t:"linse*40,koriander*6,swirl,limette*1",bowl:"#3f5a78"},
+"blumenkohl-tikka-masala":{k:"curry",c:"#e0862e",side:"reis",t:"blumenkohl*7,koriander*6,swirl",bowl:"#c66a3d"},
+"reisbandnudeln-mit-gemuesecurry":{k:"curry",c:"#d9822e",noodles:1,t:"brokkoli*4,zucchini*5,aubergine*4,champignon*4,erdnuss*8,basilikum*4",bowl:"#34302c"},
+"cremige-feta-pasta-mit-nuessen":{k:"pasta",p:"penne",c:"#f3ead6",mix:.1,t:"fetabroesel*8,walnuss*5,cashew*5,olivegruen*6"},
+"germknoedel-mit-apfelfuellung-und-zimtbutter":{k:"dumpling",c:"#f2dc8a",top:"zimt",two:1},
+"paprika-feta-tarte":{k:"tart",c:"#f0d08a",t:"paprikawuerfel*16,fetabroesel*10,schnittlauch*12",tc:{paprikawuerfel:"#d8352a"}},
+"tofu-reis":{k:"buddha",segs:"tofu:8|lauchzwiebel:8|tofu:8|gurke:5",t:"sesam*40,chili*4",tc:{tofu:"#e0a64a"},bowl:"#3f5a78"},
+"tomaten-paprika-reis-mit-sommergemuese-und-feta":{k:"onepot",p:"reis",c:"#d9572e",t:"zucchini*8,paprika*8,feta*8,petersilie*4",tc:{paprika:"#f2b630"}},
+"spinatknoedel-auf-tomatenragout":{k:"plate",parts:"tomatenragout",extra:"spinatknoedel",t:"basilikum*2"},
+"chili-sin-carne":{k:"curry",c:"#b8302a",t:"bohne*12,mais*10,tofu*6,creme*2,koriander*4",tc:{tofu:"#8a4a2a"},bowl:"#f1e9dc"},
+"one-pot-gnocchi":{k:"onepot",p:"gnocchi",c:"#ead7a8",t:"pilz*8,spinat*5,petersilie*4"},
+"tortellini-champignon-auflauf":{k:"casserole",c:"#e9d6b4",t:"tortellini*8,champignon*6,schnittlauch*12",dish:"#f2ece4"},
+"schupfnudeln-mit-vanillesauce":{k:"schupf"},
+"pasta-und-pizzasauce":{k:"jar",c:"#c8302a",side:"tomato"}
+};
+/*ART-END*/
+const artOf=(r,m="b")=>r.art==="brot"?breadSVG(r.color):(typeof ART_SPEC!=="undefined"&&ART_SPEC[r.id])?dishSVG(r,m):({quiche:quicheSVG}[r.art]||plateSVG)(r.color);
+const lazyArt=(r,m)=>`<i class="lart" data-art="${esc(r.id)}" data-m="${m}"></i>`;
+const fillArt=el=>{const r=R(el.dataset.art);if(!r||!el.isConnected)return;let s=artOf(r,el.dataset.m);if(el.dataset.m==="t")s=s.replace('viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice"','viewBox="262 0 676 380" preserveAspectRatio="xMidYMid slice"');el.outerHTML=s};
+const artIO="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){artIO.unobserve(e.target);fillArt(e.target)}}),{rootMargin:"400px 0px"}):null;
+const watchArt=()=>document.querySelectorAll("i.lart:not([data-w])").forEach(el=>{el.dataset.w="1";artIO?artIO.observe(el):fillArt(el)});
+new MutationObserver(watchArt).observe(document.documentElement,{childList:true,subtree:true});
 /* ---------- Eigene Fotos (auf dem Gerät gespeichert) ---------- */
 const PHOTOS={};
 const idb=()=>new Promise((res,rej)=>{try{const q=indexedDB.open("kb-photos",1);q.onupgradeneeded=()=>q.result.createObjectStore("p");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});
 const idbDo=(mode,fn)=>idb().then(db=>new Promise((res,rej)=>{const t=db.transaction("p",mode);const st=t.objectStore("p");const r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
 const photoImg=r=>`<img src="${PHOTOS[r.id]}" alt="Foto: ${esc(r.title)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`;
-const banHTML=r=>PHOTOS[r.id]?photoImg(r):artOf(r);
+const banHTML=r=>PHOTOS[r.id]?photoImg(r):lazyArt(r,"b");
 const resize=file=>new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const m=1400,k=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),"image/jpeg",.85)};img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u});
-const thumbArt=r=>artOf(r).replace('viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice"','viewBox="250 50 700 330" preserveAspectRatio="xMidYMax meet"');
+const thumbArt=r=>lazyArt(r,"t");
 const thumb=r=>PHOTOS[r.id]?photoImg(r):thumbArt(r);
 const IC={clock:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',chef:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14M6 11h12M7 4l2 4M17 4l-2 4M12 3v5"/></svg>',back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'};
 const feat=RECIPES[Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%RECIPES.length];
-$("#scene").innerHTML=({brot:breadSVG,quiche:quicheSVG}[feat.art]||plateSVG)(feat.color)+`<a class="feat" href="#${esc(feat.id)}"><small>Rezept des Tages</small><strong>${esc(feat.title)}</strong></a>`;
+$("#scene").innerHTML=artOf(feat,"h")+`<a class="feat" href="#${esc(feat.id)}"><small>Rezept des Tages</small><strong>${esc(feat.title)}</strong></a>`;
 $("#stats").innerHTML=`<div><b>${RECIPES.length}</b><span>${RECIPES.length===1?"Rezept":"Rezepte"}</span></div><div><b>${cats.length}</b><span>${cats.length===1?"Kategorie":"Kategorien"}</span></div>`;
 
 let cat=store.get("kb-cat","Alle");if(cat!=="Alle"&&!cats.includes(cat))cat="Alle";
