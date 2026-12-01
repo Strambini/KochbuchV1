@@ -336,6 +336,26 @@ html.ios .ios-only{display:inline}
 .dlg-nav{display:flex;justify-content:flex-end;margin-top:14px}
 .dlg-nav .chip{min-width:140px}
 @media(max-width:900px){.timers{left:10px;right:10px;width:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 78px)}}
+/* Vorschlag: neues beliebtes Rezept */
+.newrec{position:absolute;left:0;bottom:22px;z-index:1;background:#f8efe4;color:#22170f;border-radius:14px;padding:14px 18px 16px;width:min(410px,48%);box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.newrec small{display:block;color:#8a6c55;font-size:13px;font-weight:700}
+.newrec strong{display:block;font:400 24px/1.12 "Young Serif",Georgia,serif;margin:3px 0 6px}
+.cover .newrec p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 8px;max-width:none;font-size:14.5px;line-height:1.45;color:#4a3a2e}
+.newrec.ok small{color:#3f7a3a}
+.nrm{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:#6d5a4b;margin-bottom:10px}
+.scene .nrm svg{position:static;inset:auto;width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nrb{display:flex;flex-wrap:wrap;gap:8px}
+.newrec .chip{display:inline-flex;align-items:center;height:42px;padding:0 15px;font-size:14.5px;border-color:#d9c9b6;color:#22170f;text-decoration:none}
+.newrec .chip.on{background:#3b2416;color:#f8efe4;border-color:#3b2416}
+.candbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;background:color-mix(in srgb,var(--wheat) 16%,var(--bg));border:1.5px solid var(--wheat);border-radius:14px;padding:12px 16px;margin:0 0 16px}
+.candbar p{margin:0}
+.candbar .cbb{display:flex;flex-wrap:wrap;gap:8px}
+.candok{margin:0 0 16px;padding:12px 16px;border-radius:14px;background:color-mix(in srgb,var(--leaf) 14%,var(--bg));border:1.5px solid var(--leaf);font-weight:600}
+@media(max-width:900px){
+.scene{height:auto;padding-top:170px}
+.scene>svg{height:170px;bottom:auto}
+.newrec{position:relative;left:auto;bottom:auto;width:auto;margin:6px 0 18px}
+}
 </style>
 </head>
 <body>
@@ -5928,6 +5948,587 @@ const RECIPES=[
   source:{name:"LECKER.de, Reis kochen: zwei einfache Garmethoden",url:"https://www.lecker.de/reis-kochen-zwei-einfache-garmethoden-50057.html"}
 }
 ];
+/* Vorschläge: beliebte Rezepte, die erst nach Bestätigung ins Kochbuch kommen (Reihenfolge = Vorschlagsreihenfolge) */
+const CANDS=[
+{
+  id:"spaghetti-carbonara",
+  title:"Spaghetti Carbonara",
+  category:"Nudeln & Gnocchi",
+  tags:["Italienisch","Schnell"],
+  art:"teller",
+  color:"#f0cf78",
+  intro:"Der römische Klassiker ohne Sahne: Die cremige Sauce entsteht nur aus Eigelb, Pecorino, Speckfett und etwas Nudelwasser. In 25 Minuten auf dem Tisch.",
+  yield:{n:4,unit:["Portion","Portionen"]},
+  time:{active:"25 Min.",total:"25 Min."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Zutaten",items:[
+      [500,"g","Spaghetti"],
+      [100,"g","Pancetta (oder durchwachsener Speck am Stück)"],
+      [100,"g","Pecorino am Stück (oder vegetarischer Hartkäse)"],
+      [2,"EL","Olivenöl"],
+      [4,"","frische Eier (Größe M)"],
+      [null,"","Salz"],
+      [null,"","Pfeffer, frisch gemahlen"]
+    ]}
+  ],
+  steps:[
+    "Reichlich Wasser (etwa 5 l) aufkochen, kräftig salzen und die Spaghetti darin nach Packungsangabe bissfest garen. In der Zwischenzeit den Speck klein würfeln und den Käse fein reiben.",
+    "Das Öl in einer großen beschichteten Pfanne erhitzen und die Speckwürfel darin knusprig braten. Dann die Pfanne vom Herd ziehen.",
+    "Für die Creme 3 Eier trennen. Die 3 Eigelbe mit dem vierten ganzen Ei und der Hälfte des Käses verquirlen und kräftig pfeffern. Das Eiweiß wird hier nicht gebraucht.",
+    "Die Spaghetti abgießen und dabei etwa 4 EL Nudelwasser auffangen. Die Nudeln zum Speck in die Pfanne geben und gut durchschwenken.",
+    "Die Eiercreme über die Nudeln gießen. Die Pfanne darf dabei nicht mehr heiß sein. Alles zügig vermengen und löffelweise Nudelwasser zugeben, bis die Sauce cremig ist.",
+    "Mit dem restlichen Käse und frischem Pfeffer bestreuen und sofort essen."
+  ],
+  tips:[
+    "<b>Nicht zu heiß:</b> Eigelb stockt ab etwa 60 °C. Ist die Pfanne noch heiß, wird die Creme krümelig statt cremig.",
+    "<b>Ohne Sahne:</b> Im Original gehört keine Sahne hinein. Die Cremigkeit kommt aus Ei, Käse, Speckfett und Nudelwasser.",
+    "<b>Leichter für Einsteiger:</b> Nur ganze Eier verwenden. Die Sauce wird etwas flüssiger, man braucht weniger Nudelwasser und sie gelingt leichter.",
+    "<b>Speck schneiden:</b> Lässt er sich schlecht schneiden, 15 bis 20 Minuten ins Gefrierfach legen. Ganz original nimmt man Guanciale."
+  ],
+  source:{name:"LECKER.de, Spaghetti Carbonara (Originalrezept)",url:"https://www.lecker.de/klassische-spaghetti-carbonara-73209.html"}
+},
+{
+  id:"chili-con-carne",
+  title:"Chili con Carne",
+  category:"Suppen & Eintöpfe",
+  tags:["Tex-Mex","Gut vorzubereiten"],
+  art:"teller",
+  color:"#8e2a1a",
+  intro:"Das schnelle Grundrezept: Hack, bunte Paprika, Tomaten, Mais und Kidneybohnen eine halbe Stunde zusammen geschmort und mit Tortilla-Chips serviert. Aufgewärmt fast noch besser.",
+  yield:{n:4,unit:["Portion","Portionen"]},
+  time:{active:"15 Min.",total:"ca. 45 Min."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Zutaten",items:[
+      [2,"","Knoblauchzehen"],
+      [4,"","Zwiebeln"],
+      [3,"","bunte Paprikaschoten"],
+      [2,"EL","Öl"],
+      [750,"g","gemischtes Hackfleisch"],
+      [3,"EL","Tex-Mex-Gewürzmischung"],
+      [3,"EL","Tomatenmark"],
+      [1,"Dose","geschälte Tomaten (850 ml)"],
+      [1,"Dose","Mais (425 ml)"],
+      [1,"Dose","Kidneybohnen (425 ml)"],
+      [400,"ml","Wasser"],
+      [null,"","Salz und Pfeffer"],
+      [null,"","Chiliflocken nach Geschmack"],
+      [75,"g","Tortilla-Chips zum Servieren"]
+    ]}
+  ],
+  steps:[
+    "Knoblauch und Zwiebeln schälen, die Paprika putzen und waschen. Alles fein würfeln.",
+    "Das Öl in einem großen Topf erhitzen und das Hack darin etwa <b>10 Minuten</b> krümelig braten, dabei salzen. Knoblauch, Zwiebeln und Paprika zugeben und etwa <b>5 Minuten</b> mitbraten.",
+    "Tomatenmark und Gewürzmischung einrühren und kurz anrösten. Die Tomaten zugeben und mit dem Kochlöffel grob zerdrücken. Mais und Bohnen abtropfen lassen und unterrühren.",
+    "Das Wasser angießen, aufkochen und das Chili etwa <b>30 Minuten</b> köcheln lassen. Ab und zu umrühren.",
+    "Mit Salz, Pfeffer und nach Belieben Chiliflocken abschmecken und mit Tortilla-Chips servieren."
+  ],
+  tips:[
+    "<b>Ohne fertige Gewürzmischung:</b> Paprika edelsüß, Oregano, Kreuzkümmel, Cayennepfeffer und eine Prise Zucker nach Geschmack mischen.",
+    "<b>Am nächsten Tag noch besser:</b> Aufgewärmt schmeckt Chili runder. Es lässt sich deshalb gut vorkochen.",
+    "<b>Zu scharf geraten?</b> Einen Klecks Joghurt, Schmand oder 1 bis 2 EL Erdnussbutter einrühren.",
+    "<b>Dazu:</b> Guacamole, Schmand oder Baguette. Für einen schnellen Dip 1 Avocado mit 2 EL Limettensaft zerdrücken und 100 g Joghurt unterrühren."
+  ],
+  source:{name:"LECKER.de, Chili con Carne – einfaches und schnelles Grundrezept",url:"https://www.lecker.de/chili-con-carne-einfaches-und-schnelles-grundrezept-85317.html"}
+},
+{
+  id:"kaiserschmarrn",
+  title:"Kaiserschmarrn",
+  category:"Desserts & Frühstück",
+  tags:["Vegetarisch","Österreichisch"],
+  art:"teller",
+  color:"#e8b04a",
+  intro:"Fluffiger Pfannkuchenteig mit Eischnee, in der Pfanne gebacken, in Stücke gerissen und leicht karamellisiert. Mit Puderzucker und Kompott ein Hüttenklassiker für zu Hause.",
+  yield:{n:2,unit:["Portion","Portionen"]},
+  time:{active:"25 Min.",total:"25 Min."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Zutaten",items:[
+      [3,"","Eier (Größe M)"],
+      [1,"Päckchen","Vanillezucker"],
+      [1,"Prise","Salz"],
+      [125,"ml","Milch"],
+      [60,"g","Mehl"],
+      [1.5,"EL","Zucker"],
+      [2.5,"EL","Butter"],
+      [1,"EL","Rosinen"],
+      [1,"EL","Puderzucker zum Bestäuben"]
+    ]}
+  ],
+  steps:[
+    "Die Eier trennen. Die Eigelbe mit Vanillezucker, Salz und der Hälfte der Milch verquirlen. Dann Mehl und restliche Milch abwechselnd unterrühren, bis ein glatter Teig entsteht.",
+    "Das Eiweiß steif schlagen und dabei 1 EL Zucker einrieseln lassen. Den Eischnee vorsichtig unter den Teig heben.",
+    "½ EL Butter in einer beschichteten Pfanne erhitzen. Den Teig vom Rand zur Mitte hin hineingießen, so dass in der Mitte ein kleines Loch frei bleibt. Die Rosinen darüberstreuen und den Teig bei schwacher Hitze goldgelb backen.",
+    "Die übrigen 2 EL Butter in das Loch geben und schmelzen lassen. Den Teig vierteln, die Stücke wenden und die zweite Seite ebenfalls goldgelb backen.",
+    "Den Schmarrn mit zwei Gabeln oder dem Pfannenwender in mundgerechte Stücke reißen. Den restlichen ½ EL Zucker darüberstreuen und bei mittlerer bis starker Hitze unter Schwenken karamellisieren.",
+    "Auf Teller verteilen und mit Puderzucker bestäuben."
+  ],
+  tips:[
+    "<b>Dazu:</b> Apfel- oder Zwetschgenkompott und ein paar geröstete Mandelblättchen.",
+    "<b>Schön locker:</b> Den Eischnee nur unterheben, nicht unterrühren. So bleibt der Schmarrn fluffig.",
+    "<b>Reste:</b> Halten luftdicht im Kühlschrank 3 bis 4 Tage. Zum Aufwärmen kurz in etwas Butter in der Pfanne schwenken."
+  ],
+  source:{name:"LECKER.de, Klassischer Kaiserschmarrn",url:"https://www.lecker.de/saftiger-kaiserschmarrn-18716.html"}
+},
+{
+  id:"frikadellen",
+  title:"Frikadellen nach Omas Art",
+  category:"Hauptgerichte",
+  tags:["Klassiker","Hausmannskost"],
+  art:"teller",
+  color:"#8a4a24",
+  intro:"Saftige Frikadellen wie früher: gemischtes Hack mit eingeweichtem Brötchen, Zwiebel, Ei und Senf, in Butterschmalz knusprig gebraten. Warm oder kalt ein Genuss.",
+  yield:{n:8,unit:["Frikadelle","Frikadellen"]},
+  time:{active:"30 Min.",total:"ca. 45 Min."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Zutaten",items:[
+      [1,"","Brötchen vom Vortag"],
+      [1,"","große Zwiebel"],
+      [500,"g","gemischtes Hackfleisch"],
+      [1,"","Ei (Größe M)"],
+      [1,"EL","mittelscharfer Senf"],
+      [1,"TL","Salz (gestrichen)"],
+      [0.5,"TL","Pfeffer, gemahlen"],
+      [3,"EL","Butterschmalz"]
+    ]}
+  ],
+  steps:[
+    "Das Brötchen in reichlich Wasser etwa <b>10 Minuten</b> einweichen und nach der Hälfte der Zeit einmal wenden.",
+    "Die Zwiebel schälen und sehr fein würfeln. Wer sie milder mag, dünstet sie vorher kurz in etwas Öl an.",
+    "Das Brötchen kräftig ausdrücken und mit Hack, Ei, Zwiebel, Senf, Salz und Pfeffer in eine Schüssel geben. Mit den Händen gründlich verkneten.",
+    "Mit nassen Händen 6 bis 12 Frikadellen formen, je nachdem wie groß sie werden sollen.",
+    "Das Butterschmalz in einer großen Pfanne erhitzen und die Pfanne etwa zur Hälfte mit Frikadellen belegen. Bei mittlerer Hitze pro Seite <b>6–8 Minuten</b> braten. Erst wenden, wenn sich unten eine Kruste gebildet hat.",
+    "Auf Küchenpapier abtropfen lassen und die übrigen Frikadellen genauso braten. Fertige Frikadellen bei 50 °C im Ofen warm halten."
+  ],
+  tips:[
+    "<b>Damit nichts zerfällt:</b> Brötchen gut ausdrücken, Zwiebel fein würfeln und erst wenden, wenn die Unterseite gebräunt ist. Notfalls etwas Semmelbrösel unterkneten.",
+    "<b>Garprobe:</b> In der Mitte leicht drücken. Fühlt sie sich deutlich weicher an als der Rand, noch etwas weiterbraten. Tritt kein rötlicher Saft mehr aus, sind sie durch.",
+    "<b>Viele auf einmal:</b> Auf einem Blech mit Backpapier bei 200 °C Ober-/Unterhitze (175 °C Umluft) 20 bis 30 Minuten backen.",
+    "<b>Aufbewahren:</b> Im Kühlschrank bis zu 2 Tage, eingefroren bis zu 3 Monate."
+  ],
+  source:{name:"LECKER.de, Frikadellen nach Omas Rezept",url:"https://www.lecker.de/frikadellen-nach-omas-rezept-81784.html"}
+},
+{
+  id:"bananenbrot",
+  title:"Bananenbrot",
+  category:"Kuchen & Gebäck",
+  tags:["Vegetarisch","Resteverwertung"],
+  art:"teller",
+  color:"#a8692e",
+  intro:"Saftiger Rührkuchen aus der Kastenform mit sehr reifen Bananen und gehackten Walnüssen. Schnell verrührt und perfekt, wenn die Bananen schon braune Flecken haben.",
+  yield:{n:12,unit:["Scheibe","Scheiben"]},
+  time:{active:"10 Min.",bake:"50 Min.",total:"ca. 1 Std."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Zutaten",items:[
+      [3,"","reife bis sehr reife Bananen"],
+      [100,"g","Walnusskerne"],
+      [100,"ml","Öl"],
+      [2,"","Eier"],
+      [100,"g","brauner Zucker"],
+      [1,"Päckchen","Vanillezucker"],
+      [250,"g","Mehl"],
+      [2,"TL","Backpulver"],
+      [1,"Prise","Salz"],
+      [null,"","Öl und Mehl für die Form"],
+      [null,"","Puderzucker zum Bestäuben (nach Belieben)"]
+    ]}
+  ],
+  steps:[
+    "Den Ofen auf 175 °C Ober-/Unterhitze (150 °C Umluft) vorheizen. Eine Kastenform (etwa 30 cm) fetten und mit Mehl ausstäuben.",
+    "Die Bananen in einer Schüssel mit der Gabel zerdrücken. Öl, Eier, braunen Zucker und Vanillezucker zugeben und mit dem Handrührgerät glatt rühren. Die Walnüsse grob hacken.",
+    "Mehl, Backpulver und Salz mischen und nur kurz unter die Bananenmasse rühren. Zum Schluss die Nüsse unterheben.",
+    "Den Teig in die Form füllen, glatt streichen und etwa <b>50 Minuten</b> backen. Mit einem Holzstäbchen prüfen, ob kein Teig mehr daran kleben bleibt.",
+    "In der Form etwa <b>20 Minuten</b> abkühlen lassen, dann stürzen und auf einem Gitter ganz auskühlen lassen. Nach Belieben mit Puderzucker bestäuben."
+  ],
+  tips:[
+    "<b>Je reifer, desto besser:</b> Bananen mit braunen Flecken machen das Brot süßer und saftiger.",
+    "<b>Aufbewahren:</b> Am Stück in einer Dose im Kühlschrank bis zu einer Woche. Zum Einfrieren in Scheiben schneiden, mit Backpapier trennen und bis zu 6 Monate einfrieren. Scheiben lassen sich direkt im Toaster auftauen.",
+    "<b>Weniger Zucker:</b> Überreife Bananen süßen schon gut. Ein geriebener Apfel oder etwas Apfelmus kann einen Teil des Zuckers ersetzen."
+  ],
+  source:{name:"LECKER.de, Bananenbrot – das einfache Rezept",url:"https://www.lecker.de/bananenbrot-das-einfache-rezept-74057.html"}
+},
+{
+  id:"gefuellte-paprika",
+  title:"Gefüllte Paprika mit Hackfleisch und Reis",
+  category:"Hauptgerichte",
+  tags:["Klassiker","Aus dem Ofen"],
+  art:"teller",
+  color:"#d8352a",
+  intro:"Bunte Paprikaschoten mit einer würzigen Füllung aus Hack, Reis, Lauchzwiebeln und Tomate, im Ofen in etwas Brühe gegart. Ein Familienklassiker, der sich gut vorbereiten lässt.",
+  yield:{n:4,unit:["Portion","Portionen"]},
+  time:{active:"45 Min.",bake:"30 Min.",total:"ca. 1 Std. 15 Min."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Zutaten",items:[
+      [2,"","rote Paprikaschoten"],
+      [2,"","gelbe Paprikaschoten"],
+      [1,"","Zwiebel"],
+      [150,"g","Reis"],
+      [0.5,"Bund","Lauchzwiebeln"],
+      [1,"EL","Öl"],
+      [400,"g","gemischtes Hackfleisch"],
+      [50,"g","Ketchup"],
+      [350,"ml","Gemüsebrühe"],
+      [2,"EL","Tomatenmark"],
+      [null,"","Salz und Pfeffer"]
+    ]}
+  ],
+  steps:[
+    "Den Ofen auf 200 °C Ober-/Unterhitze (175 °C Umluft) vorheizen. Von den Paprika jeweils das obere Viertel als Deckel abschneiden, Kerne und weiße Häute entfernen. Die Deckel fein würfeln.",
+    "Den Reis in Salzwasser nach Packungsangabe garen. Die Zwiebel fein würfeln. Die Lauchzwiebeln putzen und das Helle und das Grüne getrennt in Ringe schneiden.",
+    "Das Öl in einer Pfanne erhitzen und das Hack etwa <b>5 Minuten</b> krümelig braten. Nach 3 Minuten Paprika- und Zwiebelwürfel zugeben. Mit Salz und Pfeffer würzen.",
+    "Ketchup, 150 ml Brühe, Tomatenmark, alle hellen und die Hälfte der grünen Lauchzwiebelringe einrühren und <b>2–3 Minuten</b> köcheln lassen.",
+    "Den Reis abgießen und locker unter die Hackmasse heben. Die Paprika damit füllen und in eine Auflaufform stellen. Die übrige Brühe (150 bis 200 ml) angießen.",
+    "Auf der unteren Schiene etwa <b>30 Minuten</b> garen. Werden sie oben zu dunkel, mit Alufolie abdecken. Mit den restlichen grünen Lauchzwiebeln bestreuen."
+  ],
+  tips:[
+    "<b>Mit Käse:</b> Vor dem Backen geriebenen Mozzarella, Gouda oder zerbröselten Feta darüberstreuen.",
+    "<b>Gut stehende Paprika:</b> Große Schoten mit vier Höckern stehen sicher in der Form und fassen viel Füllung.",
+    "<b>Lockerer und würziger:</b> Ein eingeweichtes, ausgedrücktes Brötchen und etwas frischer Thymian oder Oregano in die Füllung geben.",
+    "<b>Vorrat:</b> Gegart halten sie im Kühlschrank bis zu 3 Tage, eingefroren bis zu 6 Monate."
+  ],
+  source:{name:"LECKER.de, Gefüllte Paprika mit Hackfleisch",url:"https://www.lecker.de/gefuellte-paprikaschoten-mit-hack-und-reis-4145.html"}
+},
+{
+  id:"rinderrouladen",
+  title:"Klassische Rinderrouladen",
+  category:"Hauptgerichte",
+  tags:["Klassiker","Sonntagsessen"],
+  art:"teller",
+  color:"#5a2a14",
+  intro:"Dünne Rindfleischscheiben mit Senf, Speck, Gewürzgurke und Zwiebel gerollt und gut anderthalb Stunden geschmort. Dazu eine kräftige Soße aus dem Schmorfond.",
+  yield:{n:6,unit:["Roulade","Rouladen"]},
+  time:{active:"40 Min.",bake:"1½ bis 2 Std.",total:"ca. 2 Std. 30 Min."},
+  level:"Mittel",
+  ingredients:[
+    {group:"Zutaten",items:[
+      [1,"","mittelgroße Möhre"],
+      [4,"","mittelgroße Zwiebeln"],
+      [3,"","Gewürzgurken (aus dem Glas)"],
+      [6,"","Rinderrouladen (je ca. 180 g)"],
+      [3,"TL","mittelscharfer Senf"],
+      [6,"Scheiben","durchwachsener Räucherspeck (oder 12 dünne)"],
+      [2,"EL","Butterschmalz"],
+      [1,"EL","Tomatenmark"],
+      [2,"EL","Mehl"],
+      [750,"ml","Wasser"],
+      [null,"","Salz und Pfeffer"]
+    ]},
+    {group:"Außerdem",shop:false,items:[
+      [null,"","Rouladennadeln oder Küchengarn"]
+    ]}
+  ],
+  steps:[
+    "Die Möhre schälen und grob würfeln. Die Zwiebeln schälen, zwei davon grob würfeln und zwei in feine Ringe schneiden. Die Gewürzgurken längs vierteln.",
+    "Die Rouladen trocken tupfen und, falls sie dick sind, etwas flacher klopfen. Mit Salz und Pfeffer würzen und dünn mit Senf bestreichen.",
+    "Jede Roulade mit Speck, zwei Gurkenvierteln und einigen Zwiebelringen belegen, rundum einen schmalen Rand frei lassen. Von der schmalen Seite her aufrollen und mit Rouladennadeln oder Küchengarn verschließen.",
+    "Das Butterschmalz in einem großen Bräter erhitzen und die Rouladen rundum kräftig anbraten, dann herausnehmen. Im Bratfett Möhren- und Zwiebelwürfel anrösten, das Tomatenmark kurz mitrösten und mit etwa 750 ml Wasser ablöschen.",
+    "Die Rouladen zurück in den Bräter legen, den Deckel auflegen und bei kleiner Hitze <b>1,5 bis 2 Stunden</b> schmoren. Sie sollten dabei immer knapp mit Flüssigkeit bedeckt sein.",
+    "Die Rouladen herausnehmen und warm stellen. Den Schmorfond durch ein Sieb in einen Topf gießen. Das Mehl mit 4 EL kaltem Wasser glatt rühren, einrühren, aufkochen und etwa <b>5 Minuten</b> köcheln lassen. Abschmecken und die Rouladen in der Soße servieren."
+  ],
+  tips:[
+    "<b>Das richtige Stück:</b> Am zartesten werden Rouladen aus der Oberschale, auch Hüfte oder Unterschale gehen.",
+    "<b>Garprobe:</b> Lässt sich eine Gabel ohne Widerstand hineinstechen, sind sie fertig. Nur leise simmern lassen, nicht sprudelnd kochen.",
+    "<b>Dazu:</b> Salzkartoffeln und grüne Bohnen, im Winter auch Rotkohl.",
+    "<b>Vorkochen:</b> Rouladen mit Soße portionsweise einfrieren und über Nacht im Kühlschrank auftauen lassen."
+  ],
+  source:{name:"LECKER.de, Klassische Rinderrouladen",url:"https://www.lecker.de/klassische-rinderrouladen-23918.html"}
+},
+{
+  id:"omas-kaesekuchen",
+  title:"Omas Käsekuchen",
+  category:"Kuchen & Gebäck",
+  tags:["Vegetarisch","Klassiker"],
+  art:"teller",
+  color:"#f3dc98",
+  intro:"Hoher, luftiger Käsekuchen auf Mürbeteig: viel Quark, Vanillepudding, Zitrone und untergehobener Eischnee. Ein Schnitt mit dem Messer während des Backens verhindert Risse.",
+  yield:{n:12,unit:["Stück","Stück"]},
+  time:{active:"30 Min.",rest:"ca. 3 Std.",bake:"1 Std.",total:"ca. 4 Std. 30 Min."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Mürbeteig",items:[
+      [200,"g","Mehl"],
+      [75,"g","Puderzucker"],
+      [1,"Prise","Salz"],
+      [1,"","Ei (Größe M)"],
+      [100,"g","kalte Butter"],
+      [null,"","Fett für die Form"]
+    ]},
+    {group:"Quarkmasse",items:[
+      [100,"g","Butter"],
+      [6,"","Eier (Größe M)"],
+      [1,"Prise","Salz"],
+      [1000,"g","Magerquark"],
+      [250,"g","Zucker"],
+      [1,"Päckchen","Vanillepuddingpulver (zum Kochen)"],
+      [0.5,"","Bio-Zitrone (abgeriebene Schale)"]
+    ]}
+  ],
+  steps:[
+    "Für den Boden Mehl, Puderzucker, Salz, Ei und die Butter in Stückchen erst mit den Knethaken, dann mit den Händen zu einem glatten Teig verkneten.",
+    "Eine Springform (26 cm) fetten. Den Teig flach hineindrücken, am Rand etwa 3 cm hochziehen und <b>30 Minuten</b> kalt stellen.",
+    "Den Ofen auf 175 °C Ober-/Unterhitze (150 °C Umluft) vorheizen. Für die Füllung die Butter schmelzen und etwas abkühlen lassen. Die Eier trennen und das Eiweiß mit einer Prise Salz steif schlagen. Die Zitrone heiß waschen und die Schale einer Hälfte fein abreiben.",
+    "Quark, Eigelbe, Zucker, Puddingpulver und Zitronenschale glatt rühren, dann die flüssige Butter einrühren. Zum Schluss den Eischnee portionsweise unterheben.",
+    "Die Quarkmasse auf den Boden füllen und auf der unteren Schiene etwa <b>60 Minuten</b> backen. Nach <b>30 Minuten</b> mit einem scharfen Messer rundherum etwa 3 cm tief zwischen Füllung und Teigrand entlangschneiden, damit die Oberfläche nicht reißt.",
+    "Den Ofen ausschalten und den Kuchen noch <b>30 Minuten</b> darin ruhen lassen. Dann herausnehmen und vollständig abkühlen lassen."
+  ],
+  tips:[
+    "<b>Am nächsten Tag noch besser:</b> Über Nacht im Kühlschrank durchziehen lassen.",
+    "<b>Fruchtig:</b> 200 g Wildpreiselbeeren aus dem Glas glatt rühren, vor der Quarkmasse auf den Boden streichen und die Masse dann vorsichtig daraufgeben.",
+    "<b>Einfrieren:</b> Abgekühlte Stücke durch Backpapier getrennt in einer Dose einfrieren. So halten sie mindestens einen Monat.",
+    "<b>Dazu:</b> Ein Klecks geschlagene Sahne."
+  ],
+  source:{name:"LECKER.de, Omas Käsekuchen",url:"https://www.lecker.de/omas-kaesekuchen-das-klassische-rezept-73959.html"}
+},
+{
+  id:"flammkuchen",
+  title:"Elsässer Flammkuchen",
+  category:"Herzhaft gebacken",
+  tags:["Französisch","Klassiker"],
+  art:"teller",
+  color:"#f4ead2",
+  intro:"Hauchdünner Hefeteig mit Schmand und Crème fraîche, Speckstreifen und Zwiebelringen, bei voller Hitze in wenigen Minuten knusprig gebacken. Das Rezept ergibt vier Fladen.",
+  yield:{n:4,unit:["Flammkuchen","Flammkuchen"]},
+  time:{active:"30 Min.",rest:"30 Min.",bake:"je 10–12 Min.",total:"ca. 1 Std. 15 Min."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Teig",items:[
+      [0.5,"Würfel","frische Hefe (21 g)"],
+      [1,"TL","Zucker"],
+      [600,"g","Mehl"],
+      [null,"","Salz"],
+      [6,"EL","Öl"],
+      [300,"ml","lauwarmes Wasser"]
+    ]},
+    {group:"Belag",items:[
+      [300,"g","Zwiebeln"],
+      [250,"g","durchwachsener Räucherspeck"],
+      [250,"g","Schmand"],
+      [150,"g","Crème fraîche"],
+      [null,"","Salz und weißer Pfeffer"]
+    ]}
+  ],
+  steps:[
+    "Die Hefe zerbröckeln und mit dem Zucker verrühren, bis sie flüssig wird. Mit Mehl, Salz, Öl und lauwarmem Wasser zu einem glatten Teig verkneten. Zugedeckt an einem warmen Ort etwa <b>30 Minuten</b> gehen lassen.",
+    "Den Ofen auf 250 °C Ober-/Unterhitze (225 °C Umluft) vorheizen. Die Zwiebeln schälen, halbieren und in feine Ringe schneiden. Den Speck in schmale Streifen schneiden. Schmand und Crème fraîche verrühren und mit Salz und Pfeffer würzen.",
+    "Den Teig vierteln und kurz durchkneten. Ein Viertel auf Backpapier dünn und oval ausrollen (etwa 35 × 25 cm) und mit dem Papier auf ein Blech ziehen.",
+    "Ein Viertel der Schmandcreme daraufstreichen und je ein Viertel Speck und Zwiebeln darauf verteilen.",
+    "Auf der unteren Schiene <b>10–12 Minuten</b> knusprig backen und sofort servieren. Die übrigen drei Flammkuchen genauso belegen und nacheinander backen."
+  ],
+  tips:[
+    "<b>Trockenhefe:</b> Statt frischer Hefe 1 Päckchen Trockenhefe direkt unters Mehl mischen und den Teig besonders gründlich kneten.",
+    "<b>Extra knusprig:</b> Auf einem vorgeheizten Pizzastein backen.",
+    "<b>Vegetarisch:</b> Räuchertofu statt Speck, oder rote Zwiebeln mit Feta oder Ziegenkäse.",
+    "<b>Statt Schmand:</b> Crème fraîche, Sauerrahm, Quark oder Frischkäse gehen auch."
+  ],
+  source:{name:"LECKER.de, Flammkuchen – das Elsässer Original",url:"https://www.lecker.de/elsaesser-flammkuchen-69772.html"}
+},
+{
+  id:"shakshuka",
+  title:"Shakshuka",
+  category:"Desserts & Frühstück",
+  tags:["Vegetarisch","Orientalisch"],
+  art:"teller",
+  color:"#c8392a",
+  intro:"Eier, die in einer würzigen Sauce aus Tomaten, Paprika, Zwiebeln und Kreuzkümmel stocken. Direkt aus der Pfanne mit Fladenbrot: perfekt zum Brunch oder als schnelles Abendessen.",
+  yield:{n:2,unit:["Portion","Portionen"]},
+  time:{active:"25 Min.",total:"25 Min."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Zutaten",items:[
+      [1,"","große Zwiebel"],
+      [1,"","rote Paprikaschote"],
+      [2,"EL","Olivenöl"],
+      [1,"Dose","stückige Tomaten (425 ml)"],
+      [0.25,"TL","Chiliflocken"],
+      [0.25,"TL","Paprikapulver edelsüß"],
+      [1,"TL","Kreuzkümmel, gemahlen (gestrichen)"],
+      [4,"","Eier (Größe M)"],
+      [3,"Stiele","glatte Petersilie"],
+      [null,"","Salz und Pfeffer"]
+    ]}
+  ],
+  steps:[
+    "Die Zwiebel schälen und in feine Streifen schneiden. Die Paprika putzen, waschen und ebenfalls in Streifen schneiden.",
+    "Das Öl in einer großen Pfanne mit Deckel erhitzen. Zwiebel und Paprika bei mittlerer Hitze unter Rühren etwa <b>5 Minuten</b> braten.",
+    "Tomaten, Chiliflocken, Paprikapulver und Kreuzkümmel einrühren und etwa <b>5 Minuten</b> dicklich einkochen lassen, dabei öfter umrühren. Mit Salz und Pfeffer abschmecken.",
+    "Mit einem Esslöffel vier Mulden in die Sauce drücken. Jedes Ei erst in ein Schälchen aufschlagen und dann vorsichtig in eine Mulde gleiten lassen.",
+    "Die Pfanne halb zudecken und die Eier bei schwacher Hitze etwa <b>6 Minuten</b> garen, bis das Eiweiß gestockt ist. Petersilie grob hacken, darüberstreuen, nachwürzen und direkt aus der Pfanne servieren."
+  ],
+  tips:[
+    "<b>Dazu:</b> Fladenbrot zum Stippen, dazu passen Hummus und Oliven.",
+    "<b>Abwandeln:</b> Mit Spinat, Champignons, weißen Bohnen oder zerbröseltem Feta.",
+    "<b>Eigelb schön flüssig:</b> Sobald das Eiweiß nicht mehr glasig ist, vom Herd nehmen. Das Eigelb gart in der heißen Sauce noch etwas nach."
+  ],
+  source:{name:"LECKER.de, Shakshuka (gebackene Eier in Paprika-Tomaten-Sugo)",url:"https://www.lecker.de/shakshuka-gebackene-eier-paprika-tomaten-sugo-44730.html"}
+},
+{
+  id:"kartoffelgratin",
+  title:"Kartoffelgratin",
+  category:"Aufläufe & Lasagne",
+  tags:["Vegetarisch","Beilage"],
+  art:"teller",
+  color:"#f1dfa8",
+  intro:"Dünne Kartoffelscheiben in gewürzter Sahne, ohne Vorkochen im Ofen goldbraun gebacken. Nur fünf Zutaten und die perfekte Beilage zu Braten, Fisch oder Salat.",
+  yield:{n:4,unit:["Portion","Portionen"]},
+  time:{active:"20 Min.",bake:"45 Min.",total:"ca. 1 Std. 5 Min."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Zutaten",items:[
+      [800,"g","vorwiegend festkochende Kartoffeln"],
+      [200,"g","Schlagsahne"],
+      [1,"TL","Butter für die Form"],
+      [null,"","Salz und Pfeffer"],
+      [null,"","Muskatnuss, frisch gerieben"]
+    ]}
+  ],
+  steps:[
+    "Den Ofen auf 200 °C Ober-/Unterhitze vorheizen. Eine Gratinform (etwa 24 cm rund oder 26 × 20 cm) mit der Butter gründlich einfetten.",
+    "Die Kartoffeln schälen und in 2 bis 3 mm dünne Scheiben hobeln. Dachziegelartig in die Form schichten.",
+    "Die Sahne mit Salz, Pfeffer und Muskat kräftig verquirlen und gleichmäßig über die Kartoffeln gießen.",
+    "Im Ofen etwa <b>45 Minuten</b> goldbraun backen. Wird die Oberfläche zu dunkel, mit Alufolie oder Backpapier abdecken.",
+    "Vor dem Servieren <b>5–10 Minuten</b> ruhen lassen, dann lässt es sich besser portionieren."
+  ],
+  tips:[
+    "<b>Gleichmäßig dünn:</b> Mit dem Gemüsehobel garen alle Scheiben gleich schnell.",
+    "<b>Kräftig würzen:</b> Kartoffeln schlucken viel Salz. Die Sahne darf ruhig etwas zu salzig schmecken.",
+    "<b>Mehr Aroma:</b> Die Form mit einer halbierten Knoblauchzehe ausreiben, etwas Thymian oder Rosmarin dazwischenstreuen oder vor dem Backen Butterflöckchen obenauf setzen."
+  ],
+  source:{name:"LECKER.de, Kartoffelgratin – einfaches, klassisches Rezept ohne Vorkochen",url:"https://www.lecker.de/kartoffelgratin-einfaches-klassisches-rezept-ohne-vorkochen-72512.html"}
+},
+{
+  id:"versunkener-apfelkuchen",
+  title:"Versunkener Apfelkuchen",
+  category:"Kuchen & Gebäck",
+  tags:["Vegetarisch","Klassiker"],
+  art:"teller",
+  color:"#e4b25a",
+  intro:"Lockerer Rührteig, in den eingeritzte Apfelviertel beim Backen langsam einsinken. Mit Mandelblättchen und Puderzucker: der Kuchenklassiker aus Omas Küche.",
+  yield:{n:12,unit:["Stück","Stück"]},
+  time:{active:"20 Min.",bake:"45 Min.",total:"ca. 1 Std. 5 Min."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Zutaten",items:[
+      [750,"g","Äpfel"],
+      [2,"EL","Zitronensaft"],
+      [175,"g","weiche Butter oder Margarine"],
+      [175,"g","Zucker"],
+      [1,"Päckchen","Vanillezucker"],
+      [null,"","einige Tropfen Bittermandelaroma"],
+      [4,"","Eier (Größe M)"],
+      [300,"g","Mehl"],
+      [3,"TL","Backpulver (gestrichen)"],
+      [40,"g","Mandelblättchen"],
+      [2,"EL","Puderzucker"],
+      [null,"","Fett für die Form"]
+    ]}
+  ],
+  steps:[
+    "Den Ofen auf 200 °C Ober-/Unterhitze (175 °C Umluft) vorheizen und eine Springform (26 cm) fetten.",
+    "Die Äpfel schälen, vierteln und entkernen. Die Rückseite jedes Viertels mehrmals längs einritzen und mit Zitronensaft beträufeln.",
+    "Butter, Zucker, Vanillezucker und Bittermandelaroma mit dem Handrührgerät hell und cremig schlagen. Die Eier einzeln unterrühren. Mehl und Backpulver mischen und unterrühren.",
+    "Den Teig in die Form streichen. Die Apfelviertel mit der eingeritzten Seite nach oben dicht an dicht im Kreis daraufsetzen und mit Mandelblättchen bestreuen.",
+    "Etwa <b>45 Minuten</b> backen. Auf einem Gitter auskühlen lassen, aus der Form lösen und mit Puderzucker bestäuben."
+  ],
+  tips:[
+    "<b>Glanz:</b> 2 EL Aprikosenkonfitüre mit 1 EL Wasser aufkochen, durch ein Sieb streichen und die Äpfel direkt nach dem Backen damit bestreichen.",
+    "<b>Warum einritzen:</b> So werden die Äpfel beim Backen schön zart und fächern leicht auf.",
+    "<b>Welche Äpfel:</b> Säuerliche Sorten wie Boskop oder Elstar passen besonders gut."
+  ],
+  source:{name:"LECKER.de, Versunkener Apfelkuchen nach Omas Rezept",url:"https://www.lecker.de/versunkener-apfelkuchen-nach-omas-rezept-30093.html"}
+},
+{
+  id:"pfannkuchen",
+  title:"Pfannkuchen",
+  category:"Desserts & Frühstück",
+  tags:["Vegetarisch","Grundrezept"],
+  art:"teller",
+  color:"#efc46a",
+  intro:"Das einfache Grundrezept aus Milch, Mehl und Eiern für dünne, goldbraune Pfannkuchen. Süß mit Zimt und Zucker oder Apfelmus, herzhaft mit Schinken und Käse.",
+  yield:{n:8,unit:["Stück","Stück"]},
+  time:{active:"15 Min.",rest:"15 Min.",total:"ca. 45 Min."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Zutaten",items:[
+      [500,"ml","Milch"],
+      [250,"g","Mehl"],
+      [3,"","Eier (Größe M)"],
+      [1,"Prise","Salz"],
+      [1,"Prise","Zucker"],
+      [null,"","Sonnenblumenöl oder Butterschmalz zum Backen"]
+    ]}
+  ],
+  steps:[
+    "Die Milch in eine Schüssel geben, das Mehl darübersieben und mit dem Schneebesen glatt rühren.",
+    "Eier, Salz und Zucker unterrühren und den Teig <b>15–20 Minuten</b> ruhen lassen.",
+    "Etwas Öl oder Butterschmalz in einer beschichteten Pfanne (etwa 24 cm) bei mittlerer Hitze erhitzen. Eine Kelle Teig (etwa 90 ml) hineingeben und durch Schwenken verteilen.",
+    "Etwa <b>3 Minuten</b> backen, bis die Unterseite leicht gebräunt ist. Wenden und in <b>2–3 Minuten</b> fertig backen.",
+    "Fertige Pfannkuchen im Ofen bei 50 °C warm halten und den restlichen Teig genauso ausbacken."
+  ],
+  tips:[
+    "<b>Konsistenz:</b> Der Teig soll so flüssig sein, dass er von allein in der Pfanne verläuft. Ist er zu dünn, etwas Mehl nachrühren.",
+    "<b>Vorbereiten:</b> Der Teig hält abgedeckt bis zum nächsten Tag im Kühlschrank.",
+    "<b>Vom Blech:</b> Den Teig auf ein vorgeheiztes, mit geöltem Backpapier belegtes Blech gießen und bei 200 °C (Umluft 175 °C) 30 bis 40 Minuten backen. Dann aufrollen und in Schnecken schneiden.",
+    "<b>Süß oder herzhaft:</b> Mit Zimt und Zucker, Apfelmus oder Marmelade, oder mit Schinken und Käse gefüllt."
+  ],
+  source:{name:"LECKER.de, Pfannkuchen – Grundrezept für Pfannkuchenteig",url:"https://www.lecker.de/pfannkuchenteig-das-einfache-grundrezept-51055.html"}
+},
+{
+  id:"huehnerfrikassee",
+  title:"Hühnerfrikassee nach Omas Art",
+  category:"Hauptgerichte",
+  tags:["Klassiker","Hausmannskost"],
+  art:"teller",
+  color:"#efe0b4",
+  intro:"Ein Suppenhuhn wird zur kräftigen Brühe, daraus entsteht eine helle Soße mit Weißwein und Zitrone. Dazu zartes Hühnerfleisch, Möhren, Spargel, Porree und Champignons.",
+  yield:{n:4,unit:["Portion","Portionen"]},
+  time:{active:"40 Min.",bake:"1,5 Std.",total:"ca. 2 Std. 30 Min."},
+  level:"Mittel",
+  ingredients:[
+    {group:"Brühe",items:[
+      [1,"","Suppenhuhn (ca. 1,5 kg)"],
+      [1,"Bund","Suppengrün"],
+      [1,"","Lorbeerblatt"],
+      [1,"TL","Pfefferkörner"],
+      [3,"","Gewürznelken"],
+      [1.5,"TL","Salz"]
+    ]},
+    {group:"Frikassee",items:[
+      [300,"g","Möhren"],
+      [500,"g","weißer Spargel (nach Belieben, auch aus dem Glas)"],
+      [1,"","kleine Stange Porree"],
+      [300,"g","Champignons"],
+      [30,"g","Butter"],
+      [40,"g","Mehl"],
+      [150,"ml","trockener Weißwein (oder Brühe)"],
+      [2,"EL","Zitronensaft"],
+      [100,"g","Schlagsahne"],
+      [null,"","Salz, Pfeffer und Muskat"]
+    ]}
+  ],
+  steps:[
+    "Das Huhn innen und außen waschen, in einen großen Topf (etwa 7 l) legen und mit etwa 3 l kaltem Wasser bedecken. Aufkochen und bei schwacher Hitze etwa <b>1,5 Stunden</b> köcheln lassen, dabei den Schaum abschöpfen.",
+    "Das Suppengrün putzen und grob schneiden. Nach etwa <b>45 Minuten</b> mit Lorbeer, Pfefferkörnern, Nelken und dem Salz zum Huhn geben.",
+    "In der Zwischenzeit die Möhren schälen, längs halbieren und in Stücke schneiden. Den Spargel schälen, die holzigen Enden abschneiden und in Stücke schneiden. Den Porree in Ringe schneiden, die Champignons putzen und je nach Größe halbieren.",
+    "Lässt sich eine Keule leicht lösen, ist das Huhn gar. Herausnehmen und etwas abkühlen lassen. Die Brühe durch ein Sieb gießen, 800 ml abmessen und wieder aufkochen. Die Haut entfernen und das Fleisch von den Knochen lösen.",
+    "Möhren und Spargel in der kochenden Brühe etwa <b>8 Minuten</b> garen, Porree und Pilze zugeben und noch <b>2 Minuten</b> mitgaren. Das Gemüse abgießen und die Brühe dabei auffangen. Spargel aus dem Glas erst ganz zum Schluss kurz mitwärmen.",
+    "Die Butter in einem großen Topf schmelzen, das Mehl darüberstäuben und hell anschwitzen. Erst den Wein, dann die Brühe unter Rühren einrühren, aufkochen und etwa <b>5 Minuten</b> köcheln lassen.",
+    "Mit Salz, Pfeffer, Muskat und Zitronensaft abschmecken, die Sahne einrühren und Fleisch und Gemüse darin kurz erwärmen."
+  ],
+  tips:[
+    "<b>Ganz klassisch legiert:</b> 2 frische Eigelb mit 150 g Sahne verquirlen, 3 EL heiße Soße unterrühren und alles ins Frikassee rühren. Danach nicht mehr kochen lassen, sonst gerinnt das Eigelb.",
+    "<b>Abschmecken:</b> Eine Prise Zucker rundet ab, wer mag gibt 1 EL Kapern dazu.",
+    "<b>Dazu:</b> Reis, alternativ Salz- oder Petersilienkartoffeln.",
+    "<b>Übrige Brühe:</b> Einfrieren und für Suppen oder Risotto verwenden."
+  ],
+  source:{name:"LECKER.de, Hühnerfrikassee nach Omas Rezept",url:"https://www.lecker.de/huehnerfrikassee-nach-omas-rezept-74204.html"}
+}
+];
+const pendingC=()=>CANDS.filter(c=>!RECIPES.includes(c));
+{const a0=(()=>{try{const v=JSON.parse(localStorage.getItem("kb-app")||"null");return v&&Array.isArray(v.added)?v.added:[]}catch(e){return []}})();CANDS.forEach(c=>{if(a0.includes(c.id))RECIPES.push(c)})}
 const CAT_ORDER=["Hauptgerichte","Nudeln & Gnocchi","Aufläufe & Lasagne","Suppen & Eintöpfe","Herzhaft gebacken","Brot & Backen","Kuchen & Gebäck","Desserts & Frühstück","Snacks, Saucen & Co."];
 RECIPES.sort((a,b)=>(CAT_ORDER.indexOf(a.category)-CAT_ORDER.indexOf(b.category))||a.title.localeCompare(b.title,"de"));
 
@@ -6281,6 +6882,8 @@ const PART=(C,p,x,y,o)=>{const [k,arg]=p.split(":");
    case "zoodle":return strands(C,x,y,110,36,30,"#8cc061",7);
    case "tomatenragout":return sauceTop(C,x,y,130,44,"#c8392a",{blob:.12,oil:8})+toppings(C,{cx:x,cy:y,rx:110,ry:34},[["tomatenwuerfel",12]]);
    case "spinatknoedel":return [-40,40].map(dx=>`<g>${E(x+dx,y+6,38,11,"#000",'opacity=".2"')}<circle cx="${x+dx}" cy="${y-22}" r="34" fill="#3f7a35"/><circle cx="${x+dx-10}" cy="${y-34}" r="10" fill="#fff" opacity=".18"/>${[0,1,2,3,4,5,6].map(i=>`<circle cx="${f(x+dx+Math.cos(i*.9)*20)}" cy="${f(y-22+Math.sin(i*.9)*20)}" r="3" fill="${i%2?"#e9d9a8":"#2b5a26"}"/>`).join("")}</g>`).join("")+toppings(C,{cx:x,cy:y-48,rx:60,ry:10},[["parmesan",6]]);
+   case "frikadelle":return [[x-30,y+8],[x+36,y-8]].sort((a,b)=>a[1]-b[1]).map(([u,v])=>`<g>${E(u,v+14,46,14,"#000",'opacity=".2"')}<path d="M${u-45} ${v}C${u-45} ${v-34} ${u+45} ${v-34} ${u+45} ${v}C${u+45} ${v+18} ${u-45} ${v+18} ${u-45} ${v}Z" fill="#6e3518"/>${E(u,v-10,41,20,"#9a5228")}${E(u-11,v-15,18,7,"#bd7840",'opacity=".6"')}${scatter(C,u,v-10,32,14,13).map(([a,b])=>E(a,b,2.6,1.6,C.pick(["#5a2a12","#c48448","#7a3c1a"]))).join("")}</g>`).join("");
+   case "roulade":return `<g>${E(x+6,y+16,74,15,"#000",'opacity=".22"')}<g transform="translate(${x+14} ${y-6}) rotate(-8)"><rect x="-60" y="-23" width="120" height="46" rx="23" fill="#5e2c14"/><rect x="-54" y="-19" width="108" height="15" rx="7" fill="#8a4a24" opacity=".85"/>${[-28,8,38].map(xx=>`<path d="M${xx} -24c3 16 3 32 0 48" stroke="#efe6d4" stroke-width="3" fill="none"/>`).join("")}</g><g transform="translate(${x-60} ${y+4})">${E(0,2,26,23,"#5e2c14")}${E(0,0,23,20,"#9a5236")}<path d="M-13 1a13 11 0 1 1 13 10a9 8 0 1 1 -7 -8" stroke="#e8a9a2" stroke-width="4" fill="none"/>${E(3,-1,6,4.5,"#7aa24a")}</g></g>`;
    case "ratatouille":return toppings(C,{cx:x,cy:y,rx:140,ry:44,h:10},[["zucchini",14],["aubergine",10],["paprikawuerfel",14],["tomatenwuerfel",10]]);
    default:return toppings(C,{cx:x,cy:y,rx:70,ry:24,h:16},[[k,+arg||10]])}};
 K.buddha=(C,o)=>{const {cx,cy}=BOWL;let s=bowl(C,o.bowl||"#e9e1d4");const segs=(o.segs||"").split("|");const n=segs.length;
@@ -6439,6 +7042,48 @@ K.doener=(C,o)=>{let s=rectBoard(C)+napkin(230,226,"#f4efe6");const one=(x,y,r)=
 K.duerum=(C,o)=>{let s=rectBoard(C);const fill=(o.fill||"#8cc456,#d8352a,#7a2f6a,#9a6235,#f6efdc").split(",");
   const roll=(x,y,r)=>{const len=250,R=52;return `<g transform="translate(${x} ${y}) rotate(${r})">${wrapRoll(C,0,0,0,fill,o.tort||"#ecd29a",len)}<path d="M${-len/2-6} ${-R-6}L${-len*.02} ${-R-6}L${len*.06} ${-R*.2}L${-len*.04} ${R+6}L${-len/2-6} ${R+6}Z" fill="#f6f1e6"/><path d="M${-len*.02} ${-R-6}L${len*.06} ${-R*.2}L${-len*.04} ${R+6}" stroke="#ddd3c2" stroke-width="3" fill="none"/>${[0,1,2].map(i=>`<path d="M${-len/2+20+i*34} ${-R}l8 ${2*R}" stroke="#e6ddcc" stroke-width="2"/>`).join("")}<rect x="${-len/2+30}" y="-12" width="70" height="24" rx="4" fill="#c8442c" opacity=".85"/></g>`};
   s+=roll(520,250,-10)+roll(700,288,-24);if(o.dip)s+=smallBowl(900,300,o.dip);return s};
+/* ---------- Vorschlagsrezepte ---------- */
+K.schmarrn=(C,o)=>{const cx=600,cy=252;let s=plate(C,o.plate||"#f3ece3");
+  const pts=scatter(C,cx,cy-8,180,54,30,30).sort((a,b)=>a[1]-b[1]);
+  s+=pts.map(([x,y])=>{const w=24+C.r()*18,h=13+C.r()*9;return `<path d="${blob(C,x,y+5,w,h,.35,7)}" fill="#a8642a"/><path d="${blob(C,x,y,w,h,.35,7)}" fill="${C.pick(["#f0c260","#e9b04a","#f3cd78"])}"/>${E(x+w*.15,y-h*.15,w*.4,h*.32,"#c9842e",'opacity=".5"')}`}).join("");
+  s+=toppings(C,{cx,cy:cy-12,rx:170,ry:48},[["rosine",9]]);
+  s+=scatter(C,cx,cy-12,200,60,160).map(([x,y])=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(.8+C.r()*1.8)}" fill="#fffdf8" opacity="${f(.6+C.r()*.4)}"/>`).join("");
+  return s+smallBowl(905,300,"#e2b86a")+steam(cx,118,50)};
+K.stuffed=(C,o)=>{let s=casserole(C,o.dish||"#f2ece4");const a=casArea(22);
+  let inner=`<path d="${casPoly(10)}" fill="${o.c||"#c8572e"}"/>`;
+  const cols=(o.cols||"#d8352a,#f2b630,#f2b630,#d8352a").split(",");
+  const pos=[[a.cx-a.rx*.47,a.cy-a.ry*.42],[a.cx+a.rx*.47,a.cy-a.ry*.42],[a.cx-a.rx*.5,a.cy+a.ry*.36],[a.cx+a.rx*.5,a.cy+a.ry*.36]];
+  pos.forEach(([x,y],i)=>{const col=cols[i%cols.length];const R=a.rx*.42,Ry=a.ry*.62;
+    const lob=[];for(let k=0;k<20;k++){const ang=k/20*6.2832;const rr=1+.07*Math.cos(ang*4+.4);lob.push([x+Math.cos(ang)*R*rr,y+Math.sin(ang)*Ry*rr])}
+    inner+=E(x,y+Ry*.55,R*1.02,Ry*.5,"#000",'opacity=".22"')+`<path d="${sm(lob)}" fill="${D(col,.22)}" transform="translate(0 ${f(Ry*.28)})"/><path d="${sm(lob)}" fill="${col}"/>`;
+    inner+=E(x,y,R*.8,Ry*.76,D(col,.32))+`<path d="${blob(C,x,y-3,R*.74,Ry*.66,.12,10)}" fill="#8a4426"/>`;
+    inner+=scatter(C,x,y-3,R*.62,Ry*.52,30).map(([u,v])=>`<ellipse cx="${f(u)}" cy="${f(v)}" rx="3.6" ry="1.7" transform="rotate(${Math.round(C.r()*180)} ${f(u)} ${f(v)})" fill="#f4ecd8"/>`).join("");
+    inner+=scatter(C,x,y-3,R*.6,Ry*.5,10).map(([u,v])=>E(u,v,4,3,"#b8442c",'opacity=".8"')).join("");
+    inner+=`<path d="M${f(x-R*.7)} ${f(y-Ry*.55)}q${f(R*.3)} ${f(-Ry*.35)} ${f(R*.75)} ${f(-Ry*.3)}" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/>`});
+  inner+=toppings(C,a,parseTop(o.t),o.tc||{});
+  return s+inner+steam(600,96,70)};
+K.flamm=(C,o)=>{let s=rectBoard(C,"#9a6a3c");const x=600,y=252,w=300,h=76;
+  const edge=[];const n=32;for(let i=0;i<n;i++){const t=i/n*6.2832;const c=Math.cos(t),si=Math.sin(t);const sx=Math.sign(c)*Math.pow(Math.abs(c),.4),sy=Math.sign(si)*Math.pow(Math.abs(si),.4);edge.push([x+sx*w*(1+(C.r()-.5)*.03),y+sy*h*(1+(C.r()-.5)*.08)])}
+  s+=E(x,y+h*.9,w*.95,h*.25,"#120904",'opacity=".3"')+`<path d="${sm(edge)}" fill="#a86a30" transform="translate(0 7)"/><path d="${sm(edge)}" fill="#e3ad5e"/>`;
+  s+=edge.filter((_,i)=>i%2===0).map(([a,b])=>E(a+(x-a)*.05,b+(y-b)*.06,5+C.r()*7,2.5+C.r()*2.5,"#6b3a16",'opacity=".75"')).join("");
+  const inn=edge.map(([a,b])=>[x+(a-x)*.92,y+(b-y)*.84]);
+  s+=`<path d="${sm(inn)}" fill="#f7efdc"/>`+scatter(C,x,y,w*.82,h*.7,34).map(([a,b])=>E(a,b,4+C.r()*9,2+C.r()*3,"#ecd9ae",'opacity=".75"')).join("");
+  s+=toppings(C,{cx:x,cy:y,rx:w*.84,ry:h*.72},parseTop(o.t||"speck*30,zwiebelring*18"),o.tc||{});
+  s+=scatter(C,x,y,w*.86,h*.76,26).map(([a,b])=>E(a,b,3+C.r()*5,1.8+C.r()*2,"#a8601e",'opacity=".5"')).join("");
+  return s+`<g transform="translate(905 292) rotate(-14)"><rect x="-6" y="-70" width="12" height="96" rx="5" fill="#d7dadc"/><circle cy="-92" r="30" fill="#cfd3d6"/><circle cy="-92" r="25" fill="none" stroke="#a9aeb2" stroke-width="3"/></g>`+steam(x,130)};
+K.shakshuka=(C,o)=>{const {cx,cy}=PAN;let s=pan(C);let inner=sauceTop(C,cx,cy+6,250,88,o.c||"#c8392a",{oil:10});
+  inner+=toppings(C,{cx,cy:cy+4,rx:220,ry:74},[["paprikawuerfel",22],["zwiebelring",6]],{paprikawuerfel:"#e65a2e"});
+  [[cx-112,cy-22],[cx+64,cy-36],[cx-36,cy+40],[cx+136,cy+30]].sort((a,b)=>a[1]-b[1]).forEach(([x,y])=>{
+    inner+=`<path d="${blob(C,x,y+5,58,26,.18,9)}" fill="#7a1f12" opacity=".35"/><path d="${blob(C,x,y,55,24,.16,9)}" fill="#fbf8f1"/>`+E(x+4,y-3,18,12.5,"#d9861a")+E(x+4,y-5,16.5,11,"#f5a623")+E(x-1,y-9,5,3,"#fff",'opacity=".65"')});
+  inner+=toppings(C,{cx,cy:cy+4,rx:215,ry:72},parseTop(o.t||"petersilie*12,chiliflocken*24"),o.tc||{});
+  return s+panClip(C,inner)+steam(cx,104)};
+K.pancakes=(C,o)=>{const cx=590,cy=250;let s=plate(C,o.plate||"#f3ece3");
+  for(let i=0;i<6;i++){const y=cy+14-i*8;s+=`<path d="${blob(C,cx,y+4,186,58,.035,16)}" fill="#bf7e34"/><path d="${blob(C,cx,y,184,56,.035,16)}" fill="${i===5?"#f0c46a":"#e7b154"}"/>`}
+  const ty=cy+14-5*8;
+  s+=scatter(C,cx,ty,150,44,24).map(([x,y])=>`<path d="${blob(C,x,y,6+C.r()*14,3+C.r()*6,.3,7)}" fill="${C.pick(["#c98a3a","#b8742c","#d99a48"])}" opacity=".7"/>`).join("");
+  s+=`<path d="${blob(C,cx-10,ty-4,62,20,.18,9)}" fill="#8e1c2c"/>`+E(cx-26,ty-10,18,5,"#fff",'opacity=".3"');
+  s+=scatter(C,cx,ty,175,52,110).map(([x,y])=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(.8+C.r()*1.6)}" fill="#fffdf8" opacity=".85"/>`).join("");
+  return s+fork(948,196,-18)+steam(cx,110,50)};
 /* ---------- Public ---------- */
 const render=(spec,id,mode)=>{const C={r:mk(hash(id)),k:0,p:"da"+(mode||"b")+hash(id).toString(36)};C.id=()=>C.p+"_"+(C.k++);C.ds=mode==="p"?"":`filter="url(#${C.p}_ds)"`;C.pick=a=>a[Math.floor(C.r()*a.length)];
   const fn=K[spec.k]||K.plate;return `<defs><filter id="${C.p}_ds" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#2a1205" flood-opacity=".35"/></filter></defs>`+table(C)+fn(C,spec)};
@@ -6580,7 +7225,21 @@ const ART_SPEC={
 "spaghetti-allassassina":{k:"pasta",p:"spaghetti",c:"#7a2214",mixed:1,pc:"#d0552e",t:"chiliflocken*30,chili*3"},
 "pizzateig-8-stunden":{k:"dough",oil:1},
 "pizzateig-24-stunden":{k:"dough",box:1,oil:1},
-"basmatireis":{k:"porridge",c:"#f8f4ea",tex:"reis",t:"",bowl:"#c66a3d"}
+"basmatireis":{k:"porridge",c:"#f8f4ea",tex:"reis",t:"",bowl:"#c66a3d"},
+"spaghetti-carbonara":{k:"pasta",p:"spaghetti",pc:"#f0d48e",c:"#f6dc8c",mixed:1,t:"speck*18,parmesan*12"},
+"chili-con-carne":{k:"curry",c:"#8e2a1a",t:"hack*18,bohne*10,mais*12,paprikawuerfel*6,creme*1",bowl:"#3f5a78"},
+"kaiserschmarrn":{k:"schmarrn"},
+"frikadellen":{k:"plate",parts:"frikadelle|kartoffeln",t:"petersilie*3"},
+"bananenbrot":{k:"loaf",c:"#a8692e",crumb:"#e6c486",t:"walnuss*6"},
+"gefuellte-paprika":{k:"stuffed",c:"#c8572e",t:"lauchzwiebel*18"},
+"rinderrouladen":{k:"plate",parts:"roulade|kartoffeln",c:"#5a2810",so:-30,sr:120,t:"petersilie*3"},
+"omas-kaesekuchen":{k:"cake",c:"#f4df9e",top:"#dca24e",crumb:"#f8ebbb",layer:"#f4df9e"},
+"flammkuchen":{k:"flamm"},
+"shakshuka":{k:"shakshuka"},
+"kartoffelgratin":{k:"casserole",c:"#f1dfa8",under:"kartoffel*24",cheese:"#dca447",melt:18,brown:70,t:"kraeuter*4",tc:{kartoffel:"#f4dc96"},dish:"#c66a3d"},
+"versunkener-apfelkuchen":{k:"cake",c:"#e4b25a",top:"#ecc173",t:"apfel*10,mandel*16"},
+"pfannkuchen":{k:"pancakes"},
+"huehnerfrikassee":{k:"curry",c:"#efe0b4",side:"reis",t:"haehnchen*12,moehre*8,champignon*6,petersilie*5",bowl:"#2f5d62"}
 };
 /*ART-END*/
 const artOf=(r,m="b")=>r.art==="brot"?breadSVG(r.color):(typeof ART_SPEC!=="undefined"&&ART_SPEC[r.id])?dishSVG(r,m):({quiche:quicheSVG}[r.art]||plateSVG)(r.color);
@@ -6599,9 +7258,9 @@ const resize=file=>new Promise((res,rej)=>{const img=new Image();const u=URL.cre
 const thumbArt=r=>lazyArt(r,"t");
 const thumb=r=>PHOTOS[r.id]?photoImg(r):thumbArt(r);
 const IC={clock:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',chef:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14M6 11h12M7 4l2 4M17 4l-2 4M12 3v5"/></svg>',back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'};
-const feat=RECIPES[Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%RECIPES.length];
-$("#scene").innerHTML=artOf(feat,"h")+`<a class="feat" href="#${esc(feat.id)}"><small>Rezept des Tages</small><strong>${esc(feat.title)}</strong></a>`;
-$("#stats").innerHTML=`<div><b>${RECIPES.length}</b><span>${RECIPES.length===1?"Rezept":"Rezepte"}</span></div><div><b>${cats.length}</b><span>${cats.length===1?"Kategorie":"Kategorien"}</span></div>`;
+/* Titelbild und Vorschlagskarte setzt renderNew() */
+const statsHTML=()=>`<div><b>${RECIPES.length}</b><span>${RECIPES.length===1?"Rezept":"Rezepte"}</span></div><div><b>${cats.length}</b><span>${cats.length===1?"Kategorie":"Kategorien"}</span></div>`;
+$("#stats").innerHTML=statsHTML();
 
 let cat=store.get("kb-cat","Alle");if(cat!=="Alle"&&!cats.includes(cat))cat="Alle";
 $("#chips").innerHTML=["Alle",...cats].map(c=>`<button class="chip" type="button" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('');
@@ -6634,11 +7293,12 @@ const durSec=(a,u,extra)=>{const v=a==="½"?.5:parseFloat(a.replace(",","."));co
 const timerize=(html,id,n)=>html.split(/(<[^>]+>)/).map(p=>p.startsWith("<")?p:p.replace(DUR_RE,(m,a,b,u,extra)=>{const sec=durSec(a,u,extra);
   return sec<60?m:`<button type="button" class="tmr" data-tsec="${sec}" data-tr="${esc(id)}" data-tn="${n}" aria-label="Timer ${m} starten">${IC.clock}${m}</button>`})).join("");
 
-$("#recipes").innerHTML=RECIPES.map(r=>{
+const candBar=r=>`<div class="candbar" id="cb-${esc(r.id)}"><p><b>Vorschlag:</b> Dieses Rezept ist noch nicht in deinem Kochbuch.</p><div class="cbb"><button type="button" class="chip on" data-candadd="${esc(r.id)}">Ins Kochbuch aufnehmen</button><button type="button" class="chip" data-candskip="${esc(r.id)}">Nein danke</button></div></div>`;
+const recHTML=r=>{
   scales[r.id]=store.get("kb-n-"+r.id,r.yield.n);
   const vegan=r.tags.some(t=>/veg/i.test(t));
   return `<article class="band rec" id="${esc(r.id)}" data-cat="${esc(r.category)}" hidden><div class="wrap">
-  <a class="back" href="#rezepte">${IC.back}Alle Rezepte</a>
+  <a class="back" href="#rezepte">${IC.back}Alle Rezepte</a>${RECIPES.includes(r)?"":candBar(r)}
   <div class="rban" id="ban-${esc(r.id)}">${banHTML(r)}<div class="phacts"><label class="phbtn">${PHOTOS[r.id]?"Foto ändern":"Foto hinzufügen"}<input type="file" accept="image/*" data-photo="${esc(r.id)}" hidden></label></div></div><p class="hint" id="phm-${esc(r.id)}" aria-live="polite"></p>
   <div class="rhead"><div><div class="cat">${esc(r.category)}</div><h2>${esc(r.title)}</h2>
   <p class="intro">${esc(r.intro)}</p></div>
@@ -6658,7 +7318,8 @@ $("#recipes").innerHTML=RECIPES.map(r=>{
       <p class="src">Quelle: <a href="${esc(r.source.url)}" rel="noopener">${esc(r.source.name)}</a>. Frei nacherzählt, Mengen und Zeiten nach dem Original.</p>
     </div>
   </div></div></article>`;
-}).join('');
+};
+$("#recipes").innerHTML=[...RECIPES,...pendingC()].map(recHTML).join('');
 
 /* Reihenfolge zählt: die erste passende Regel bestimmt die Abteilung */
 const AISLES=[
@@ -6766,7 +7427,7 @@ $("#q").addEventListener("input",filter);
 $("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;store.set("kb-cat",cat);document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));filter()});
 document.addEventListener("click",e=>{
   const b=e.target.closest(".scale button");if(!b)return;
-  const r=RECIPES.find(x=>x.id===b.dataset.r);const step=r.yield.n>=4?1:.5;
+  const r=R(b.dataset.r);const step=r.yield.n>=4?1:.5;
   scales[r.id]=Math.max(step,Math.min(r.yield.n*8,scales[r.id]+Number(b.dataset.d)*step));
   store.set("kb-n-"+r.id,scales[r.id]);
   document.getElementById("out-"+r.id).textContent=yieldTxt(r,scales[r.id]);
@@ -6778,14 +7439,14 @@ document.addEventListener("change",e=>{
 });
 document.addEventListener("input",e=>{
   const t=e.target;if(!t.matches(".plan input"))return;
-  const r=RECIPES.find(x=>x.id===t.dataset.r);if(!t.value)return;store.set("kb-start-"+r.id,t.value);
+  const r=R(t.dataset.r);if(!t.value)return;store.set("kb-start-"+r.id,t.value);
   document.getElementById("tl-"+r.id).innerHTML=planHTML(r,t.value);
 });
 
 /* ---------- App-Zustand: Wochenplan & Einkaufsliste ---------- */
-let state={plan:{},checked:{},extras:{},prices:{},order:[],bought:{},pantry:[],updated:0};
+let state={plan:{},checked:{},extras:{},prices:{},order:[],bought:{},pantry:[],added:[],skipped:[],updated:0};
 let wk=0,view="rezepte";
-const loadLocal=()=>{const v=store.get("kb-app",null);if(v&&typeof v==="object")state={plan:v.plan||{},checked:v.checked||{},extras:v.extras||{},prices:v.prices||{},order:v.order||[],bought:v.bought||{},pantry:Array.isArray(v.pantry)?v.pantry:[],updated:v.updated||0}};
+const loadLocal=()=>{const v=store.get("kb-app",null);if(v&&typeof v==="object")state={plan:v.plan||{},checked:v.checked||{},extras:v.extras||{},prices:v.prices||{},order:v.order||[],bought:v.bought||{},pantry:Array.isArray(v.pantry)?v.pantry:[],added:Array.isArray(v.added)?v.added:[],skipped:Array.isArray(v.skipped)?v.skipped:[],updated:v.updated||0}};
 loadLocal();
 let ref=null,writing=false,dirty=false,timer=null,synced=false;
 const setSync=(txt,ok)=>["#sync1","#sync2"].forEach(id=>{const e=$(id);e.textContent=txt;e.classList.toggle("ok",!!ok)});
@@ -6809,14 +7470,39 @@ const save=()=>{state.updated=Date.now();store.set("kb-app",state);dirty=true;cl
       const d=snap.exists?snap.data():null;
       if(!d){if(state.updated){dirty=true;flush()}else if(synced)setSync("In deinem Claude-Konto gespeichert, auf allen Geräten gleich.",true);return}
       if(dirty||writing)return;
-      if((d.updated||0)>=state.updated){state={plan:{...(d.plan||{})},checked:{...(d.checked||{})},extras:{...(d.extras||{})},prices:{...(d.prices||{})},order:Array.isArray(d.order)?[...d.order]:[],bought:{...(d.bought||{})},pantry:Array.isArray(d.pantry)?[...d.pantry]:[],updated:d.updated||0};store.set("kb-app",state);renderApp()}
+      if((d.updated||0)>=state.updated){state={plan:{...(d.plan||{})},checked:{...(d.checked||{})},extras:{...(d.extras||{})},prices:{...(d.prices||{})},order:Array.isArray(d.order)?[...d.order]:[],bought:{...(d.bought||{})},pantry:Array.isArray(d.pantry)?[...d.pantry]:[],added:Array.isArray(d.added)?[...d.added]:[],skipped:Array.isArray(d.skipped)?[...d.skipped]:[],updated:d.updated||0};store.set("kb-app",state);renderApp()}
       else{dirty=true;flush()}
       if(synced)setSync("In deinem Claude-Konto gespeichert, auf allen Geräten gleich.",true);
     },()=>{clearTimeout(t);setSync("Konto-Speicher gerade nicht erreichbar. Änderungen bleiben in diesem Browser.",false)});
   }catch(e){}
 })();
 
-const R=id=>RECIPES.find(r=>r.id===id);
+const R=id=>RECIPES.find(r=>r.id===id)||CANDS.find(r=>r.id===id);
+
+/* ---------- Neues beliebtes Rezept vorschlagen ---------- */
+let nrJust=null;
+const syncAdded=()=>{let ch=false;(state.added||[]).forEach(id=>{const c=CANDS.find(x=>x.id===id);if(c&&!RECIPES.includes(c)){RECIPES.push(c);ch=true;const b=document.getElementById("cb-"+id);if(b)b.remove()}});
+  if(ch){RECIPES.sort((a,b)=>(CAT_ORDER.indexOf(a.category)-CAT_ORDER.indexOf(b.category))||a.title.localeCompare(b.title,"de"));$("#stats").innerHTML=statsHTML();filter()}};
+const renderNew=()=>{syncAdded();const el=$("#scene");if(!el)return;
+  const sk=state.skipped||[];const pend=pendingC();const c=pend.find(x=>!sk.includes(x.id));
+  const key=nrJust?"ok-"+nrJust:c?c.id:"none-"+sk.length;if(el.dataset.k===key)return;el.dataset.k=key;
+  let art,card;
+  if(nrJust){const r=R(nrJust);art=artOf(r,"h");
+    card=`<div class="newrec ok"><small>✓ Neu in deinem Kochbuch</small><strong>${esc(r.title)}</strong><p>Steht jetzt bei den Rezepten unter „${esc(r.category)}“ und lässt sich einplanen.</p><div class="nrb"><a class="chip on" href="#${esc(r.id)}">Rezept öffnen</a>${c?`<button type="button" class="chip" data-candnext>Nächster Vorschlag</button>`:""}</div></div>`}
+  else if(c){art=artOf(c,"h");
+    card=`<div class="newrec"><small>Neu für dein Kochbuch · beliebtes Rezept</small><strong>${esc(c.title)}</strong><p>${esc(c.intro)}</p><div class="nrm">${IC.clock}<span>${esc(c.time.total)} · ${esc(c.level)} · ${esc(c.category)}</span></div><div class="nrb"><button type="button" class="chip on" data-candadd="${esc(c.id)}">Ins Kochbuch</button><a class="chip" href="#${esc(c.id)}">Ansehen</a><button type="button" class="chip" data-candskip="${esc(c.id)}">Anderes</button></div></div>`}
+  else{const last=R((state.added||[]).slice(-1)[0])||RECIPES[0];art=last?artOf(last,"h"):"";const again=sk.some(id=>pend.some(x=>x.id===id));
+    card=`<div class="newrec"><small>Neue Rezepte</small><strong>Alle Vorschläge angesehen</strong><p>Neue beliebte Rezepte kommen mit dem nächsten Update des Kochbuchs.</p>${again?`<div class="nrb"><button type="button" class="chip" data-candreset>Übersprungene nochmal zeigen</button></div>`:""}</div>`}
+  el.innerHTML=art+card};
+const acceptCand=id=>{if(!CANDS.some(x=>x.id===id))return;state.added=[...new Set([...(state.added||[]),id])];state.skipped=(state.skipped||[]).filter(x=>x!==id);nrJust=id;save();
+  const art=document.getElementById(id);if(art&&!art.querySelector(".candok"))art.querySelector(".back").insertAdjacentHTML("afterend",`<p class="candok" role="status">✓ Neu in deinem Kochbuch. Du findest es jetzt bei den Rezepten unter „${esc(R(id).category)}“.</p>`)};
+document.addEventListener("click",e=>{const t=e.target;let b;
+  if(b=t.closest("[data-candadd]")){acceptCand(b.dataset.candadd);return}
+  if(b=t.closest("[data-candskip]")){const id=b.dataset.candskip;state.skipped=[...new Set([...(state.skipped||[]),id])];nrJust=null;save();if(location.hash==="#"+id)location.hash="rezepte";return}
+  if(t.closest("[data-candnext]")){nrJust=null;renderNew();return}
+  if(t.closest("[data-candreset]")){state.skipped=[];nrJust=null;save();return}
+});
+renderNew();
 const weekDays=()=>{const m=addD(monday(today),wk*7);return Array.from({length:7},(_,i)=>addD(m,i))};
 const wkKey=()=>iso(weekDays()[0]);
 const rangeTxt=ds=>`${ds[0].getDate()}. ${MON[ds[0].getMonth()]} bis ${ds[6].getDate()}. ${MON[ds[6].getMonth()]}`;
@@ -7030,7 +7716,7 @@ const renderShop=()=>{
     ${vor?"":`<form class="pe" data-pe="${k}" hidden><label>Normalpreis <input type="text" inputmode="decimal" name="p" value="${pr.reg!=null?String(pr.reg).replace(".",","):""}" placeholder="0,00"> €</label><label class="dl"><input type="checkbox" name="deal" ${o.deal?"checked":""}> Angebot</label><label>Aktionspreis <input type="text" inputmode="decimal" name="dp" value="${typeof o.dp==="number"?String(o.dp).replace(".",","):""}" placeholder="0,00"> €</label><label>gültig bis <input type="date" name="until" value="${esc(o.until||"")}"></label><div class="pa"><button type="submit" class="chip on">Speichern</button><button type="button" class="chip" data-pantry="${k}">Hab ich immer da</button>${state.prices[i.key]?`<button type="button" class="chip" data-prreset="${k}">Schätzwert</button>`:""}</div></form>`}`}).join("")}</section>`).join("")+hiddenHTML()+boughtHTML;
 };
 function renderOrder(){const el=$("#ordList");if(!el)return;const o=orderNow();el.innerHTML=o.map((a,i)=>`<li><span>${esc(a)}</span><button type="button" data-mv="-1" data-i="${i}" aria-label="${esc(a)} nach oben" ${i?"":"disabled"}>↑</button><button type="button" data-mv="1" data-i="${i}" aria-label="${esc(a)} nach unten" ${i<o.length-1?"":"disabled"}>↓</button></li>`).join("")}
-const renderApp=()=>{renderPlan();renderShop()};
+const renderApp=()=>{renderPlan();renderShop();renderNew()};
 renderApp();
 
 const listText=()=>{const wkk=wkKey();const checked=new Set(state.checked[wkk]||[]);const items=buildList().filter(i=>!checked.has(i.key)&&i.aisle!=="Hast du wahrscheinlich da");
@@ -7209,7 +7895,7 @@ document.addEventListener("change",e=>{if(e.target.matches("[name=iosm]")){store
 renderTimers();runTick();
 
 /* ---------- Ansichten ---------- */
-const show=(v,rid)=>{view=v;document.body.dataset.view=rid?"rezept":v;["rezepte","plan","einkauf"].forEach(x=>{$("#view-"+x).hidden=x!==v});$("#rfilter").style.display=v==="rezepte"?"contents":"none";RECIPES.forEach(r=>{document.getElementById(r.id).hidden=r.id!==rid});document.querySelectorAll(".tabs a,.dock a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})};
+const show=(v,rid)=>{view=v;document.body.dataset.view=rid?"rezept":v;["rezepte","plan","einkauf"].forEach(x=>{$("#view-"+x).hidden=x!==v});$("#rfilter").style.display=v==="rezepte"?"contents":"none";document.querySelectorAll("#recipes > article.rec").forEach(a=>{a.hidden=a.id!==rid});document.querySelectorAll(".tabs a,.dock a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})};
 
 const go=()=>{const h=location.hash.slice(1);
   if(h==="plan"||h==="einkauf"){show(h);window.scrollTo(0,0);return}
@@ -7222,9 +7908,10 @@ const openSearch=()=>{show("rezepte");document.querySelectorAll(".dock a").forEa
   const top=$("#view-rezepte").getBoundingClientRect().top+window.scrollY-$(".bar").offsetHeight;window.scrollTo(0,Math.max(0,Math.round(top)));
   try{$("#q").focus({preventScroll:true})}catch(e){$("#q").focus()}};
 document.querySelector('.dock a[data-v="suche"]').addEventListener("click",e=>{e.preventDefault();if(location.hash!=="#suche")location.hash="suche";openSearch()});
+if(location.hash==="#plan"&&(navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches))){try{history.replaceState(null,"","#rezepte")}catch(e){}}
 window.addEventListener("hashchange",go);go();
 $("#expData").addEventListener("click",()=>{const b=new Blob([JSON.stringify(state,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="kochbuch-daten-"+iso(today)+".json";document.body.appendChild(a);a.click();a.remove();$("#bkMsg").textContent="Sicherung gespeichert."});
-$("#impData").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d.plan!=="object")throw 0;state={plan:d.plan||{},checked:d.checked||{},extras:d.extras||{},prices:d.prices||{},order:Array.isArray(d.order)?d.order:[],bought:d.bought||{},pantry:Array.isArray(d.pantry)?d.pantry:[],updated:Date.now()};save();$("#bkMsg").textContent="Daten geladen."}catch(err){$("#bkMsg").textContent="Die Datei ist keine gültige Kochbuch-Sicherung."}e.target.value=""});
+$("#impData").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d.plan!=="object")throw 0;state={plan:d.plan||{},checked:d.checked||{},extras:d.extras||{},prices:d.prices||{},order:Array.isArray(d.order)?d.order:[],bought:d.bought||{},pantry:Array.isArray(d.pantry)?d.pantry:[],added:Array.isArray(d.added)?d.added:[],skipped:Array.isArray(d.skipped)?d.skipped:[],updated:Date.now()};save();$("#bkMsg").textContent="Daten geladen."}catch(err){$("#bkMsg").textContent="Die Datei ist keine gültige Kochbuch-Sicherung."}e.target.value=""});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 }

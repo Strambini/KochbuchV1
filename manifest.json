@@ -2,7 +2,7 @@
  "name": "Lars’ Kochbuch",
  "short_name": "Kochbuch",
  "lang": "de",
- "start_url": "./#plan",
+ "start_url": "./#rezepte",
  "scope": "./",
  "display": "standalone",
  "background_color": "#3b2416",
