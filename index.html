@@ -263,6 +263,58 @@ body:not([data-view=rezepte]) .bar{display:none}
 .vhint{margin:-2px 0 6px}
 .pnote{font-size:14px;color:var(--soft);margin:18px 0 0}
 .linkbtn{font:inherit;font-weight:700;color:var(--red);background:none;border:0;padding:0 2px;cursor:pointer;text-decoration:underline;min-height:32px}
+/* Küchentimer & Kochmodus */
+.tmr{display:inline-flex;align-items:center;gap:5px;font:inherit;font-weight:700;color:inherit;background:color-mix(in srgb,var(--wheat) 16%,transparent);border:1.5px solid var(--wheat);border-radius:999px;padding:1px 10px 1px 7px;margin:1px 0;min-height:30px;line-height:1.3;cursor:pointer;vertical-align:baseline;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.tmr svg,.cookrow svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tmr:hover{background:color-mix(in srgb,var(--wheat) 32%,transparent)}
+.tmr:active{transform:scale(.97)}
+.cookrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:18px}
+.cookrow .chip{display:inline-flex;align-items:center;gap:8px}
+.cookrow .hint{margin:0;min-height:0}
+.timers{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;gap:8px;width:min(360px,calc(100vw - 32px))}
+.timers[hidden]{display:none}
+.tm{display:flex;align-items:center;gap:8px;background:var(--cover);color:var(--coverInk);border-radius:18px;padding:8px 8px 8px 16px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.tm .tl{flex:1;display:flex;flex-direction:column;line-height:1.15}
+.tm small{font-size:12.5px;color:#e6d6c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm .tt{font:400 28px/1.1 "Young Serif",Georgia,serif;font-variant-numeric:tabular-nums;color:#f0c065}
+.tm.paused .tt{opacity:.6}
+.tb{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(248,239,228,.35);background:transparent;color:inherit;font:700 15px/1 Figtree,sans-serif;cursor:pointer}
+.tb.ok{width:auto;padding:0 20px;border-radius:22px;background:#f8efe4;color:#22170f;border-color:#f8efe4;font-size:16px}
+.tm.done{background:#b8321f;color:#fff}
+.tm.done .tt{color:#fff}
+.tm.done small{color:#ffe3dc}
+@media (prefers-reduced-motion:no-preference){.tm.done{animation:tpulse .9s ease-in-out infinite alternate}}
+@keyframes tpulse{to{box-shadow:0 0 0 8px rgba(184,50,31,.3),0 10px 30px rgba(0,0,0,.28)}}
+.cook{position:fixed;inset:0;z-index:40;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.cook[hidden]{display:none}
+body.cooking{overflow:hidden}
+.ck-top{display:flex;align-items:center;gap:10px;padding:10px max(4vw,14px)}
+.ck-top strong{flex:1;font:400 20px/1.15 "Young Serif",Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck-top .chip{flex:none}
+.ck-top .chip[aria-expanded=true]{background:var(--cover);color:var(--coverInk);border-color:var(--cover)}
+.ck-x{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:400 26px/1 Figtree,sans-serif;cursor:pointer}
+.ck-bar{height:5px;background:var(--line)}
+.ck-bar i{display:block;height:100%;width:0;background:var(--wheat);transition:width .25s}
+.ck-inglist{max-height:45vh;overflow:auto;padding:4px max(4vw,14px) 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.ck-body{flex:1;overflow:auto;overscroll-behavior:contain;padding:clamp(22px,5vh,56px) max(5vw,18px) 24px}
+.ck-body>*,.ck-inglist>*{max-width:780px;margin-left:auto;margin-right:auto}
+.ck-kick{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-top:0;margin-bottom:12px}
+.ck-body h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+.ck-step{font-size:clamp(23px,3.2vw,32px);line-height:1.45;text-wrap:pretty}
+.ck-step b{white-space:normal}
+.ck-step .tmr{min-height:44px;padding:2px 14px 2px 10px;margin:2px 0}
+.ck-step .tmr svg{width:22px;height:22px}
+.ck-tips{font-size:clamp(19px,2.4vw,24px);line-height:1.5;padding-left:1.1em}
+.ck-tips li{margin-bottom:14px}
+.ck-end{font-size:clamp(38px,6vw,58px)}
+.ing.ck-ing{position:static;background:none;border-radius:0;padding:0;font-size:19px}
+.ing.ck-ing li{grid-template-columns:5.6em minmax(0,1fr);padding:11px 0}
+.ck-timers .timers{position:static;width:auto;max-width:780px;margin:0 auto;padding:0 max(4vw,14px) 10px}
+.ck-nav{display:flex;gap:12px;padding:12px max(4vw,14px) max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.ck-nav .chip{flex:1;height:60px;border-radius:30px;font-size:18px;max-width:380px}
+.ck-nav .chip:first-child{margin-left:auto}.ck-nav .chip:last-child{margin-right:auto}
+.ck-nav .chip:disabled{opacity:.4;cursor:default}
+@media(max-width:900px){.timers{left:10px;right:10px;width:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 78px)}}
 </style>
 </head>
 <body>
@@ -344,6 +396,15 @@ body:not([data-view=rezepte]) .bar{display:none}
   </div>
 </section>
 
+<div id="timers" class="timers" aria-live="polite" hidden></div>
+<div id="cook" class="cook" hidden role="dialog" aria-modal="true" aria-labelledby="cookTitle">
+  <div class="ck-top"><strong id="cookTitle"></strong><button type="button" id="cookIng" class="chip" aria-expanded="false" aria-controls="cookIngList">Zutaten</button><button type="button" id="cookClose" class="ck-x" aria-label="Kochmodus beenden">×</button></div>
+  <div class="ck-bar"><i id="cookBar"></i></div>
+  <div id="cookIngList" class="ck-inglist" hidden></div>
+  <div id="cookBody" class="ck-body"></div>
+  <div id="cookT" class="ck-timers"></div>
+  <div class="ck-nav"><button type="button" id="cookPrev" class="chip">Zurück</button><button type="button" id="cookNext" class="chip on">Weiter</button></div>
+</div>
 <nav class="dock" aria-label="App-Navigation">
   <a href="#rezepte" data-v="rezepte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5zM13 4h5.5c.8 0 1.5.7 1.5 1.5v12c0 .8-.7 1.5-1.5 1.5H13z"/></svg><span>Rezepte</span></a>
   <a href="#suche" data-v="suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span>Suchen</span></a>
@@ -6520,6 +6581,12 @@ const planHTML=(r,start)=>{
   return r.plan.map(p=>{const d=Math.floor(t/1440),hh=String(Math.floor(t%1440/60)).padStart(2,"0"),mm=String(t%60).padStart(2,"0");const out=`<li><time>${hh}:${mm}</time><span>${esc(p[0])}${d?` <span class="tag">${day[d]||"+"+d+" Tage"}</span>`:""}</span></li>`;t+=p[1];return out}).join('');
 };
 
+/* Zeitangaben in Schritten werden zu Timer-Knöpfen */
+const DUR_RE=/(\d+(?:,\d+)?|½)(?:\s*(?:–|-|bis)\s*(\d+(?:,\d+)?))?\s*(Std\.|Stunden|Stunde|Minuten|Minute|Min\.|Sekunden|Sekunde|Sek\.)(?:\s+(\d+)\s*(?:Min\.|Minuten))?/g;
+const durSec=(a,u,extra)=>{const v=a==="½"?.5:parseFloat(a.replace(",","."));const f=/^St/.test(u)?3600:/^Min/.test(u)?60:1;return Math.round(v*f+(extra&&f===3600?+extra*60:0))};
+const timerize=(html,id,n)=>html.split(/(<[^>]+>)/).map(p=>p.startsWith("<")?p:p.replace(DUR_RE,(m,a,b,u,extra)=>{const sec=durSec(a,u,extra);
+  return sec<60?m:`<button type="button" class="tmr" data-tsec="${sec}" data-tr="${esc(id)}" data-tn="${n}" aria-label="Timer ${m} starten">${IC.clock}${m}</button>`})).join("");
+
 $("#recipes").innerHTML=RECIPES.map(r=>{
   scales[r.id]=store.get("kb-n-"+r.id,r.yield.n);
   const vegan=r.tags.some(t=>/veg/i.test(t));
@@ -6530,6 +6597,7 @@ $("#recipes").innerHTML=RECIPES.map(r=>{
   <p class="intro">${esc(r.intro)}</p></div>
   <div>${r.tags.map(t=>`<span class="tag ${/veg/i.test(t)?"v":""}">${esc(t)}</span>`).join('')}</div></div>
   <div class="meta"><div><span>Ergibt</span><b>${esc(yieldTxt(r,r.yield.n))}</b></div><div><span>Arbeitszeit</span><b>${esc(r.time.active)}</b></div>${r.time.rest?`<div><span>Ruhe & Gare</span><b>${esc(r.time.rest)}</b></div>`:""}${r.time.bake?`<div><span>Garzeit</span><b>${esc(r.time.bake)}</b></div>`:""}<div><span>Gesamt</span><b>${esc(r.time.total)}</b></div><div><span>Schwierigkeit</span><b>${esc(r.level)}</b></div></div>
+  <div class="cookrow"><button type="button" class="chip on" data-cook="${esc(r.id)}">${IC.chef}Kochmodus starten</button><span class="hint">Schritt für Schritt, große Schrift, Timer zum Antippen. Der Bildschirm bleibt an.</span></div>
   <div class="spread">
     <aside class="ing"><h3>Zutaten</h3>
       <div class="scale"><button type="button" data-d="-1" data-r="${esc(r.id)}" aria-label="Weniger">−</button><output id="out-${esc(r.id)}">${esc(yieldTxt(r,scales[r.id]))}</output><button type="button" data-d="1" data-r="${esc(r.id)}" aria-label="Mehr">+</button></div>
@@ -6537,7 +6605,7 @@ $("#recipes").innerHTML=RECIPES.map(r=>{
       <div id="ing-${esc(r.id)}" data-r="${esc(r.id)}">${ingHTML(r)}</div>
     </aside>
     <div>
-      <div class="steps"><h3>Zubereitung</h3><ol>${r.steps.map(s=>`<li><span>${s}</span></li>`).join('')}</ol></div>
+      <div class="steps"><h3>Zubereitung</h3><ol>${r.steps.map((s,i)=>`<li><span>${timerize(s,r.id,i+1)}</span></li>`).join('')}</ol></div>
       ${r.plan?`<div class="plan"><h3>Zeitplan</h3><label for="start-${esc(r.id)}">Ich fange an um</label><input type="time" id="start-${esc(r.id)}" data-r="${esc(r.id)}" value="${esc(store.get("kb-start-"+r.id,r.planStart))}"><ol class="tl" id="tl-${esc(r.id)}">${planHTML(r,store.get("kb-start-"+r.id,r.planStart))}</ol></div>`:""}
       ${r.tips?.length?`<div class="tips"><h3>Tipps</h3><ul>${r.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:""}
       <p class="src">Quelle: <a href="${esc(r.source.url)}" rel="noopener">${esc(r.source.name)}</a>. Frei nacherzählt, Mengen und Zeiten nach dem Original.</p>
@@ -7018,6 +7086,65 @@ document.addEventListener("change",async e=>{const t=e.target;if(!t.matches("[da
   try{const b=await resize(f);try{await idbDo("readwrite",st=>st.put(b,id));m.textContent="Foto gespeichert. Es ersetzt jetzt die Zeichnung."}catch(err){m.textContent="Foto angezeigt, konnte auf diesem Gerät aber nicht dauerhaft gespeichert werden."}
     if(PHOTOS[id])URL.revokeObjectURL(PHOTOS[id]);PHOTOS[id]=URL.createObjectURL(b);refreshPhoto(id)}catch(err){m.textContent="Dieses Bild konnte nicht gelesen werden."}});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-phrm]");if(!b)return;const id=b.dataset.phrm;try{await idbDo("readwrite",st=>st.delete(id))}catch(err){}if(PHOTOS[id])URL.revokeObjectURL(PHOTOS[id]);delete PHOTOS[id];refreshPhoto(id);$("#phm-"+id).textContent="Foto entfernt."});
+/* ---------- Küchentimer ---------- */
+let timers=store.get("kb-timers",[]);if(!Array.isArray(timers))timers=[];
+let tickH=null,actx=null,ringH=null,wake=null,cook=null;
+const fmtT=ms=>{const t=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+":"+String(m).padStart(2,"0"):String(m))+":"+String(s).padStart(2,"0")};
+const tLeft=t=>t.paused!=null?t.paused:t.end-Date.now();
+const saveT=()=>store.set("kb-timers",timers);
+const unlockAudio=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}catch(e){}};
+const beep=()=>{if(!actx)return;try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+  try{const t0=actx.currentTime;[0,.32,.64].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=d>.5?1175:880;g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(.45,t0+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.26);o.connect(g);g.connect(actx.destination);o.start(t0+d);o.stop(t0+d+.3)})}catch(e){}};
+const ring=()=>{if(ringH)return;let n=0;const once=()=>{beep();try{navigator.vibrate&&navigator.vibrate([300,150,300,150,600])}catch(e){}if(++n>=30){clearInterval(ringH);ringH=null}};once();ringH=setInterval(once,2000)};
+const stopRing=()=>{if(timers.some(t=>t.done))return;clearInterval(ringH);ringH=null;try{if(navigator.audioSession)navigator.audioSession.type="auto"}catch(e){}};
+const keepAwake=async()=>{const need=!!cook||timers.some(t=>!t.done&&t.paused==null);
+  try{if(need&&!wake&&navigator.wakeLock&&!document.hidden){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}else if(!need&&wake){const w=wake;wake=null;await w.release()}}catch(e){}};
+const renderTimers=()=>{const el=$("#timers");if(!timers.length){el.innerHTML="";el.hidden=true;return}el.hidden=false;
+  el.innerHTML=timers.map(t=>`<div class="tm ${t.done?"done":""} ${t.paused!=null?"paused":""}" data-tid="${t.id}"><div class="tl"><small>${esc(t.label)}</small><b class="tt">${t.done?"Fertig!":fmtT(tLeft(t))}</b></div>${t.done
+    ?`<button type="button" class="tb ok" data-tok="${t.id}">OK</button>`
+    :`<button type="button" class="tb" data-tadd="${t.id}" aria-label="Eine Minute mehr">+1</button><button type="button" class="tb" data-tpause="${t.id}" aria-label="${t.paused!=null?"Weiter":"Pause"}">${t.paused!=null?"▶":"❚❚"}</button><button type="button" class="tb" data-tdel="${t.id}" aria-label="Timer löschen">×</button>`}</div>`).join("")};
+const tick=()=>{let changed=false;timers.forEach(t=>{if(!t.done&&t.paused==null&&t.end<=Date.now()){t.done=true;changed=true}});
+  if(changed){saveT();renderTimers();ring();keepAwake()}
+  else document.querySelectorAll("#timers .tm:not(.done)").forEach(el=>{const t=timers.find(x=>x.id===el.dataset.tid);if(t)el.querySelector(".tt").textContent=fmtT(tLeft(t))});
+  if(!timers.some(t=>!t.done&&t.paused==null)){clearInterval(tickH);tickH=null}};
+const runTick=()=>{if(!tickH&&timers.some(t=>!t.done&&t.paused==null))tickH=setInterval(tick,250);tick()};
+const startTimer=(sec,label)=>{unlockAudio();timers.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),label,dur:sec*1000,end:Date.now()+sec*1000});saveT();renderTimers();runTick();keepAwake()};
+
+/* ---------- Kochmodus ---------- */
+const cookPages=r=>[{k:"ing"},...r.steps.map((s,i)=>({k:"step",i})),...(r.tips&&r.tips.length?[{k:"tips"}]:[]),{k:"end"}];
+const renderCook=()=>{if(!cook)return;const r=cook.r;const pages=cookPages(r);cook.i=Math.max(0,Math.min(pages.length-1,cook.i));const p=pages[cook.i];const n=r.steps.length;
+  let body="";
+  if(p.k==="ing")body=`<p class="ck-kick">Bereitlegen</p><h2>Zutaten für ${esc(yieldTxt(r,scales[r.id]))}</h2><p class="hint">Hak ab, was schon bereitsteht. Die Menge stellst du auf der Rezeptseite ein.</p><div class="ing ck-ing" data-r="${esc(r.id)}">${ingHTML(r)}</div>`;
+  else if(p.k==="step")body=`<p class="ck-kick">Schritt ${p.i+1} von ${n}</p><div class="ck-step">${timerize(r.steps[p.i],r.id,p.i+1)}</div>`;
+  else if(p.k==="tips")body=`<p class="ck-kick">Tipps</p><ul class="ck-tips">${r.tips.map(t=>`<li>${t}</li>`).join("")}</ul>`;
+  else body=`<p class="ck-kick">Fertig</p><h2 class="ck-end">Guten Appetit!</h2><p class="hint">${timers.some(t=>!t.done)?"Es läuft noch ein Timer. Er läuft weiter, auch wenn du den Kochmodus beendest.":"Du kannst den Kochmodus jetzt beenden."}</p>`;
+  $("#cookTitle").textContent=r.title;$("#cookBar").style.width=((cook.i)/(pages.length-1)*100)+"%";
+  $("#cookBody").innerHTML=body;$("#cookBody").scrollTop=0;
+  $("#cookPrev").disabled=cook.i===0;$("#cookNext").textContent=p.k==="ing"?"Los geht’s":p.k==="end"?"Beenden":"Weiter";
+  $("#cookIng").hidden=p.k==="ing";$("#cookIngList").hidden=true;$("#cookIng").setAttribute("aria-expanded","false")};
+const openCook=id=>{const r=R(id);if(!r)return;unlockAudio();cook={r,i:0};$("#cook").hidden=false;$("#cookT").append($("#timers"));document.body.classList.add("cooking");try{history.pushState({cook:1},"")}catch(e){}renderCook();keepAwake();setTimeout(()=>{const b=$("#cookNext");if(b)b.focus()},0)};
+const closeCook=fromPop=>{if(!cook)return;const id=cook.r.id;cook=null;$("#cook").hidden=true;document.body.append($("#timers"));document.body.classList.remove("cooking");const el=document.getElementById("ing-"+id);if(el)el.innerHTML=ingHTML(R(id));keepAwake();
+  if(!fromPop&&history.state&&history.state.cook){try{history.back()}catch(e){}}};
+const cookGo=d=>{if(!cook)return;const last=cookPages(cook.r).length-1;if(d>0&&cook.i===last){closeCook();return}cook.i+=d;renderCook()};
+window.addEventListener("popstate",()=>{if(cook)closeCook(true)});
+document.addEventListener("keydown",e=>{if(!cook)return;if(e.key==="Escape"){closeCook();return}if(e.target.matches("input,textarea,select"))return;if(e.key==="ArrowRight")cookGo(1);else if(e.key==="ArrowLeft")cookGo(-1)});
+{let sx=null,sy=null;const cb=$("#cookBody");cb.addEventListener("touchstart",e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+  cb.addEventListener("touchend",e=>{if(sx==null)return;const t=e.changedTouches[0];const dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)cookGo(dx<0?1:-1)},{passive:true})}
+document.addEventListener("click",e=>{const t=e.target;let b;
+  if(b=t.closest("[data-cook]")){openCook(b.dataset.cook);return}
+  if(t.closest("#cookClose")){closeCook();return}
+  if(t.closest("#cookPrev")){cookGo(-1);return}
+  if(t.closest("#cookNext")){cookGo(1);return}
+  if(b=t.closest("#cookIng")){const l=$("#cookIngList");l.hidden=!l.hidden;b.setAttribute("aria-expanded",String(!l.hidden));if(!l.hidden&&cook)l.innerHTML=`<div class="ing ck-ing" data-r="${esc(cook.r.id)}">${ingHTML(cook.r)}</div>`;return}
+  if(b=t.closest("[data-tsec]")){e.preventDefault();const r=R(b.dataset.tr);startTimer(+b.dataset.tsec,(r?shortT(r.title):"Timer")+" · Schritt "+b.dataset.tn);return}
+  if(b=t.closest("[data-tok]")){timers=timers.filter(x=>x.id!==b.dataset.tok);saveT();renderTimers();stopRing();keepAwake();if(cook)renderCook();return}
+  if(b=t.closest("[data-tdel]")){timers=timers.filter(x=>x.id!==b.dataset.tdel);saveT();renderTimers();stopRing();keepAwake();return}
+  if(b=t.closest("[data-tadd]")){const x=timers.find(y=>y.id===b.dataset.tadd);if(x){if(x.paused!=null)x.paused+=60000;else x.end+=60000;saveT();tick()}return}
+  if(b=t.closest("[data-tpause]")){unlockAudio();const x=timers.find(y=>y.id===b.dataset.tpause);if(x){if(x.paused!=null){x.end=Date.now()+x.paused;delete x.paused}else x.paused=Math.max(0,x.end-Date.now());saveT();renderTimers();runTick();keepAwake()}return}
+});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){wake=null;keepAwake();tick()}});
+renderTimers();runTick();
+
 /* ---------- Ansichten ---------- */
 const show=(v,rid)=>{view=v;document.body.dataset.view=rid?"rezept":v;["rezepte","plan","einkauf"].forEach(x=>{$("#view-"+x).hidden=x!==v});$("#rfilter").style.display=v==="rezepte"?"contents":"none";RECIPES.forEach(r=>{document.getElementById(r.id).hidden=r.id!==rid});document.querySelectorAll(".tabs a,.dock a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})};
 
