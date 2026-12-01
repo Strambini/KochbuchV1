@@ -6762,8 +6762,13 @@ const go=()=>{const h=location.hash.slice(1);
   if(h==="plan"||h==="einkauf"){show(h);window.scrollTo(0,0);return}
   if(R(h)){show("rezepte",h);window.scrollTo(0,0);return}
   show("rezepte");
-  if(h==="suche"){const q=$("#q");window.scrollTo(0,$(".bar").offsetTop);q.focus();return}
+  if(h==="suche"){openSearch();return}
   window.scrollTo(0,0)};
+/* Suchen in der Werkzeugleiste: zur Suche springen und das Feld direkt im Tipp fokussieren, damit die Tastatur aufgeht */
+const openSearch=()=>{show("rezepte");document.querySelectorAll(".dock a").forEach(a=>{if(a.dataset.v==="suche")a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  const top=$("#view-rezepte").getBoundingClientRect().top+window.scrollY-$(".bar").offsetHeight;window.scrollTo(0,Math.max(0,Math.round(top)));
+  try{$("#q").focus({preventScroll:true})}catch(e){$("#q").focus()}};
+document.querySelector('.dock a[data-v="suche"]').addEventListener("click",e=>{e.preventDefault();if(location.hash!=="#suche")location.hash="suche";openSearch()});
 window.addEventListener("hashchange",go);go();
 $("#expData").addEventListener("click",()=>{const b=new Blob([JSON.stringify(state,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="kochbuch-daten-"+iso(today)+".json";document.body.appendChild(a);a.click();a.remove();$("#bkMsg").textContent="Sicherung gespeichert."});
 $("#impData").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d.plan!=="object")throw 0;state={plan:d.plan||{},checked:d.checked||{},extras:d.extras||{},prices:d.prices||{},order:Array.isArray(d.order)?d.order:[],bought:d.bought||{},updated:Date.now()};save();$("#bkMsg").textContent="Daten geladen."}catch(err){$("#bkMsg").textContent="Die Datei ist keine gültige Kochbuch-Sicherung."}e.target.value=""});
