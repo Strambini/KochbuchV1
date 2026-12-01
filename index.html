@@ -5948,6 +5948,7 @@ const RECIPES=[
   source:{name:"LECKER.de, Reis kochen: zwei einfache Garmethoden",url:"https://www.lecker.de/reis-kochen-zwei-einfache-garmethoden-50057.html"}
 }
 ];
+/*CANDS-START*/
 /* Vorschläge: beliebte Rezepte, die erst nach Bestätigung ins Kochbuch kommen (Reihenfolge = Vorschlagsreihenfolge) */
 const CANDS=[
 {
@@ -6527,6 +6528,7 @@ const CANDS=[
   source:{name:"LECKER.de, Hühnerfrikassee nach Omas Rezept",url:"https://www.lecker.de/huehnerfrikassee-nach-omas-rezept-74204.html"}
 }
 ];
+/*CANDS-END*/
 const pendingC=()=>CANDS.filter(c=>!RECIPES.includes(c));
 {const a0=(()=>{try{const v=JSON.parse(localStorage.getItem("kb-app")||"null");return v&&Array.isArray(v.added)?v.added:[]}catch(e){return []}})();CANDS.forEach(c=>{if(a0.includes(c.id))RECIPES.push(c)})}
 const CAT_ORDER=["Hauptgerichte","Nudeln & Gnocchi","Aufläufe & Lasagne","Suppen & Eintöpfe","Herzhaft gebacken","Brot & Backen","Kuchen & Gebäck","Desserts & Frühstück","Snacks, Saucen & Co."];
@@ -7319,7 +7321,8 @@ const recHTML=r=>{
     </div>
   </div></div></article>`;
 };
-$("#recipes").innerHTML=[...RECIPES,...pendingC()].map(recHTML).join('');
+$("#recipes").innerHTML=RECIPES.map(recHTML).join('');
+const ensureArticle=id=>{if(document.getElementById(id))return;const c=CANDS.find(x=>x.id===id);if(c)$("#recipes").insertAdjacentHTML("beforeend",recHTML(c))};
 
 /* Reihenfolge zählt: die erste passende Regel bestimmt die Abteilung */
 const AISLES=[
@@ -7481,7 +7484,7 @@ const R=id=>RECIPES.find(r=>r.id===id)||CANDS.find(r=>r.id===id);
 
 /* ---------- Neues beliebtes Rezept vorschlagen ---------- */
 let nrJust=null;
-const syncAdded=()=>{let ch=false;(state.added||[]).forEach(id=>{const c=CANDS.find(x=>x.id===id);if(c&&!RECIPES.includes(c)){RECIPES.push(c);ch=true;const b=document.getElementById("cb-"+id);if(b)b.remove()}});
+const syncAdded=()=>{let ch=false;(state.added||[]).forEach(id=>{const c=CANDS.find(x=>x.id===id);if(c&&!RECIPES.includes(c)){RECIPES.push(c);ensureArticle(id);ch=true;const b=document.getElementById("cb-"+id);if(b)b.remove()}});
   if(ch){RECIPES.sort((a,b)=>(CAT_ORDER.indexOf(a.category)-CAT_ORDER.indexOf(b.category))||a.title.localeCompare(b.title,"de"));$("#stats").innerHTML=statsHTML();filter()}};
 const renderNew=()=>{syncAdded();const el=$("#scene");if(!el)return;
   const sk=state.skipped||[];const pend=pendingC();const c=pend.find(x=>!sk.includes(x.id));
@@ -7490,9 +7493,10 @@ const renderNew=()=>{syncAdded();const el=$("#scene");if(!el)return;
   if(nrJust){const r=R(nrJust);art=artOf(r,"h");
     card=`<div class="newrec ok"><small>✓ Neu in deinem Kochbuch</small><strong>${esc(r.title)}</strong><p>Steht jetzt bei den Rezepten unter „${esc(r.category)}“ und lässt sich einplanen.</p><div class="nrb"><a class="chip on" href="#${esc(r.id)}">Rezept öffnen</a>${c?`<button type="button" class="chip" data-candnext>Nächster Vorschlag</button>`:""}</div></div>`}
   else if(c){art=artOf(c,"h");
-    card=`<div class="newrec"><small>Neu für dein Kochbuch · beliebtes Rezept</small><strong>${esc(c.title)}</strong><p>${esc(c.intro)}</p><div class="nrm">${IC.clock}<span>${esc(c.time.total)} · ${esc(c.level)} · ${esc(c.category)}</span></div><div class="nrb"><button type="button" class="chip on" data-candadd="${esc(c.id)}">Ins Kochbuch</button><a class="chip" href="#${esc(c.id)}">Ansehen</a><button type="button" class="chip" data-candskip="${esc(c.id)}">Anderes</button></div></div>`}
+    const fresh=c.week&&Date.now()-new Date(c.week+"T00:00:00").getTime()<7*864e5;
+    card=`<div class="newrec"><small>${fresh?"Neu diese Woche":"Neu für dein Kochbuch"} · beliebtes Rezept</small><strong>${esc(c.title)}</strong><p>${esc(c.intro)}</p><div class="nrm">${IC.clock}<span>${esc(c.time.total)} · ${esc(c.level)} · ${esc(c.category)}</span></div><div class="nrb"><button type="button" class="chip on" data-candadd="${esc(c.id)}">Ins Kochbuch</button><a class="chip" href="#${esc(c.id)}">Ansehen</a><button type="button" class="chip" data-candskip="${esc(c.id)}">Anderes</button></div></div>`}
   else{const last=R((state.added||[]).slice(-1)[0])||RECIPES[0];art=last?artOf(last,"h"):"";const again=sk.some(id=>pend.some(x=>x.id===id));
-    card=`<div class="newrec"><small>Neue Rezepte</small><strong>Alle Vorschläge angesehen</strong><p>Neue beliebte Rezepte kommen mit dem nächsten Update des Kochbuchs.</p>${again?`<div class="nrb"><button type="button" class="chip" data-candreset>Übersprungene nochmal zeigen</button></div>`:""}</div>`}
+    card=`<div class="newrec"><small>Neue Rezepte</small><strong>Alle Vorschläge angesehen</strong><p>Jeden Sonntag kommen neue beliebte Rezepte dazu.</p>${again?`<div class="nrb"><button type="button" class="chip" data-candreset>Übersprungene nochmal zeigen</button></div>`:""}</div>`}
   el.innerHTML=art+card};
 const acceptCand=id=>{if(!CANDS.some(x=>x.id===id))return;state.added=[...new Set([...(state.added||[]),id])];state.skipped=(state.skipped||[]).filter(x=>x!==id);nrJust=id;save();
   const art=document.getElementById(id);if(art&&!art.querySelector(".candok"))art.querySelector(".back").insertAdjacentHTML("afterend",`<p class="candok" role="status">✓ Neu in deinem Kochbuch. Du findest es jetzt bei den Rezepten unter „${esc(R(id).category)}“.</p>`)};
@@ -7897,7 +7901,7 @@ renderTimers();runTick();
 /* ---------- Ansichten ---------- */
 const show=(v,rid)=>{view=v;document.body.dataset.view=rid?"rezept":v;["rezepte","plan","einkauf"].forEach(x=>{$("#view-"+x).hidden=x!==v});$("#rfilter").style.display=v==="rezepte"?"contents":"none";document.querySelectorAll("#recipes > article.rec").forEach(a=>{a.hidden=a.id!==rid});document.querySelectorAll(".tabs a,.dock a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})};
 
-const go=()=>{const h=location.hash.slice(1);
+const go=()=>{const h=location.hash.slice(1);if(h&&!/^(plan|einkauf|suche|rezepte)$/.test(h))ensureArticle(h);
   if(h==="plan"||h==="einkauf"){show(h);window.scrollTo(0,0);return}
   if(R(h)){show("rezepte",h);window.scrollTo(0,0);return}
   show("rezepte");
