@@ -315,6 +315,8 @@ body.cooking{overflow:hidden}
 .ck-nav .chip:first-child{margin-left:auto}.ck-nav .chip:last-child{margin-right:auto}
 .ck-nav .chip:disabled{opacity:.4;cursor:default}
 .tb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.tb.ph{width:auto;display:inline-flex;align-items:center;gap:4px;padding:0 12px 0 10px;border-radius:22px;font-size:14px}
+.tb.ph svg{width:18px;height:18px}
 .tb.ph.on{background:#f0c065;color:#22170f;border-color:#f0c065}
 .ios-only{display:none}
 html.ios .ios-only{display:inline}
@@ -439,12 +441,14 @@ html.ios .ios-only{display:inline}
     <p><a class="chip on dlg-test" href="shortcuts://run-shortcut?name=Kochbuch-Timer&amp;input=text&amp;text=1">Testen: 1-Minuten-Timer stellen</a></p>
     <p class="hint">Das iPhone fragt beim ersten Mal, ob das Kochbuch „Kurzbefehle“ öffnen darf: Tippe auf Öffnen. Danach kommst du oben links über „◀ Kochbuch“ oder mit einem Wisch zurück. In der Uhr-App sollte jetzt ein Timer über 1 Minute laufen.</p>
     <h3>Wann soll die iPhone-Uhr gestellt werden?</h3>
+    <p>Beim Stellen öffnet sich jedes Mal kurz die Kurzbefehle-App. Das lässt iOS leider nicht anders zu. Deshalb kannst du wählen, wann das passieren soll:</p>
     <div class="dlg-opts">
-      <label><input type="radio" name="iosm" value="auto"><span><b>Immer automatisch.</b> Tippst du im Rezept auf eine Zeit, wird die iPhone-Uhr gleich mitgestellt.</span></label>
-      <label><input type="radio" name="iosm" value="on"><span><b>Nur auf Wunsch.</b> Über die Glocke in der Timer-Leiste.</span></label>
+      <label><input type="radio" name="iosm" value="on"><span><b>Nur per Knopf (empfohlen).</b> Tipp in der Timer-Leiste auf <b>Uhr</b>, wenn du das Handy weglegen willst, zum Beispiel während der Teig geht.</span></label>
+      <label><input type="radio" name="iosm" value="long"><span><b>Bei langen Timern automatisch.</b> Ab 10 Minuten wird die iPhone-Uhr gleich mitgestellt, kürzere Timer bleiben im Kochbuch.</span></label>
+      <label><input type="radio" name="iosm" value="auto"><span><b>Immer automatisch.</b> Bei jeder Zeit, die du antippst.</span></label>
       <label><input type="radio" name="iosm" value=""><span><b>Aus.</b> Nur der Timer im Kochbuch.</span></label>
     </div>
-    <p class="hint">Pausierst oder verlängerst du einen Timer im Kochbuch, ändert sich die iPhone-Uhr nicht mit. Tipp dann einfach nochmal auf die Glocke.</p>
+    <p class="hint">Der Timer im Kochbuch klingelt, solange die App offen ist. Während ein Timer läuft, bleibt der Bildschirm von selbst an. Pausierst oder verlängerst du einen Timer im Kochbuch, ändert sich die iPhone-Uhr nicht mit. Tipp dann einfach nochmal auf <b>Uhr</b>.</p>
     <div class="dlg-nav"><button type="button" id="iosDone" class="chip on">Fertig</button></div>
   </div>
 </dialog>
@@ -7138,6 +7142,8 @@ const toClock=min=>{try{location.href=scURL(min)}catch(e){}};
 const BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>';
 const openIosDlg=()=>{const d=$("#iosDlg");const m=store.get("kb-ios","");d.querySelectorAll('[name=iosm]').forEach(x=>x.checked=x.value===m);try{d.showModal()}catch(e){d.setAttribute("open","")}d.scrollTop=0;const h=$("#iosT");if(h)h.focus({preventScroll:true})};
 
+if(!store.get("kb-ios-mig",0)){if(store.get("kb-ios","")==="auto")store.set("kb-ios","on");store.set("kb-ios-mig",1)}
+
 /* ---------- Küchentimer ---------- */
 let timers=store.get("kb-timers",[]);if(!Array.isArray(timers))timers=[];
 let tickH=null,actx=null,ringH=null,wake=null,cook=null;
@@ -7154,7 +7160,7 @@ const keepAwake=async()=>{const need=!!cook||timers.some(t=>!t.done&&t.paused==n
 const renderTimers=()=>{const el=$("#timers");if(!timers.length){el.innerHTML="";el.hidden=true;return}el.hidden=false;
   el.innerHTML=timers.map(t=>`<div class="tm ${t.done?"done":""} ${t.paused!=null?"paused":""}" data-tid="${t.id}"><div class="tl"><small>${esc(t.label)}</small><b class="tt">${t.done?"Fertig!":fmtT(tLeft(t))}</b></div>${t.done
     ?`<button type="button" class="tb ok" data-tok="${t.id}">OK</button>`
-    :`${IOS?`<button type="button" class="tb ph ${t.ios?"on":""}" data-tios="${t.id}" aria-label="${t.ios?"Läuft auf der iPhone-Uhr, nochmal stellen":"Auf iPhone-Uhr stellen"}">${BELL}</button>`:""}<button type="button" class="tb" data-tadd="${t.id}" aria-label="Eine Minute mehr">+1</button><button type="button" class="tb" data-tpause="${t.id}" aria-label="${t.paused!=null?"Weiter":"Pause"}">${t.paused!=null?"▶":"❚❚"}</button><button type="button" class="tb" data-tdel="${t.id}" aria-label="Timer löschen">×</button>`}</div>`).join("")};
+    :`${IOS?`<button type="button" class="tb ph ${t.ios?"on":""}" data-tios="${t.id}" aria-label="${t.ios?"Läuft auf der iPhone-Uhr, nochmal stellen":"Auf iPhone-Uhr stellen"}">${BELL}<span aria-hidden="true">Uhr</span></button>`:""}<button type="button" class="tb" data-tadd="${t.id}" aria-label="Eine Minute mehr">+1</button><button type="button" class="tb" data-tpause="${t.id}" aria-label="${t.paused!=null?"Weiter":"Pause"}">${t.paused!=null?"▶":"❚❚"}</button><button type="button" class="tb" data-tdel="${t.id}" aria-label="Timer löschen">×</button>`}</div>`).join("")};
 const tick=()=>{let changed=false;timers.forEach(t=>{if(!t.done&&t.paused==null&&t.end<=Date.now()){t.done=true;changed=true}});
   if(changed){saveT();renderTimers();ring();keepAwake()}
   else document.querySelectorAll("#timers .tm:not(.done)").forEach(el=>{const t=timers.find(x=>x.id===el.dataset.tid);if(t)el.querySelector(".tt").textContent=fmtT(tLeft(t))});
@@ -7189,7 +7195,7 @@ document.addEventListener("click",e=>{const t=e.target;let b;
   if(t.closest("#cookNext")){cookGo(1);return}
   if(b=t.closest("#cookIng")){const l=$("#cookIngList");l.hidden=!l.hidden;b.setAttribute("aria-expanded",String(!l.hidden));if(!l.hidden&&cook)l.innerHTML=`<div class="ing ck-ing" data-r="${esc(cook.r.id)}">${ingHTML(cook.r)}</div>`;return}
   if(b=t.closest("[data-tsec]")){e.preventDefault();const r=R(b.dataset.tr);const tm=startTimer(+b.dataset.tsec,(r?shortT(r.title):"Timer")+" · Schritt "+b.dataset.tn);
-    if(IOS&&store.get("kb-ios","")==="auto"){tm.ios=true;saveT();renderTimers();toClock(+b.dataset.tsec/60)}return}
+    const im=store.get("kb-ios","");if(IOS&&(im==="auto"||(im==="long"&&+b.dataset.tsec>=600))){tm.ios=true;saveT();renderTimers();toClock(+b.dataset.tsec/60)}return}
   if(b=t.closest("[data-tios]")){const x=timers.find(y=>y.id===b.dataset.tios);if(!store.get("kb-ios","")){openIosDlg();return}if(x){x.ios=true;saveT();renderTimers();toClock(tLeft(x)/60000)}return}
   if(t.closest("[data-iosdlg]")){openIosDlg();return}
   if(t.closest("#iosDone")){$("#iosDlg").close();return}
