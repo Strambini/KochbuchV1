@@ -356,6 +356,20 @@ html.ios .ios-only{display:inline}
 .scene>svg{height:170px;bottom:auto}
 .newrec{position:relative;left:auto;bottom:auto;width:auto;margin:6px 0 18px}
 }
+/* Immer da: Häuschen bei jeder Zutat */
+.item.has-pin{grid-template-columns:minmax(0,1fr) auto auto auto!important}
+.pin2{width:40px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--soft);cursor:pointer;display:grid;place-items:center;padding:0}
+.pin2:hover{background:color-mix(in srgb,var(--wheat) 18%,transparent);color:var(--ink)}
+.pin2 svg,.pintip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pintip{display:flex;gap:8px;align-items:flex-start;margin:0 0 12px}
+.pintip svg{flex:none;width:20px;height:20px;margin-top:1px}
+.pinundo{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 10px 10px 16px;border-radius:16px;background:color-mix(in srgb,var(--leaf) 14%,var(--bg));border:1.5px solid var(--leaf);font-weight:600;position:fixed;z-index:45;left:50%;transform:translateX(-50%);bottom:20px;width:min(560px,calc(100vw - 20px));box-shadow:0 8px 28px rgba(0,0,0,.2);animation:pinin .2s ease-out}
+.pinundo .chip{flex:none}
+@keyframes pinin{from{opacity:0;transform:translate(-50%,10px)}}
+@media(max-width:900px){.pinundo{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 80px);font-size:15px}}
+@media(prefers-reduced-motion:reduce){.pinundo{animation:none}}
+.item .nm{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+@media(max-width:600px){.pin2{width:36px}}
 </style>
 </head>
 <body>
@@ -7533,7 +7547,7 @@ const qtyTxt=(q,u)=>{if(u==="g"&&q>=1000)return String(Math.round(q/100)/10).rep
 const keyOf=n=>{const k0=n.replace(/\s*\([^)]*\)/g,"").trim().toLowerCase();return ALIAS[k0]||k0};
 const inPantry=k=>{const P=new Set(state.pantry||[]);if(!P.size)return false;
   const one=t=>{t=t.split(",")[0].trim();if(P.has(t))return true;for(const p of P)if(t.endsWith(" "+p))return true;return false};
-  return / und /.test(k)?k.split(/ und /).every(one):one(k)};
+  if(P.has(k.split(",")[0].trim()))return true;return / und /.test(k)?k.split(/ und /).every(one):one(k)};
 const buildList=()=>buildAll().filter(i=>!inPantry(i.key));
 const pantryHidden=()=>buildAll().filter(i=>inPantry(i.key));
 const buildAll=()=>{
@@ -7698,6 +7712,10 @@ const renderPantry=()=>{const box=$("#pantryBody");if(!box)return;const P=state.
     <form id="pantryForm" class="extra" autocomplete="off"><label for="pantryIn">Zutat hinzufügen</label><div><input id="pantryIn" type="text" list="pantryList" placeholder="z. B. Olivenöl"><button type="submit" class="chip on">Hinzufügen</button></div></form>
     ${sug.length?`<p class="hint">Vorschläge zum Antippen:</p><div class="pchips">${sug.map(k=>`<button type="button" class="chip" data-pantry="${esc(k)}">+ ${esc(pName(k))}</button>`).join("")}</div>`:""}`};
 const addPantry=k=>{k=keyOf(String(k||"")).slice(0,60);if(!k)return;state.pantry=state.pantry||[];if(!state.pantry.includes(k)){state.pantry.push(k);state.pantry.sort((a,b)=>a.localeCompare(b,"de"))}save()};
+const HOUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2L12 4.5l8.5 6.7"/><path d="M6 9.6V19.5h12V9.6"/><path d="M10 19.5v-5h4v5"/></svg>';
+let pinUndo=null,pinT=null;
+const undoHTML=()=>pinUndo?`<div class="pinundo" role="status"><span>„${esc(pinUndo.n)}“ hast du jetzt immer im Haus. Es steht nicht mehr auf der Liste.</span><button type="button" class="chip" data-unpantry="${esc(pinUndo.k)}">Rückgängig</button></div>`:"";
+const tipHTML=()=>(state.pantry||[]).length<5?`<p class="hint pintip">${HOUSE}<span>Hast du etwas immer im Haus, z. B. Gewürze oder Öl? Tippe bei der Zutat auf das Häuschen. Dann taucht sie nicht mehr auf der Liste auf.</span></p>`:"";
 const renderShop=()=>{
   const wkk=wkKey();const items=buildList();const checked=new Set(state.checked[wkk]||[]);const extras=state.extras[wkk]||[];
   const all=items.filter(i=>i.aisle!=="Hast du wahrscheinlich da");
@@ -7715,9 +7733,9 @@ const renderShop=()=>{
   const groups=ORDER.map(a=>[a,items.filter(i=>i.aisle===a).sort((x,y)=>checked.has(x.key)-checked.has(y.key)||x.name.localeCompare(y.name,"de")),exAt(a)]).filter(g=>g[1].length||g[2].length);
   const nDone=items.filter(i=>checked.has(i.key)).length+extras.filter(x=>x.done).length;
   const clearHTML=nDone?`<div class="clearbar"><span><b>${nDone} abgehakt.</b> Schon gekauft? Dann nimm sie von der Liste.</span><button type="button" class="chip on" id="clearBought">Eingekauftes entfernen</button></div>`:"";
-  $("#shop").innerHTML=clearHTML+groups.map(([a,list,exl])=>`<section class="aisle"><h3>${esc(a)}</h3>${a==="Hast du wahrscheinlich da"?`<p class="hint vhint">Hast du etwas davon sowieso immer im Haus? Tippe auf „Immer da“, dann taucht es nicht mehr auf.</p>`:""}${exl.map(exHTML).join("")}${list.map(i=>{const vor=a==="Hast du wahrscheinlich da";const pr=vor?null:priceOf(i);const o=state.prices[i.key]||{};const k=esc(i.key);
-    return `<div class="item ${checked.has(i.key)?"done":""}"><label class="ck"><input type="checkbox" data-key="${k}" ${checked.has(i.key)?"checked":""}><span class="nm">${esc(i.name)}<span class="for">für ${esc([...i.from].join(", "))}${i.part?" · Rest, ein Teil ist schon gekauft":""}</span></span></label><span class="q">${esc(i.q||(i.open?"nach Bedarf":""))}</span>${vor?`<button type="button" class="chip pin" data-pantry="${k}" aria-label="${esc(i.name)} ist immer da">Immer da</button>`:`<button type="button" class="pr ${pr.deal?"deal":""} ${pr.own?"":"est"}" data-pr="${k}" aria-label="Preis ändern">${pr.pay==null?"Preis?":(pr.own?"":"ca. ")+eur(pr.pay)}${pr.deal?`<s>${eur(pr.reg)}</s>`:""}<small>${pr.deal?"Angebot"+(pr.until?" bis "+esc(pr.until.slice(8,10)+"."+pr.until.slice(5,7)+"."):""):esc(pr.label)}</small></button>`}</div>
-    ${vor?"":`<form class="pe" data-pe="${k}" hidden><label>Normalpreis <input type="text" inputmode="decimal" name="p" value="${pr.reg!=null?String(pr.reg).replace(".",","):""}" placeholder="0,00"> €</label><label class="dl"><input type="checkbox" name="deal" ${o.deal?"checked":""}> Angebot</label><label>Aktionspreis <input type="text" inputmode="decimal" name="dp" value="${typeof o.dp==="number"?String(o.dp).replace(".",","):""}" placeholder="0,00"> €</label><label>gültig bis <input type="date" name="until" value="${esc(o.until||"")}"></label><div class="pa"><button type="submit" class="chip on">Speichern</button><button type="button" class="chip" data-pantry="${k}">Hab ich immer da</button>${state.prices[i.key]?`<button type="button" class="chip" data-prreset="${k}">Schätzwert</button>`:""}</div></form>`}`}).join("")}</section>`).join("")+hiddenHTML()+boughtHTML;
+  $("#shop").innerHTML=undoHTML()+clearHTML+tipHTML()+groups.map(([a,list,exl])=>`<section class="aisle"><h3>${esc(a)}</h3>${a==="Hast du wahrscheinlich da"?`<p class="hint vhint">Hast du etwas davon sowieso immer im Haus? Tippe auf „Immer da“, dann taucht es nicht mehr auf.</p>`:""}${exl.map(exHTML).join("")}${list.map(i=>{const vor=a==="Hast du wahrscheinlich da";const pr=vor?null:priceOf(i);const o=state.prices[i.key]||{};const k=esc(i.key);
+    return `<div class="item ${vor?"":"has-pin"} ${checked.has(i.key)?"done":""}"><label class="ck"><input type="checkbox" data-key="${k}" ${checked.has(i.key)?"checked":""}><span class="nm">${esc(i.name)}<span class="for">für ${esc([...i.from].join(", "))}${i.part?" · Rest, ein Teil ist schon gekauft":""}</span></span></label><span class="q">${esc(i.q||(i.open?"nach Bedarf":""))}</span>${vor?`<button type="button" class="chip pin" data-pantry="${k}" data-pn="${esc(i.name)}" aria-label="${esc(i.name)} ist immer da">Immer da</button>`:`<button type="button" class="pr ${pr.deal?"deal":""} ${pr.own?"":"est"}" data-pr="${k}" aria-label="Preis ändern">${pr.pay==null?"Preis?":(pr.own?"":"ca. ")+eur(pr.pay)}${pr.deal?`<s>${eur(pr.reg)}</s>`:""}<small>${pr.deal?"Angebot"+(pr.until?" bis "+esc(pr.until.slice(8,10)+"."+pr.until.slice(5,7)+"."):""):esc(pr.label)}</small></button>`}${vor?"":`<button type="button" class="pin2" data-pantry="${k}" data-pn="${esc(i.name)}" aria-label="${esc(i.name)}: hab ich immer im Haus" title="Hab ich immer da">${HOUSE}</button>`}</div>
+    ${vor?"":`<form class="pe" data-pe="${k}" hidden><label>Normalpreis <input type="text" inputmode="decimal" name="p" value="${pr.reg!=null?String(pr.reg).replace(".",","):""}" placeholder="0,00"> €</label><label class="dl"><input type="checkbox" name="deal" ${o.deal?"checked":""}> Angebot</label><label>Aktionspreis <input type="text" inputmode="decimal" name="dp" value="${typeof o.dp==="number"?String(o.dp).replace(".",","):""}" placeholder="0,00"> €</label><label>gültig bis <input type="date" name="until" value="${esc(o.until||"")}"></label><div class="pa"><button type="submit" class="chip on">Speichern</button><button type="button" class="chip" data-pantry="${k}" data-pn="${esc(i.name)}">Hab ich immer da</button>${state.prices[i.key]?`<button type="button" class="chip" data-prreset="${k}">Schätzwert</button>`:""}</div></form>`}`}).join("")}</section>`).join("")+hiddenHTML()+boughtHTML;
 };
 function renderOrder(){const el=$("#ordList");if(!el)return;const o=orderNow();el.innerHTML=o.map((a,i)=>`<li><span>${esc(a)}</span><button type="button" data-mv="-1" data-i="${i}" aria-label="${esc(a)} nach oben" ${i?"":"disabled"}>↑</button><button type="button" data-mv="1" data-i="${i}" aria-label="${esc(a)} nach unten" ${i<o.length-1?"":"disabled"}>↓</button></li>`).join("")}
 const renderApp=()=>{renderPlan();renderShop();renderNew()};
@@ -7747,8 +7765,8 @@ document.addEventListener("click",e=>{
     state.checked[wkk]=[];if(state.extras[wkk])state.extras[wkk]=state.extras[wkk].filter(x=>!x.done);save();return}
   if(b=t.closest("[data-unbuy]")){const bt=(state.bought||{})[wkKey()];if(bt){delete bt[b.dataset.unbuy];if(!Object.keys(bt).length)delete state.bought[wkKey()]}save();return}
   if(t.closest("#unbuyAll")){if(state.bought)delete state.bought[wkKey()];save();return}
-  if(b=t.closest("[data-pantry]")){e.preventDefault();addPantry(b.dataset.pantry);return}
-  if(b=t.closest("[data-unpantry]")){state.pantry=(state.pantry||[]).filter(k=>k!==b.dataset.unpantry);save();return}
+  if(b=t.closest("[data-pantry]")){e.preventDefault();if(b.dataset.pn){pinUndo={k:keyOf(String(b.dataset.pantry)).slice(0,60),n:b.dataset.pn};clearTimeout(pinT);pinT=setTimeout(()=>{pinUndo=null;renderShop()},15000)}addPantry(b.dataset.pantry);return}
+  if(b=t.closest("[data-unpantry]")){if(pinUndo&&pinUndo.k===b.dataset.unpantry)pinUndo=null;state.pantry=(state.pantry||[]).filter(k=>k!==b.dataset.unpantry);save();return}
   if(t.closest("#pantryEdit")){const d=$("#pantryBox");d.open=true;d.scrollIntoView({behavior:"smooth",block:"center"});return}
   if(t.closest("#resetList")){state.checked[wkKey()]=[];(state.extras[wkKey()]||[]).forEach(x=>x.done=false);save();return}
   if(t.closest("#copyList")){const txt=listText();const box=$("#copyBox");
