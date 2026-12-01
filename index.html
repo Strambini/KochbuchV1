@@ -258,6 +258,11 @@ body:not([data-view=rezepte]) .bar{display:none}
 .sact{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:600px){.sug{grid-template-columns:64px minmax(0,1fr)}.sth{width:64px;grid-row:auto}.sact{grid-column:1/-1}.have{padding:16px}}
 @media(max-width:900px){.havechips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px 2px;scrollbar-width:none}.havechips>*{flex:none}}
+.pchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip.pin{height:36px;padding:0 12px;font-size:13px}
+.vhint{margin:-2px 0 6px}
+.pnote{font-size:14px;color:var(--soft);margin:18px 0 0}
+.linkbtn{font:inherit;font-weight:700;color:var(--red);background:none;border:0;padding:0 2px;cursor:pointer;text-decoration:underline;min-height:32px}
 </style>
 </head>
 <body>
@@ -326,6 +331,7 @@ body:not([data-view=rezepte]) .bar{display:none}
         <div class="total" id="shopSum"></div>
         <div class="meter"><div id="shopBar"></div></div><p id="shopProg"></p>
         <form id="extraForm" class="extra"><label for="extra">Eigener Artikel</label><div><input id="extra" type="text" placeholder="z. B. Spülmittel" autocomplete="off"><button type="submit" class="chip on">Hinzufügen</button></div><select id="extraAisle" aria-label="Abteilung"><option value="">Abteilung automatisch erkennen</option></select></form>
+        <details class="ord" id="pantryBox"><summary>Immer im Haus</summary><div id="pantryBody"></div><datalist id="pantryList"></datalist></details>
         <details class="ord"><summary>Reihenfolge im Markt anpassen</summary><p class="hint">Sortiere die Abteilungen so, wie du durch deinen Edeka läufst.</p><ol id="ordList"></ol></details>
         <button type="button" class="chip on pdfbtn" id="pdfList">Als PDF zum Drucken</button>
         <div class="acts"><button type="button" class="chip" id="copyList">Liste kopieren</button><button type="button" class="chip" id="resetList">Haken zurücksetzen</button></div>
@@ -6626,9 +6632,9 @@ document.addEventListener("input",e=>{
 });
 
 /* ---------- App-Zustand: Wochenplan & Einkaufsliste ---------- */
-let state={plan:{},checked:{},extras:{},prices:{},order:[],bought:{},updated:0};
+let state={plan:{},checked:{},extras:{},prices:{},order:[],bought:{},pantry:[],updated:0};
 let wk=0,view="rezepte";
-const loadLocal=()=>{const v=store.get("kb-app",null);if(v&&typeof v==="object")state={plan:v.plan||{},checked:v.checked||{},extras:v.extras||{},prices:v.prices||{},order:v.order||[],bought:v.bought||{},updated:v.updated||0}};
+const loadLocal=()=>{const v=store.get("kb-app",null);if(v&&typeof v==="object")state={plan:v.plan||{},checked:v.checked||{},extras:v.extras||{},prices:v.prices||{},order:v.order||[],bought:v.bought||{},pantry:Array.isArray(v.pantry)?v.pantry:[],updated:v.updated||0}};
 loadLocal();
 let ref=null,writing=false,dirty=false,timer=null,synced=false;
 const setSync=(txt,ok)=>["#sync1","#sync2"].forEach(id=>{const e=$(id);e.textContent=txt;e.classList.toggle("ok",!!ok)});
@@ -6652,7 +6658,7 @@ const save=()=>{state.updated=Date.now();store.set("kb-app",state);dirty=true;cl
       const d=snap.exists?snap.data():null;
       if(!d){if(state.updated){dirty=true;flush()}else if(synced)setSync("In deinem Claude-Konto gespeichert, auf allen Geräten gleich.",true);return}
       if(dirty||writing)return;
-      if((d.updated||0)>=state.updated){state={plan:{...(d.plan||{})},checked:{...(d.checked||{})},extras:{...(d.extras||{})},prices:{...(d.prices||{})},order:Array.isArray(d.order)?[...d.order]:[],bought:{...(d.bought||{})},updated:d.updated||0};store.set("kb-app",state);renderApp()}
+      if((d.updated||0)>=state.updated){state={plan:{...(d.plan||{})},checked:{...(d.checked||{})},extras:{...(d.extras||{})},prices:{...(d.prices||{})},order:Array.isArray(d.order)?[...d.order]:[],bought:{...(d.bought||{})},pantry:Array.isArray(d.pantry)?[...d.pantry]:[],updated:d.updated||0};store.set("kb-app",state);renderApp()}
       else{dirty=true;flush()}
       if(synced)setSync("In deinem Claude-Konto gespeichert, auf allen Geräten gleich.",true);
     },()=>{clearTimeout(t);setSync("Konto-Speicher gerade nicht erreichbar. Änderungen bleiben in diesem Browser.",false)});
@@ -6682,7 +6688,14 @@ const orderNow=()=>{const o=(state.order||[]).filter(a=>DEF_ORDER.includes(a));D
 let ORDER=[];const syncOrder=()=>{ORDER=[...orderNow(),"Hast du wahrscheinlich da"]};syncOrder();
 const exAisle=x=>x.a&&DEF_ORDER.includes(x.a)?x.a:aisleOf(x.t.toLowerCase());
 const qtyTxt=(q,u)=>{if(u==="g"&&q>=1000)return String(Math.round(q/100)/10).replace(".",",")+" kg";if(u==="ml"&&q>=1000)return String(Math.round(q/100)/10).replace(".",",")+" l";if(!u)q=Math.ceil(q-.01);return fmt(q,u)};
-const buildList=()=>{
+/* Vorrat: Zutaten, die immer im Haus sind, erscheinen nicht auf der Liste */
+const keyOf=n=>{const k0=n.replace(/\s*\([^)]*\)/g,"").trim().toLowerCase();return ALIAS[k0]||k0};
+const inPantry=k=>{const P=new Set(state.pantry||[]);if(!P.size)return false;
+  const one=t=>{t=t.split(",")[0].trim();if(P.has(t))return true;for(const p of P)if(t.endsWith(" "+p))return true;return false};
+  return / und /.test(k)?k.split(/ und /).every(one):one(k)};
+const buildList=()=>buildAll().filter(i=>!inPantry(i.key));
+const pantryHidden=()=>buildAll().filter(i=>inPantry(i.key));
+const buildAll=()=>{
   const map=new Map();
   weekDays().forEach(d=>(state.plan[iso(d)]||[]).forEach(e=>{
     const r=R(e.r);if(!r)return;const f=e.n/r.yield.n;
@@ -6833,6 +6846,17 @@ const priceOf=i=>{const o=state.prices[i.key];const est=estimate(i);
   const dealOn=!!(o&&o.deal&&typeof o.dp==="number"&&(!o.until||o.until>=isoToday));
   return {reg,own,label:est?est.label:"",deal:dealOn,pay:dealOn?o.dp:reg,until:o&&o.until||"",expired:!!(o&&o.deal&&o.until&&o.until<isoToday)}};
 const totals=(items,checkedSet)=>{let sum=0,save=0,unknown=0,est=false;items.filter(i=>i.aisle!=="Hast du wahrscheinlich da").forEach(i=>{const pr=priceOf(i);if(pr.pay==null){unknown++;return}sum+=pr.pay;if(pr.deal&&pr.reg!=null)save+=Math.max(0,pr.reg-pr.pay);if(!pr.own)est=true});return {sum,save,unknown,est}};
+const PANTRY_SUG=["salz","pfeffer","wasser","öl","olivenöl","rapsöl","zucker","mehl","butter","speisestärke","backpulver","natron","vanillezucker","brauner zucker","gemüsebrühe","sojasauce","senf","tomatenmark","honig","paprika edelsüß","currypulver","zimt","muskat","kreuzkümmel","oregano","chiliflocken","knoblauchzehen","zwiebeln"];
+const ALL_KEYS=(()=>{const m=new Map();RECIPES.forEach(r=>r.ingredients.filter(g=>g.shop!==false).forEach(g=>g.items.forEach(it=>{const k=keyOf(it[2]);if(k&&!/topf|körbchen|backpapier|arbeitsfläche|für die form/.test(k))m.set(k,(m.get(k)||0)+1)})));return m})();
+const pName=k=>k==="eier"?"Eier":capN(k);
+const hiddenHTML=()=>{const h=pantryHidden();if(!h.length)return "";return `<p class="pnote">Nicht aufgeführt, weil immer im Haus: ${esc(h.map(i=>i.name).join(", "))}. <button type="button" class="linkbtn" id="pantryEdit">Ändern</button></p>`};
+const renderPantry=()=>{const box=$("#pantryBody");if(!box)return;const P=state.pantry||[];
+  const sug=PANTRY_SUG.filter(k=>ALL_KEYS.has(k)&&!P.includes(k)).slice(0,16);
+  box.innerHTML=`<p class="hint">Was du hier einträgst, taucht nicht mehr auf der Einkaufsliste auf und zählt nicht zur Summe.</p>
+    <div class="pchips">${P.length?P.map(k=>`<button type="button" class="chip hchip" data-unpantry="${esc(k)}" aria-label="${esc(pName(k))} entfernen">${esc(pName(k))}<span aria-hidden="true">×</span></button>`).join(""):`<span class="hint">Noch nichts eingetragen.</span>`}</div>
+    <form id="pantryForm" class="extra" autocomplete="off"><label for="pantryIn">Zutat hinzufügen</label><div><input id="pantryIn" type="text" list="pantryList" placeholder="z. B. Olivenöl"><button type="submit" class="chip on">Hinzufügen</button></div></form>
+    ${sug.length?`<p class="hint">Vorschläge zum Antippen:</p><div class="pchips">${sug.map(k=>`<button type="button" class="chip" data-pantry="${esc(k)}">+ ${esc(pName(k))}</button>`).join("")}</div>`:""}`};
+const addPantry=k=>{k=keyOf(String(k||"")).slice(0,60);if(!k)return;state.pantry=state.pantry||[];if(!state.pantry.includes(k)){state.pantry.push(k);state.pantry.sort((a,b)=>a.localeCompare(b,"de"))}save()};
 const renderShop=()=>{
   const wkk=wkKey();const items=buildList();const checked=new Set(state.checked[wkk]||[]);const extras=state.extras[wkk]||[];
   const all=items.filter(i=>i.aisle!=="Hast du wahrscheinlich da");
@@ -6843,16 +6867,16 @@ const renderShop=()=>{
   const t=totals(items);$("#shopSum").innerHTML=items.length?`<span>Summe ${t.est?"ca. ":""}</span><b>${eur(t.sum)}</b>${t.save>0?`<em>Du sparst ${eur(t.save)} durch Angebote</em>`:""}${t.unknown?`<small>${t.unknown} Artikel ohne Preis</small>`:""}<small>Schätzwerte sind mit „ca.“ markiert. Tippe auf einen Preis, um deinen Edeka-Preis oder ein Angebot einzutragen.</small>`:"";
   const bought=Object.entries((state.bought||{})[wkk]||{}).sort((a,b)=>a[1].n.localeCompare(b[1].n,"de"));
   const bOpen=!!document.querySelector("#shop details.bought[open]");const boughtHTML=bought.length?`<details class="bought"${bOpen?" open":""}><summary>Schon eingekauft (${bought.length})</summary><p class="hint">Diese Artikel hast du schon gekauft. Kommt durch neue Rezepte mehr dazu, steht nur der Rest wieder auf der Liste.</p>${bought.map(([k,b])=>`<div class="bitem"><span>${esc(b.n)}</span><button type="button" class="chip" data-unbuy="${esc(k)}">Zurück auf die Liste</button></div>`).join("")}<button type="button" class="chip" id="unbuyAll">Alle zurück auf die Liste</button></details>`:"";
-  if(!items.length&&!extras.length){$("#shop").innerHTML=bought.length?`<div class="emptybox">Alles erledigt: Für diese Woche ist alles eingekauft. Neue Rezepte im <a href="#plan">Wochenplan</a> landen wieder hier.</div>${boughtHTML}`:`<div class="emptybox">Für diese Woche ist noch nichts geplant. Leg im <a href="#plan">Wochenplan</a> Rezepte auf die Tage, dann erscheint hier die Einkaufsliste.</div>`;return}
+  renderPantry();if(!items.length&&!extras.length){$("#shop").innerHTML=(hiddenHTML()&&state.plan&&weekDays().some(d=>(state.plan[iso(d)]||[]).length)?`<div class="emptybox">Alles, was die Rezepte dieser Woche brauchen, hast du immer im Haus.</div>`+hiddenHTML():"")||(bought.length?`<div class="emptybox">Alles erledigt: Für diese Woche ist alles eingekauft. Neue Rezepte im <a href="#plan">Wochenplan</a> landen wieder hier.</div>${boughtHTML}`:`<div class="emptybox">Für diese Woche ist noch nichts geplant. Leg im <a href="#plan">Wochenplan</a> Rezepte auf die Tage, dann erscheint hier die Einkaufsliste.</div>`);return}
   syncOrder();renderOrder();
   const exAt=a=>extras.map((x,i)=>({x,i})).filter(o=>exAisle(o.x)===a).sort((p,q)=>p.x.done-q.x.done);
   const exHTML=({x,i})=>`<div class="item ${x.done?"done":""}"><label class="ck"><input type="checkbox" data-ex="${i}" ${x.done?"checked":""}><span class="nm">${esc(x.t)}<span class="for">eigener Artikel</span></span></label><span></span><button type="button" class="del" data-exdel="${i}" aria-label="Löschen">×</button></div>`;
   const groups=ORDER.map(a=>[a,items.filter(i=>i.aisle===a).sort((x,y)=>checked.has(x.key)-checked.has(y.key)||x.name.localeCompare(y.name,"de")),exAt(a)]).filter(g=>g[1].length||g[2].length);
   const nDone=items.filter(i=>checked.has(i.key)).length+extras.filter(x=>x.done).length;
   const clearHTML=nDone?`<div class="clearbar"><span><b>${nDone} abgehakt.</b> Schon gekauft? Dann nimm sie von der Liste.</span><button type="button" class="chip on" id="clearBought">Eingekauftes entfernen</button></div>`:"";
-  $("#shop").innerHTML=clearHTML+groups.map(([a,list,exl])=>`<section class="aisle"><h3>${esc(a)}</h3>${exl.map(exHTML).join("")}${list.map(i=>{const vor=a==="Hast du wahrscheinlich da";const pr=vor?null:priceOf(i);const o=state.prices[i.key]||{};const k=esc(i.key);
-    return `<div class="item ${checked.has(i.key)?"done":""}"><label class="ck"><input type="checkbox" data-key="${k}" ${checked.has(i.key)?"checked":""}><span class="nm">${esc(i.name)}<span class="for">für ${esc([...i.from].join(", "))}${i.part?" · Rest, ein Teil ist schon gekauft":""}</span></span></label><span class="q">${esc(i.q||(i.open?"nach Bedarf":""))}</span>${vor?"<span></span>":`<button type="button" class="pr ${pr.deal?"deal":""} ${pr.own?"":"est"}" data-pr="${k}" aria-label="Preis ändern">${pr.pay==null?"Preis?":(pr.own?"":"ca. ")+eur(pr.pay)}${pr.deal?`<s>${eur(pr.reg)}</s>`:""}<small>${pr.deal?"Angebot"+(pr.until?" bis "+esc(pr.until.slice(8,10)+"."+pr.until.slice(5,7)+"."):""):esc(pr.label)}</small></button>`}</div>
-    ${vor?"":`<form class="pe" data-pe="${k}" hidden><label>Normalpreis <input type="text" inputmode="decimal" name="p" value="${pr.reg!=null?String(pr.reg).replace(".",","):""}" placeholder="0,00"> €</label><label class="dl"><input type="checkbox" name="deal" ${o.deal?"checked":""}> Angebot</label><label>Aktionspreis <input type="text" inputmode="decimal" name="dp" value="${typeof o.dp==="number"?String(o.dp).replace(".",","):""}" placeholder="0,00"> €</label><label>gültig bis <input type="date" name="until" value="${esc(o.until||"")}"></label><div class="pa"><button type="submit" class="chip on">Speichern</button>${state.prices[i.key]?`<button type="button" class="chip" data-prreset="${k}">Schätzwert</button>`:""}</div></form>`}`}).join("")}</section>`).join("")+boughtHTML;
+  $("#shop").innerHTML=clearHTML+groups.map(([a,list,exl])=>`<section class="aisle"><h3>${esc(a)}</h3>${a==="Hast du wahrscheinlich da"?`<p class="hint vhint">Hast du etwas davon sowieso immer im Haus? Tippe auf „Immer da“, dann taucht es nicht mehr auf.</p>`:""}${exl.map(exHTML).join("")}${list.map(i=>{const vor=a==="Hast du wahrscheinlich da";const pr=vor?null:priceOf(i);const o=state.prices[i.key]||{};const k=esc(i.key);
+    return `<div class="item ${checked.has(i.key)?"done":""}"><label class="ck"><input type="checkbox" data-key="${k}" ${checked.has(i.key)?"checked":""}><span class="nm">${esc(i.name)}<span class="for">für ${esc([...i.from].join(", "))}${i.part?" · Rest, ein Teil ist schon gekauft":""}</span></span></label><span class="q">${esc(i.q||(i.open?"nach Bedarf":""))}</span>${vor?`<button type="button" class="chip pin" data-pantry="${k}" aria-label="${esc(i.name)} ist immer da">Immer da</button>`:`<button type="button" class="pr ${pr.deal?"deal":""} ${pr.own?"":"est"}" data-pr="${k}" aria-label="Preis ändern">${pr.pay==null?"Preis?":(pr.own?"":"ca. ")+eur(pr.pay)}${pr.deal?`<s>${eur(pr.reg)}</s>`:""}<small>${pr.deal?"Angebot"+(pr.until?" bis "+esc(pr.until.slice(8,10)+"."+pr.until.slice(5,7)+"."):""):esc(pr.label)}</small></button>`}</div>
+    ${vor?"":`<form class="pe" data-pe="${k}" hidden><label>Normalpreis <input type="text" inputmode="decimal" name="p" value="${pr.reg!=null?String(pr.reg).replace(".",","):""}" placeholder="0,00"> €</label><label class="dl"><input type="checkbox" name="deal" ${o.deal?"checked":""}> Angebot</label><label>Aktionspreis <input type="text" inputmode="decimal" name="dp" value="${typeof o.dp==="number"?String(o.dp).replace(".",","):""}" placeholder="0,00"> €</label><label>gültig bis <input type="date" name="until" value="${esc(o.until||"")}"></label><div class="pa"><button type="submit" class="chip on">Speichern</button><button type="button" class="chip" data-pantry="${k}">Hab ich immer da</button>${state.prices[i.key]?`<button type="button" class="chip" data-prreset="${k}">Schätzwert</button>`:""}</div></form>`}`}).join("")}</section>`).join("")+hiddenHTML()+boughtHTML;
 };
 function renderOrder(){const el=$("#ordList");if(!el)return;const o=orderNow();el.innerHTML=o.map((a,i)=>`<li><span>${esc(a)}</span><button type="button" data-mv="-1" data-i="${i}" aria-label="${esc(a)} nach oben" ${i?"":"disabled"}>↑</button><button type="button" data-mv="1" data-i="${i}" aria-label="${esc(a)} nach unten" ${i<o.length-1?"":"disabled"}>↓</button></li>`).join("")}
 const renderApp=()=>{renderPlan();renderShop()};
@@ -6882,6 +6906,9 @@ document.addEventListener("click",e=>{
     state.checked[wkk]=[];if(state.extras[wkk])state.extras[wkk]=state.extras[wkk].filter(x=>!x.done);save();return}
   if(b=t.closest("[data-unbuy]")){const bt=(state.bought||{})[wkKey()];if(bt){delete bt[b.dataset.unbuy];if(!Object.keys(bt).length)delete state.bought[wkKey()]}save();return}
   if(t.closest("#unbuyAll")){if(state.bought)delete state.bought[wkKey()];save();return}
+  if(b=t.closest("[data-pantry]")){e.preventDefault();addPantry(b.dataset.pantry);return}
+  if(b=t.closest("[data-unpantry]")){state.pantry=(state.pantry||[]).filter(k=>k!==b.dataset.unpantry);save();return}
+  if(t.closest("#pantryEdit")){const d=$("#pantryBox");d.open=true;d.scrollIntoView({behavior:"smooth",block:"center"});return}
   if(t.closest("#resetList")){state.checked[wkKey()]=[];(state.extras[wkKey()]||[]).forEach(x=>x.done=false);save();return}
   if(t.closest("#copyList")){const txt=listText();const box=$("#copyBox");
     const fallback=()=>{box.hidden=false;box.value=txt;box.select();$("#copyMsg").textContent="Kopieren wurde blockiert. Markiere den Text unten und kopiere ihn selbst."};
@@ -6893,6 +6920,8 @@ document.addEventListener("change",e=>{
   if(t.matches("[data-ex]")){state.extras[wkKey()][+t.dataset.ex].done=t.checked;save()}
 });
 $("#extraAisle").innerHTML+=DEF_ORDER.map(a=>`<option>${esc(a)}</option>`).join("");
+document.addEventListener("submit",e=>{if(e.target.id!=="pantryForm")return;e.preventDefault();const i=$("#pantryIn");const v=i.value.trim();if(!v)return;addPantry(v);setTimeout(()=>{const n=$("#pantryIn");if(n)n.focus()},0)});
+$("#pantryList").innerHTML=[...ALL_KEYS.keys()].sort((a,b)=>a.localeCompare(b,"de")).map(k=>`<option value="${esc(pName(k))}"></option>`).join("");
 $("#extraForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#extra").value.trim().slice(0,80);if(!v)return;const it={t:v,done:false};const a=$("#extraAisle").value;if(a)it.a=a;(state.extras[wkKey()]=state.extras[wkKey()]||[]).push(it);$("#extra").value="";$("#extraAisle").value="";save()});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mv]");if(!b)return;const o=orderNow();const i=+b.dataset.i,j=i+(+b.dataset.mv);if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];state.order=o;save()});
 
@@ -6969,7 +6998,7 @@ const openSearch=()=>{show("rezepte");document.querySelectorAll(".dock a").forEa
 document.querySelector('.dock a[data-v="suche"]').addEventListener("click",e=>{e.preventDefault();if(location.hash!=="#suche")location.hash="suche";openSearch()});
 window.addEventListener("hashchange",go);go();
 $("#expData").addEventListener("click",()=>{const b=new Blob([JSON.stringify(state,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="kochbuch-daten-"+iso(today)+".json";document.body.appendChild(a);a.click();a.remove();$("#bkMsg").textContent="Sicherung gespeichert."});
-$("#impData").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d.plan!=="object")throw 0;state={plan:d.plan||{},checked:d.checked||{},extras:d.extras||{},prices:d.prices||{},order:Array.isArray(d.order)?d.order:[],bought:d.bought||{},updated:Date.now()};save();$("#bkMsg").textContent="Daten geladen."}catch(err){$("#bkMsg").textContent="Die Datei ist keine gültige Kochbuch-Sicherung."}e.target.value=""});
+$("#impData").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d.plan!=="object")throw 0;state={plan:d.plan||{},checked:d.checked||{},extras:d.extras||{},prices:d.prices||{},order:Array.isArray(d.order)?d.order:[],bought:d.bought||{},pantry:Array.isArray(d.pantry)?d.pantry:[],updated:Date.now()};save();$("#bkMsg").textContent="Daten geladen."}catch(err){$("#bkMsg").textContent="Die Datei ist keine gültige Kochbuch-Sicherung."}e.target.value=""});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 }
