@@ -5783,6 +5783,41 @@ const RECIPES=[
     "<b>Auf dem Gasgrill:</b> Einen Pizzastein aus Cordierit gründlich vorheizen und auf einen Ziegelstein oder eine umgedrehte Form stellen, damit die heiße Luft auch über die Pizza strömt."
   ],
   source:{name:"BURNHARD, Grundrezept italienischer Pizzateig",url:"https://www.burnhard.com/en/recipes/pizza/basic-recipe-for-italian-pizza-dough"}
+},
+{
+  id:"basmatireis",
+  title:"Basmatireis (Quellmethode)",
+  category:"Snacks, Saucen & Co.",
+  tags:["Vegan", "Grundrezept", "Beilage"],
+  art:"teller",
+  color:"#f8f4ea",
+  intro:"Lockerer, duftender Basmatireis als Beilage: gründlich waschen, mit anderthalbfacher Wassermenge aufkochen und bei kleinster Hitze quellen lassen. Die Körner bleiben einzeln und nichts muss abgegossen werden.",
+  yield:{n:4,unit:["Portion", "Portionen"]},
+  time:{active:"5 Min.",total:"ca. 25 Min."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Zutaten",items:[
+      [250, "g", "Basmatireis"],
+      [450, "ml", "Wasser"],
+      [1, "TL", "Salz (1–2 TL, nach Geschmack)"]
+    ]}
+  ],
+  steps:[
+    "Den Reis in ein Sieb geben und unter kaltem Wasser mehrmals waschen, bis das Wasser nicht mehr trüb ist. So geht die überschüssige Stärke weg und die Körner kleben später nicht.",
+    "Reis, Wasser und Salz in einen Topf mit gut schließendem Deckel geben und aufkochen.",
+    "Die Hitze auf die kleinste Stufe stellen, den Deckel auflegen und den Reis etwa <b>15 Minuten</b> quellen lassen, bis das Wasser ganz aufgesogen ist. Dabei nicht umrühren und den Deckel möglichst geschlossen lassen.",
+    "Den Topf vom Herd nehmen und den Reis mit Deckel noch <b>5 Minuten</b> ruhen lassen. Zum Schluss mit einer Gabel auflockern und servieren."
+  ],
+  plan:[
+    ["Reis waschen",3],["Mit Wasser und Salz aufkochen",3],["Bei kleinster Hitze quellen lassen",15],["Ruhen lassen und auflockern",5],["Fertig",0]
+  ],
+  planStart:"18:30",
+  tips:[
+    "<b>Mit Tassen statt Waage:</b> 1 Tasse Reis auf 1½ Tassen Wasser. Das entspricht ungefähr 250 g Reis auf 450 ml Wasser.",
+    "<b>Nicht anbrennen lassen:</b> Wirklich die kleinste Stufe wählen und am besten einen Topf mit dickem Boden nehmen.",
+    "<b>Wassermethode:</b> Den gewaschenen Reis in der etwa sechsfachen Menge Salzwasser ohne Deckel rund 15 Minuten köcheln, abgießen und kurz ausdampfen lassen. So kann nichts anbrennen, und laut Bundesinstitut für Risikobewertung gelangt weniger Arsen aus dem Reis ins Essen. Dafür gehen etwas mehr Nährstoffe verloren."
+  ],
+  source:{name:"LECKER.de, Reis kochen: zwei einfache Garmethoden",url:"https://www.lecker.de/reis-kochen-zwei-einfache-garmethoden-50057.html"}
 }
 ];
 const CAT_ORDER=["Hauptgerichte","Nudeln & Gnocchi","Aufläufe & Lasagne","Suppen & Eintöpfe","Herzhaft gebacken","Brot & Backen","Kuchen & Gebäck","Desserts & Frühstück","Snacks, Saucen & Co."];
@@ -6436,7 +6471,8 @@ const ART_SPEC={
 "tuerkische-pasta-yalanci-manti":{k:"pasta",p:"farfalle",n:46,top:"#f8f4ec",topR:134,drizzle:"#d4482a",dn:20,t:"hack*30,chiliflocken*30,minze*7",plate:"#2f5d62"},
 "spaghetti-allassassina":{k:"pasta",p:"spaghetti",c:"#7a2214",mixed:1,pc:"#d0552e",t:"chiliflocken*30,chili*3"},
 "pizzateig-8-stunden":{k:"dough",oil:1},
-"pizzateig-24-stunden":{k:"dough",box:1,oil:1}
+"pizzateig-24-stunden":{k:"dough",box:1,oil:1},
+"basmatireis":{k:"porridge",c:"#f8f4ea",tex:"reis",t:"",bowl:"#c66a3d"}
 };
 /*ART-END*/
 const artOf=(r,m="b")=>r.art==="brot"?breadSVG(r.color):(typeof ART_SPEC!=="undefined"&&ART_SPEC[r.id])?dishSVG(r,m):({quiche:quicheSVG}[r.art]||plateSVG)(r.color);
