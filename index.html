@@ -314,6 +314,25 @@ body.cooking{overflow:hidden}
 .ck-nav .chip{flex:1;height:60px;border-radius:30px;font-size:18px;max-width:380px}
 .ck-nav .chip:first-child{margin-left:auto}.ck-nav .chip:last-child{margin-right:auto}
 .ck-nav .chip:disabled{opacity:.4;cursor:default}
+.tb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.tb.ph.on{background:#f0c065;color:#22170f;border-color:#f0c065}
+.ios-only{display:none}
+html.ios .ios-only{display:inline}
+.dlg{border:0;border-radius:20px;padding:0;width:min(580px,calc(100vw - 20px));max-height:calc(100dvh - 30px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dlg::backdrop{background:rgba(20,12,6,.55)}
+.dlg-in{padding:24px clamp(18px,4vw,30px) 20px}
+.dlg h2{font-size:28px;margin-bottom:10px;outline:none}
+.dlg h3{font-size:20px;margin:22px 0 8px}
+.dlg p{margin:0 0 10px}
+.dlg-steps{margin:0;padding-left:1.4em}
+.dlg-steps li{margin-bottom:8px}
+.dlg-test{display:inline-flex;align-items:center;text-decoration:none;margin-top:6px}
+.dlg-opts{display:grid;gap:8px}
+.dlg-opts label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer}
+.dlg-opts input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--cover)}
+.dlg-opts label:has(input:checked){border-color:var(--wheat);background:color-mix(in srgb,var(--wheat) 12%,transparent)}
+.dlg-nav{display:flex;justify-content:flex-end;margin-top:14px}
+.dlg-nav .chip{min-width:140px}
 @media(max-width:900px){.timers{left:10px;right:10px;width:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 78px)}}
 </style>
 </head>
@@ -405,6 +424,30 @@ body.cooking{overflow:hidden}
   <div id="cookT" class="ck-timers"></div>
   <div class="ck-nav"><button type="button" id="cookPrev" class="chip">Zurück</button><button type="button" id="cookNext" class="chip on">Weiter</button></div>
 </div>
+<dialog id="iosDlg" class="dlg" aria-labelledby="iosT">
+  <div class="dlg-in">
+    <h2 id="iosT" tabindex="-1" autofocus>Alarm auch im Standby</h2>
+    <p>Eine Web-App darf auf dem iPhone nicht klingeln, wenn der Bildschirm aus ist. Deshalb stellt das Kochbuch über einen kleinen Kurzbefehl zusätzlich einen Timer in deiner <b>Uhr-App</b>. Der klingelt immer, auch im Standby und bei gesperrtem Handy.</p>
+    <h3>Einmal einrichten (ca. 2 Minuten)</h3>
+    <ol class="dlg-steps">
+      <li>Öffne die App <b>Kurzbefehle</b> und tippe oben rechts auf <b>+</b>.</li>
+      <li>Tippe oben auf den Namen und nenne den Kurzbefehl genau <b style="white-space:nowrap">Kochbuch-Timer</b>.</li>
+      <li>Tippe auf <b>Aktion hinzufügen</b>, suche nach <b>Timer starten</b> und tippe darauf (App Uhr).</li>
+      <li>Tippe in der Aktion auf die Zahl. Wähle dann über der Tastatur <b>Kurzbefehleingabe</b>. Falls du sie dort nicht siehst: Zahl gedrückt halten, <b>Variable auswählen</b>, <b>Kurzbefehleingabe</b>. Die Einheit bleibt <b>Minuten</b>.</li>
+      <li>Oben erscheint jetzt vielleicht „Empfange … Eingabe von Nirgendwo“. Das kannst du so lassen. Tippe auf <b>Fertig</b>.</li>
+    </ol>
+    <p><a class="chip on dlg-test" href="shortcuts://run-shortcut?name=Kochbuch-Timer&amp;input=text&amp;text=1">Testen: 1-Minuten-Timer stellen</a></p>
+    <p class="hint">Das iPhone fragt beim ersten Mal, ob das Kochbuch „Kurzbefehle“ öffnen darf: Tippe auf Öffnen. Danach kommst du oben links über „◀ Kochbuch“ oder mit einem Wisch zurück. In der Uhr-App sollte jetzt ein Timer über 1 Minute laufen.</p>
+    <h3>Wann soll die iPhone-Uhr gestellt werden?</h3>
+    <div class="dlg-opts">
+      <label><input type="radio" name="iosm" value="auto"><span><b>Immer automatisch.</b> Tippst du im Rezept auf eine Zeit, wird die iPhone-Uhr gleich mitgestellt.</span></label>
+      <label><input type="radio" name="iosm" value="on"><span><b>Nur auf Wunsch.</b> Über die Glocke in der Timer-Leiste.</span></label>
+      <label><input type="radio" name="iosm" value=""><span><b>Aus.</b> Nur der Timer im Kochbuch.</span></label>
+    </div>
+    <p class="hint">Pausierst oder verlängerst du einen Timer im Kochbuch, ändert sich die iPhone-Uhr nicht mit. Tipp dann einfach nochmal auf die Glocke.</p>
+    <div class="dlg-nav"><button type="button" id="iosDone" class="chip on">Fertig</button></div>
+  </div>
+</dialog>
 <nav class="dock" aria-label="App-Navigation">
   <a href="#rezepte" data-v="rezepte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5zM13 4h5.5c.8 0 1.5.7 1.5 1.5v12c0 .8-.7 1.5-1.5 1.5H13z"/></svg><span>Rezepte</span></a>
   <a href="#suche" data-v="suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span>Suchen</span></a>
@@ -6597,7 +6640,7 @@ $("#recipes").innerHTML=RECIPES.map(r=>{
   <p class="intro">${esc(r.intro)}</p></div>
   <div>${r.tags.map(t=>`<span class="tag ${/veg/i.test(t)?"v":""}">${esc(t)}</span>`).join('')}</div></div>
   <div class="meta"><div><span>Ergibt</span><b>${esc(yieldTxt(r,r.yield.n))}</b></div><div><span>Arbeitszeit</span><b>${esc(r.time.active)}</b></div>${r.time.rest?`<div><span>Ruhe & Gare</span><b>${esc(r.time.rest)}</b></div>`:""}${r.time.bake?`<div><span>Garzeit</span><b>${esc(r.time.bake)}</b></div>`:""}<div><span>Gesamt</span><b>${esc(r.time.total)}</b></div><div><span>Schwierigkeit</span><b>${esc(r.level)}</b></div></div>
-  <div class="cookrow"><button type="button" class="chip on" data-cook="${esc(r.id)}">${IC.chef}Kochmodus starten</button><span class="hint">Schritt für Schritt, große Schrift, Timer zum Antippen. Der Bildschirm bleibt an.</span></div>
+  <div class="cookrow"><button type="button" class="chip on" data-cook="${esc(r.id)}">${IC.chef}Kochmodus starten</button><span class="hint">Schritt für Schritt, große Schrift, Timer zum Antippen. Der Bildschirm bleibt an. <button type="button" class="linkbtn ios-only" data-iosdlg>Alarm auch im Standby</button></span></div>
   <div class="spread">
     <aside class="ing"><h3>Zutaten</h3>
       <div class="scale"><button type="button" data-d="-1" data-r="${esc(r.id)}" aria-label="Weniger">−</button><output id="out-${esc(r.id)}">${esc(yieldTxt(r,scales[r.id]))}</output><button type="button" data-d="1" data-r="${esc(r.id)}" aria-label="Mehr">+</button></div>
@@ -7086,6 +7129,15 @@ document.addEventListener("change",async e=>{const t=e.target;if(!t.matches("[da
   try{const b=await resize(f);try{await idbDo("readwrite",st=>st.put(b,id));m.textContent="Foto gespeichert. Es ersetzt jetzt die Zeichnung."}catch(err){m.textContent="Foto angezeigt, konnte auf diesem Gerät aber nicht dauerhaft gespeichert werden."}
     if(PHOTOS[id])URL.revokeObjectURL(PHOTOS[id]);PHOTOS[id]=URL.createObjectURL(b);refreshPhoto(id)}catch(err){m.textContent="Dieses Bild konnte nicht gelesen werden."}});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-phrm]");if(!b)return;const id=b.dataset.phrm;try{await idbDo("readwrite",st=>st.delete(id))}catch(err){}if(PHOTOS[id])URL.revokeObjectURL(PHOTOS[id]);delete PHOTOS[id];refreshPhoto(id);$("#phm-"+id).textContent="Foto entfernt."});
+/* ---------- iPhone-Uhr über Kurzbefehle ---------- */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+if(IOS)document.documentElement.classList.add("ios");
+const SC_NAME="Kochbuch-Timer";
+const scURL=min=>"shortcuts://run-shortcut?name="+encodeURIComponent(SC_NAME)+"&input=text&text="+Math.max(1,Math.round(min));
+const toClock=min=>{try{location.href=scURL(min)}catch(e){}};
+const BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>';
+const openIosDlg=()=>{const d=$("#iosDlg");const m=store.get("kb-ios","");d.querySelectorAll('[name=iosm]').forEach(x=>x.checked=x.value===m);try{d.showModal()}catch(e){d.setAttribute("open","")}d.scrollTop=0;const h=$("#iosT");if(h)h.focus({preventScroll:true})};
+
 /* ---------- Küchentimer ---------- */
 let timers=store.get("kb-timers",[]);if(!Array.isArray(timers))timers=[];
 let tickH=null,actx=null,ringH=null,wake=null,cook=null;
@@ -7102,13 +7154,13 @@ const keepAwake=async()=>{const need=!!cook||timers.some(t=>!t.done&&t.paused==n
 const renderTimers=()=>{const el=$("#timers");if(!timers.length){el.innerHTML="";el.hidden=true;return}el.hidden=false;
   el.innerHTML=timers.map(t=>`<div class="tm ${t.done?"done":""} ${t.paused!=null?"paused":""}" data-tid="${t.id}"><div class="tl"><small>${esc(t.label)}</small><b class="tt">${t.done?"Fertig!":fmtT(tLeft(t))}</b></div>${t.done
     ?`<button type="button" class="tb ok" data-tok="${t.id}">OK</button>`
-    :`<button type="button" class="tb" data-tadd="${t.id}" aria-label="Eine Minute mehr">+1</button><button type="button" class="tb" data-tpause="${t.id}" aria-label="${t.paused!=null?"Weiter":"Pause"}">${t.paused!=null?"▶":"❚❚"}</button><button type="button" class="tb" data-tdel="${t.id}" aria-label="Timer löschen">×</button>`}</div>`).join("")};
+    :`${IOS?`<button type="button" class="tb ph ${t.ios?"on":""}" data-tios="${t.id}" aria-label="${t.ios?"Läuft auf der iPhone-Uhr, nochmal stellen":"Auf iPhone-Uhr stellen"}">${BELL}</button>`:""}<button type="button" class="tb" data-tadd="${t.id}" aria-label="Eine Minute mehr">+1</button><button type="button" class="tb" data-tpause="${t.id}" aria-label="${t.paused!=null?"Weiter":"Pause"}">${t.paused!=null?"▶":"❚❚"}</button><button type="button" class="tb" data-tdel="${t.id}" aria-label="Timer löschen">×</button>`}</div>`).join("")};
 const tick=()=>{let changed=false;timers.forEach(t=>{if(!t.done&&t.paused==null&&t.end<=Date.now()){t.done=true;changed=true}});
   if(changed){saveT();renderTimers();ring();keepAwake()}
   else document.querySelectorAll("#timers .tm:not(.done)").forEach(el=>{const t=timers.find(x=>x.id===el.dataset.tid);if(t)el.querySelector(".tt").textContent=fmtT(tLeft(t))});
   if(!timers.some(t=>!t.done&&t.paused==null)){clearInterval(tickH);tickH=null}};
 const runTick=()=>{if(!tickH&&timers.some(t=>!t.done&&t.paused==null))tickH=setInterval(tick,250);tick()};
-const startTimer=(sec,label)=>{unlockAudio();timers.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),label,dur:sec*1000,end:Date.now()+sec*1000});saveT();renderTimers();runTick();keepAwake()};
+const startTimer=(sec,label)=>{unlockAudio();const t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),label,dur:sec*1000,end:Date.now()+sec*1000};timers.push(t);saveT();renderTimers();runTick();keepAwake();return t};
 
 /* ---------- Kochmodus ---------- */
 const cookPages=r=>[{k:"ing"},...r.steps.map((s,i)=>({k:"step",i})),...(r.tips&&r.tips.length?[{k:"tips"}]:[]),{k:"end"}];
@@ -7127,7 +7179,7 @@ const closeCook=fromPop=>{if(!cook)return;const id=cook.r.id;cook=null;$("#cook"
   if(!fromPop&&history.state&&history.state.cook){try{history.back()}catch(e){}}};
 const cookGo=d=>{if(!cook)return;const last=cookPages(cook.r).length-1;if(d>0&&cook.i===last){closeCook();return}cook.i+=d;renderCook()};
 window.addEventListener("popstate",()=>{if(cook)closeCook(true)});
-document.addEventListener("keydown",e=>{if(!cook)return;if(e.key==="Escape"){closeCook();return}if(e.target.matches("input,textarea,select"))return;if(e.key==="ArrowRight")cookGo(1);else if(e.key==="ArrowLeft")cookGo(-1)});
+document.addEventListener("keydown",e=>{if(!cook||document.querySelector("dialog[open]"))return;if(e.key==="Escape"){closeCook();return}if(e.target.matches("input,textarea,select"))return;if(e.key==="ArrowRight")cookGo(1);else if(e.key==="ArrowLeft")cookGo(-1)});
 {let sx=null,sy=null;const cb=$("#cookBody");cb.addEventListener("touchstart",e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
   cb.addEventListener("touchend",e=>{if(sx==null)return;const t=e.changedTouches[0];const dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)cookGo(dx<0?1:-1)},{passive:true})}
 document.addEventListener("click",e=>{const t=e.target;let b;
@@ -7136,13 +7188,18 @@ document.addEventListener("click",e=>{const t=e.target;let b;
   if(t.closest("#cookPrev")){cookGo(-1);return}
   if(t.closest("#cookNext")){cookGo(1);return}
   if(b=t.closest("#cookIng")){const l=$("#cookIngList");l.hidden=!l.hidden;b.setAttribute("aria-expanded",String(!l.hidden));if(!l.hidden&&cook)l.innerHTML=`<div class="ing ck-ing" data-r="${esc(cook.r.id)}">${ingHTML(cook.r)}</div>`;return}
-  if(b=t.closest("[data-tsec]")){e.preventDefault();const r=R(b.dataset.tr);startTimer(+b.dataset.tsec,(r?shortT(r.title):"Timer")+" · Schritt "+b.dataset.tn);return}
+  if(b=t.closest("[data-tsec]")){e.preventDefault();const r=R(b.dataset.tr);const tm=startTimer(+b.dataset.tsec,(r?shortT(r.title):"Timer")+" · Schritt "+b.dataset.tn);
+    if(IOS&&store.get("kb-ios","")==="auto"){tm.ios=true;saveT();renderTimers();toClock(+b.dataset.tsec/60)}return}
+  if(b=t.closest("[data-tios]")){const x=timers.find(y=>y.id===b.dataset.tios);if(!store.get("kb-ios","")){openIosDlg();return}if(x){x.ios=true;saveT();renderTimers();toClock(tLeft(x)/60000)}return}
+  if(t.closest("[data-iosdlg]")){openIosDlg();return}
+  if(t.closest("#iosDone")){$("#iosDlg").close();return}
   if(b=t.closest("[data-tok]")){timers=timers.filter(x=>x.id!==b.dataset.tok);saveT();renderTimers();stopRing();keepAwake();if(cook)renderCook();return}
   if(b=t.closest("[data-tdel]")){timers=timers.filter(x=>x.id!==b.dataset.tdel);saveT();renderTimers();stopRing();keepAwake();return}
   if(b=t.closest("[data-tadd]")){const x=timers.find(y=>y.id===b.dataset.tadd);if(x){if(x.paused!=null)x.paused+=60000;else x.end+=60000;saveT();tick()}return}
   if(b=t.closest("[data-tpause]")){unlockAudio();const x=timers.find(y=>y.id===b.dataset.tpause);if(x){if(x.paused!=null){x.end=Date.now()+x.paused;delete x.paused}else x.paused=Math.max(0,x.end-Date.now());saveT();renderTimers();runTick();keepAwake()}return}
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){wake=null;keepAwake();tick()}});
+document.addEventListener("change",e=>{if(e.target.matches("[name=iosm]")){store.set("kb-ios",e.target.value);renderTimers()}});
 renderTimers();runTick();
 
 /* ---------- Ansichten ---------- */
