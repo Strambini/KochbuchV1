@@ -5960,6 +5960,61 @@ const RECIPES=[
     "<b>Wassermethode:</b> Den gewaschenen Reis in der etwa sechsfachen Menge Salzwasser ohne Deckel rund 15 Minuten köcheln, abgießen und kurz ausdampfen lassen. So kann nichts anbrennen, und laut Bundesinstitut für Risikobewertung gelangt weniger Arsen aus dem Reis ins Essen. Dafür gehen etwas mehr Nährstoffe verloren."
   ],
   source:{name:"LECKER.de, Reis kochen: zwei einfache Garmethoden",url:"https://www.lecker.de/reis-kochen-zwei-einfache-garmethoden-50057.html"}
+},
+{
+  id:"crispy-chili-oel",
+  title:"Crispy Chili Öl",
+  category:"Snacks, Saucen & Co.",
+  tags:["Vegan", "Asiatisch", "Vorrat"],
+  art:"teller",
+  color:"#a3260f",
+  intro:"Asiatisches Knusper-Chiliöl zum Selbermachen: Heißes, mit Ingwer, Knoblauch und ganzen Gewürzen aromatisiertes Öl wird über Chiliflocken, Sesam und Erdnüsse gegossen, dazu kommen frittierte Zwiebeln. Mild-scharf, knusprig und in einer halben Stunde fertig.",
+  yield:{n:2,unit:["Glas (300 ml)", "Gläser (300 ml)"]},
+  time:{active:"30 Min.",total:"ca. 30 Min. plus Abkühlen"},
+  level:"Mittel",
+  ingredients:[
+    {group:"Für die Schüssel",items:[
+      [100, "g", "Chiliflocken (mild)"],
+      [2, "EL", "Sesam"],
+      [50, "g", "Erdnüsse"],
+      [2, "TL", "Zucker"],
+      [1, "TL", "Salz"],
+      [1, "TL", "Sojasauce"]
+    ]},
+    {group:"Fürs Öl",items:[
+      [400, "ml", "Rapsöl (oder anderes neutrales Öl, z. B. Erdnuss- oder Sonnenblumenöl)"],
+      [2, "", "Zwiebeln (je ca. 60 g)"],
+      [1, "Scheibe", "Ingwer"],
+      [2, "", "Knoblauchzehen"],
+      [1, "", "milde Chilischote (1–3 Stück, frisch oder getrocknet)"]
+    ]},
+    {group:"Ganze Gewürze",items:[
+      [1, "TL", "Pfefferkörner"],
+      [1, "", "Lorbeerblatt"],
+      [0.5, "", "Zimtstange"],
+      [3, "", "Kardamomkapseln"],
+      [1, "", "Sternanis"]
+    ]}
+  ],
+  steps:[
+    "Zwei Schraubgläser (je mindestens 300 ml) samt Deckeln einige Minuten in kochendem Wasser auskochen und auf einem sauberen Tuch trocknen lassen.",
+    "Die Erdnüsse in einer Pfanne ohne Fett bei mittlerer Hitze rösten, bis sie duften, und dann klein hacken. Die Zwiebeln fein würfeln oder in dünne Scheiben schneiden. Den Knoblauch mit der flachen Messerklinge andrücken.",
+    "Chiliflocken, Sesam, gehackte Erdnüsse, Zucker und Salz in eine hitzebeständige Metallschüssel geben.",
+    "Das Öl in einem Topf auf etwa <b>160 °C</b> erhitzen. Ingwer, Knoblauch, Chilischote und die ganzen Gewürze hineingeben und <b>1–2 Minuten</b> frittieren.",
+    "Die Zwiebeln dazugeben und frittieren, bis sie goldbraun und knusprig sind. Dann Ingwer, Knoblauch und Chilischote mit einer Zange herausnehmen und wegwerfen. Zwiebeln und die übrigen Gewürze mit einer Schaumkelle herausheben und auf die beiden Gläser verteilen.",
+    "Das heiße Öl vorsichtig über die Mischung in der Metallschüssel gießen. Es zischt und schäumt kurz auf, dabei lösen sich die Aromen. Die Sojasauce unterrühren und alles auf die Gläser verteilen.",
+    "Abkühlen lassen, die Gläser verschließen und im Kühlschrank aufbewahren. Die festen Zutaten sollten dabei immer mit Öl bedeckt sein. Die ganzen Gewürze bleiben zum Aromatisieren im Glas und werden beim Essen einfach zur Seite gelegt."
+  ],
+  tips:[
+    "<b>Nicht zu heiß werden lassen:</b> Bei zu hoher Temperatur verbrennen Zwiebeln und Gewürze, und das Öl wird bitter. Ein Küchenthermometer hilft.",
+    "<b>Aromaten herausnehmen:</b> Ingwer, Knoblauch und frische Chili verderben im Öl schneller und machen es bitter, deshalb kommen sie nach dem Frittieren raus.",
+    "<b>Abkürzung:</b> Mit fertigen Röstzwiebeln sparst du dir das Frittieren der Zwiebeln. Dann das Öl nur mit den Aromaten und Gewürzen erhitzen.",
+    "<b>Erdnüsse:</b> Du kannst sie mit dem heißen Öl übergießen oder erst ganz zum Schluss unterrühren, je nachdem, wie kräftig das Nussaroma sein soll.",
+    "<b>Mehr Würze:</b> Ein Schuss geröstetes Sesamöl zum Schluss gibt zusätzliches Aroma.",
+    "<b>Haltbarkeit:</b> Im Kühlschrank und mit Öl bedeckt hält es sich laut Originalrezept 3 bis 6 Monate.",
+    "<b>Passt zu:</b> Dumplings und Gyoza, Maultaschen, gebratenen Nudeln oder Reis, Bowls, Gegrilltem und Spiegelei- oder Avocado-Toast."
+  ],
+  source:{name:"Selbstgemacht – Der Foodblog (habe-ich-selbstgemacht.de)",url:"https://www.habe-ich-selbstgemacht.de/crispy-chili-oel-rezept/"}
 }
 ];
 /*CANDS-START*/
@@ -6767,6 +6822,8 @@ const breadSlice=(x,y,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})"><p
 const sprig=(x,y,r,c="#3d8f37")=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0V-70" stroke="#5f9a3a" stroke-width="3"/>${[0,1,2,3].map(i=>`<g transform="translate(0 ${-14-i*16}) rotate(${i%2?40:-40})"><path d="M0 0C8 -6 10 -16 0 -24C-10 -16 -8 -6 0 0Z" fill="${c}"/></g>`).join("")}</g>`;
 const smallBowl=(x,y,fill,col="#f1e9dc",top="")=>`<g transform="translate(${x} ${y})">${E(0,26,62,16,"#120904",'opacity=".45"')}<path d="M-58 0C-56 30 -30 40 0 40C30 40 56 30 58 0Z" fill="${D(col,.12)}"/>${E(0,0,58,18,col)}${E(0,2,50,14,fill)}${E(-14,-2,16,4,"#fff",'opacity=".3"')}${top}</g>`;
 const lemonHalf=(x,y)=>`<g transform="translate(${x} ${y})">${E(0,10,30,12,"#120904",'opacity=".4"')}<path d="M-30 0C-30 18 30 18 30 0Z" fill="#e8b020"/>${E(0,0,30,12,"#f2c230")}${E(0,0,26,10,"#fbe27a")}<g stroke="#f0c43a" stroke-width="1.5">${[0,1,2,3,4,5].map(i=>`<path d="M0 0L${f(Math.cos(i*1.047)*24)} ${f(Math.sin(i*1.047)*9)}"/>`).join("")}</g></g>`;
+const chiliPod=(x,y,r=0,c="#b3220f")=>`<g transform="translate(${x} ${y}) rotate(${r})">${E(0,14,50,8,"#120904",'opacity=".35"')}<path d="M-50 0C-36 -16 14 -16 44 -6C56 -2 58 6 50 9C22 16 -30 13 -50 0Z" fill="${c}"/><path d="M-36 -5C-16 -11 12 -11 36 -5" stroke="#fff" stroke-width="3" opacity=".3" fill="none" stroke-linecap="round"/><path d="M-50 0C-56 -3 -60 -8 -63 -15" stroke="#5f6e2c" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="-50" cy="0" rx="7" ry="9" fill="#6d7a33"/></g>`;
+const starAnise=(x,y,sz=1)=>`<g transform="translate(${x} ${y})">${E(0,6,30*sz,8*sz,"#120904",'opacity=".35"')}<g transform="scale(${sz} ${sz*.55})">${[0,1,2,3,4,5,6,7].map(i=>`<path transform="rotate(${i*45})" d="M0 0C7 -7 9 -22 0 -32C-9 -22 -7 -7 0 0Z" fill="${i%2?"#6e3318":"#7f3d1d"}"/>`).join("")}<circle r="6" fill="#4e230f"/></g></g>`;
 const garlic=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-22 10C-28 -10 -10 -26 0 -34C10 -26 28 -10 22 10C14 20 -14 20 -22 10Z" fill="#f4ede0"/><path d="M0 -34C-6 -14 -6 4 0 18M-12 -16C-14 -4 -12 8 -8 16M12 -16C14 -4 12 8 8 16" stroke="#ddd0b8" stroke-width="2" fill="none"/></g>`;
 const tomatoWhole=(x,y,r=26)=>`<g transform="translate(${x} ${y})">${E(0,r*.8,r*1.1,r*.35,"#120904",'opacity=".4"')}<circle r="${r}" fill="#d1301f"/><circle cx="${r*.15}" cy="${r*.15}" r="${r*.8}" fill="#b8241a" opacity=".45"/><ellipse cx="${-r*.35}" cy="${-r*.35}" rx="${r*.35}" ry="${r*.2}" fill="#fff" opacity=".45"/><path d="M0 ${-r}l6 -8M0 ${-r}l-8 -5M0 ${-r}l10 -1M0 ${-r}l-9 3" stroke="#3c7a2f" stroke-width="4" stroke-linecap="round"/></g>`;
 
@@ -7010,11 +7067,11 @@ K.dumpling=(C,o)=>{let s=plate(C);const cx=600,cy=258;s+=sauceTop(C,cx,cy+8,212,
 K.schupf=(C,o)=>{let s=plate(C);const cx=600,cy=256;s+=sauceTop(C,cx,cy+8,212,72,"#f2dc8a",{blob:.06,gl:.25});s+=`<g ${C.ds}>`+scatter(C,cx,cy-2,170,52,22,30).sort((a,b)=>a[1]-b[1]).map(([x,y])=>G(x,y-10,2.2,C.r()*360,`<path d="M-16 0C-16 -6 16 -6 16 0C16 6 -16 6 -16 0Z" fill="#dc9c40"/><path d="M-12 -2C-6 -4 6 -4 12 -2" stroke="#f6d48e" stroke-width="2" fill="none"/><path d="M-14 2C-6 4 6 4 14 2" stroke="#b8742a" stroke-width="1.6" fill="none"/>`,.7)).join("")+"</g>"+toppings(C,{cx,cy:cy-12,rx:150,ry:44},[["mohn",90],["puderzucker",50]]);return s+fork(948,196,-18)};
 K.jar=(C,o)=>{const x=520,y=322;const c=o.c||"#3f8a3a";let s=E(x,y,150,24,"#120904",'opacity=".45"');
   const body=`M${x-112} ${y-150}C${x-112} ${y-186} ${x-80} ${y-196} ${x-74} ${y-206}V${y-224}H${x+74}V${y-206}C${x+80} ${y-196} ${x+112} ${y-186} ${x+112} ${y-150}V${y-16}C${x+112} ${y+6} ${x-112} ${y+6} ${x-112} ${y-16}Z`;
-  s+=`<path d="${body}" fill="${c}"/>`+scatter(C,x,y-100,96,90,80).map(([a,b])=>E(a,b,2+C.r()*4,1.6+C.r()*2.4,C.r()<.5?L(c,.25):D(c,.22),'opacity=".85"')).join("")
+  s+=`<path d="${body}" fill="${c}"/>`+(o.oil?`<path d="M${x-112} ${y-150}C${x-112} ${y-186} ${x-80} ${y-196} ${x-74} ${y-206}V${y-224}H${x+74}V${y-206}C${x+80} ${y-196} ${x+112} ${y-186} ${x+112} ${y-150}C${x+60} ${y-140} ${x-60} ${y-158} ${x-112} ${y-150}Z" fill="${o.oil}" opacity=".92"/>`:"")+scatter(C,x,y-100,96,90,80).map(([a,b])=>E(a,b,2+C.r()*4,1.6+C.r()*2.4,C.r()<.5?L(c,.25):D(c,.22),'opacity=".85"')).join("")
   +`<path d="${body}" fill="#fff" opacity=".1"/><path d="M${x-92} ${y-160}V${y-30}" stroke="#fff" stroke-width="12" opacity=".35" stroke-linecap="round"/><path d="M${x+86} ${y-150}V${y-40}" stroke="#fff" stroke-width="5" opacity=".2" stroke-linecap="round"/>`
   +`<rect x="${x-84}" y="${y-252}" width="168" height="34" rx="8" fill="#c9c2b6"/><rect x="${x-84}" y="${y-252}" width="168" height="10" rx="5" fill="#e4ded4"/>`
   +`<rect x="${x-86}" y="${y-120}" width="172" height="58" rx="6" fill="#f6efe2"/><path d="M${x-60} ${y-96}h120M${x-44} ${y-80}h88" stroke="${D(c,.1)}" stroke-width="5" stroke-linecap="round"/>`
-  +(o.side==="tomato"?tomatoWhole(760,290,40)+tomatoWhole(840,310,32)+sprig(300,330,-30):garlic(760,300)+sprig(300,330,-30)+`<g>${toppings(C,{cx:860,cy:312,rx:50,ry:12},[["pinienkern",16]])}</g>`);return s};
+  +(o.side==="chili"?chiliPod(338,312,-16)+chiliPod(352,346,6,"#9c1c0c")+garlic(780,300)+starAnise(862,330,1.1):o.side==="tomato"?tomatoWhole(760,290,40)+tomatoWhole(840,310,32)+sprig(300,330,-30):garlic(760,300)+sprig(300,330,-30)+`<g>${toppings(C,{cx:860,cy:312,rx:50,ry:12},[["pinienkern",16]])}</g>`);return s};
 K.bottle=(C,o)=>{const x=520,y=320;const c=o.c||"#f0a040";let s=E(x,y,110,22,"#120904",'opacity=".45"')+`<path d="M${x-80} ${y-150}C${x-80} ${y-190} ${x-30} ${y-200} ${x-24} ${y-250}V${y-300}H${x+24}V${y-250}C${x+30} ${y-200} ${x+80} ${y-190} ${x+80} ${y-150}V${y-12}C${x+80} ${y+6} ${x-80} ${y+6} ${x-80} ${y-12}Z" fill="#dfeef0" opacity=".5"/>`
   +`<path d="M${x-72} ${y-140}C${x-72} ${y-150} ${x+72} ${y-150} ${x+72} ${y-140}V${y-14}C${x+72} ${y} ${x-72} ${y} ${x-72} ${y-14}Z" fill="${c}"/><path d="M${x-56} ${y-130}V${y-24}" stroke="#fff" stroke-width="10" opacity=".35" stroke-linecap="round"/><rect x="${x-28}" y="${y-330}" width="56" height="34" rx="6" fill="#8a5a2a"/>`
   +`<g transform="translate(${x+220} ${y})">${E(0,0,60,14,"#120904",'opacity=".45"')}<path d="M-46 -110L46 -110L30 -6C28 4 -28 4 -30 -6Z" fill="#e6f0f2" opacity=".55"/><path d="M-38 -70L38 -70L30 -10C28 0 -28 0 -30 -10Z" fill="${c}"/>${E(0,-110,46,10,"none",'stroke="#f4f8fa" stroke-width="3"')}</g>`
@@ -7255,7 +7312,8 @@ const ART_SPEC={
 "kartoffelgratin":{k:"casserole",c:"#f1dfa8",under:"kartoffel*24",cheese:"#dca447",melt:18,brown:70,t:"kraeuter*4",tc:{kartoffel:"#f4dc96"},dish:"#c66a3d"},
 "versunkener-apfelkuchen":{k:"cake",c:"#e4b25a",top:"#ecc173",t:"apfel*10,mandel*16"},
 "pfannkuchen":{k:"pancakes"},
-"huehnerfrikassee":{k:"curry",c:"#efe0b4",side:"reis",t:"haehnchen*12,moehre*8,champignon*6,petersilie*5",bowl:"#2f5d62"}
+"huehnerfrikassee":{k:"curry",c:"#efe0b4",side:"reis",t:"haehnchen*12,moehre*8,champignon*6,petersilie*5",bowl:"#2f5d62"},
+"crispy-chili-oel":{k:"jar",c:"#9c240e",oil:"#d9541f",side:"chili"}
 };
 /*ART-END*/
 const artOf=(r,m="b")=>r.art==="brot"?breadSVG(r.color):(typeof ART_SPEC!=="undefined"&&ART_SPEC[r.id])?dishSVG(r,m):({quiche:quicheSVG}[r.art]||plateSVG)(r.color);
@@ -7344,7 +7402,7 @@ const AISLES=[
   ["Drogerie & Haushalt",/spül|toiletten|klopapier|zahnpasta|zahnbürste|shampoo|seife|duschgel|waschmittel|weichspüler|müll|küchenrolle|taschentücher|deo|schwamm|alufolie|frischhaltefolie|backpapier|batterie|reiniger|windel|kerze/],
   ["Tiefkühl",/tiefkühl|^tk-|^tk |eiscreme|pommes|^eis$/],
   ["Konserven & Gläser",/aus der dose|aus dem glas|stückige tomaten|passierte tomaten|geschälte tomaten|getrocknete tomaten|tomatenmark|ajvar|gewürzgurke|röstzwiebel|sweet-chili|currypaste|tikka|harissa|sambal|sriracha|sojasauce|fischsauce|mirin|miso|tahin|erdnuss(mus|creme)|kokosmilch|kichererbsen|bohnen|^mais(?!stärke)|oliven|essig|balsamico|ketchup|mayonnaise|senf(?!körner)|brühe|fond$|honig|sirup|dicksaft|pflaumenmus|pfirsiche|ananas(?!saft)|öl$|(^|\s)öl|ghee/],
-  ["Gewürze",/gewürz|, getrocknet|getrocknete rote chili|gemahlen|granulat|(?<!back|kakao)pulver|chiliflocken|paprika (edelsüß|rosenscharf)|kräuter der provence|garam masala|kurkuma|muskat(?!kürbis)|cayenne|kümmel|wacholder|lorbeer|zimt|kardamom|^oregano|^majoran|nelken|senfkörner/],
+  ["Gewürze",/gewürz|, getrocknet|getrocknete rote chili|gemahlen|granulat|(?<!back|kakao)pulver|chiliflocken|paprika (edelsüß|rosenscharf)|kräuter der provence|garam masala|kurkuma|muskat(?!kürbis)|cayenne|kümmel|wacholder|lorbeer|zimt|kardamom|sternanis|^oregano|^majoran|nelken|senfkörner/],
   ["Fleisch & Wurst",/fleisch|(?<!soja|veganes )hack|wurst|würstchen|schinken|salami|hähnchen|huhn|pute|rind|schwein|speck|lachs|fisch|garnele|aufschnitt|gyros|entenbrust|kabanossi|leberkäse/],
   ["Kühlregal",/butter|(^|\s)eier?$|eiweiß|käse|crème|creme|sahne|(?<!kokos)milch(?!reis)|joghurt|quark|mascarpone|schmand|hefe(?!flocken)|mozzarella|parmesan|feta|gouda|emmentaler|cheddar|gruyère|appenzeller|limburger|ricotta|sauerrahm|tofu|seitan(?!-fix)|skyr|soja-cuisine|sojadrink|vegane|spätzle|tortellini|gnocchi|maultaschen/],
   ["Brot & Backwaren",/(?<!johannis)brot(?!kern)|brötchen|toast|baguette|croissant|laugen|kuchen|ciabatta|tortilla(?!-chips)|pita|semmelwürfel/],
@@ -7646,7 +7704,7 @@ const renderPlan=()=>{
    [Muster, Packungspreis €, Packungsgröße, Einheit, Packungsname] */
 const PRICES=[
   [/edelsüß|rosenscharf|paprikapulver|, gemahlen|, getrocknet|kurkuma|garam masala|muskat(?!kürbis)|cayenne|kümmel|wacholder|nelken|kräuter der provence|pizzagewürz|granulat|zwiebelpulver|knoblauchpulver|chilipulver|chiliflocken/,1.79,1,"x","Dose/Tüte"],
-  [/kardamom/,2.49,1,"x","Dose"],[/^zimt$/,1.29,1,"x","Dose"],[/^oregano$|^majoran$|lorbeer/,1.19,1,"x","Tüte"],
+  [/sternanis/,2.29,1,"x","Tüte"],[/zimtstange/,1.99,1,"x","Packung"],[/kardamom/,2.49,1,"x","Dose"],[/^zimt$/,1.29,1,"x","Dose"],[/^oregano$|^majoran$|lorbeer/,1.19,1,"x","Tüte"],
   [/tipo 00|pizzamehl/,1.99,1000,"g","1 kg"],[/weizenmehl|^mehl$/,0.99,1000,"g","1 kg"],[/dinkelmehl/,1.49,1000,"g","1 kg"],[/roggenmehl/,1.49,1000,"g","1 kg"],
   [/buttermilch/,0.79,500,"g","500 g"],[/butter/,2.29,250,"g","250 g"],[/^eier$/,2.19,6,"","6 Stück"],
   [/parmesan|hartkäse/,3.49,150,"g","150 g"],[/feta|schafskäse/,1.79,200,"g","200 g"],[/mozzarella/,0.99,125,"g","Kugel 125 g"],[/ricotta/,1.49,250,"g","250 g"],
