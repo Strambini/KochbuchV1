@@ -370,6 +370,14 @@ html.ios .ios-only{display:inline}
 @media(prefers-reduced-motion:reduce){.pinundo{animation:none}}
 .item .nm{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 @media(max-width:600px){.pin2{width:36px}}
+.ck-sq{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 18px 8px}
+.ck-sqh{margin:0 0 4px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.ck-sq ul{list-style:none;margin:0;padding:0}
+.ck-sq li{display:grid;grid-template-columns:minmax(4.6em,auto) minmax(0,1fr);gap:4px 14px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);font-size:clamp(18px,2.3vw,22px);line-height:1.35}
+.ck-sq li:first-child{border-top:0}
+.ck-sq li b{font-weight:700;white-space:nowrap;text-align:right}
+.ck-sq small{font-size:.75em;color:var(--soft)}
+.ck-sq .ck-tot{display:inline-block;margin-left:4px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--wheat) 18%,transparent);color:var(--ink);font-weight:600;font-size:.68em;vertical-align:.1em}
 </style>
 </head>
 <body>
@@ -7934,12 +7942,70 @@ const tick=()=>{let changed=false;timers.forEach(t=>{if(!t.done&&t.paused==null&
 const runTick=()=>{if(!tickH&&timers.some(t=>!t.done&&t.paused==null))tickH=setInterval(tick,250);tick()};
 const startTimer=(sec,label)=>{unlockAudio();const t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),label,dur:sec*1000,end:Date.now()+sec*1000};timers.push(t);saveT();renderTimers();runTick();keepAwake();return t};
 
+/* ---------- Kochmodus: Zutaten pro Schritt ---------- */
+/* Ordnet jedem Schritt die Zutaten zu, die im Text vorkommen (Wortstamm, Wortende oder Wortanfang). */
+const SQ_STOP=new Set(("und oder mit ohne für zum zur zu vom von der die das den dem des ein eine einer etwas einige prise ca bzw sowie nach bedarf geschmack belieben "+
+ "frisch frische frischer frisches gehackt gehackte gehackter gehacktes gerieben geriebene geriebener geriebenes getrocknet getrocknete getrockneter getrocknetes "+
+ "gemahlen gemahlene gemahlener passierte passierter stückige stückiger geschälte geschälter geschält weich weiche weicher kalt kalte kalter kaltes warm warme warmer "+
+ "lauwarm lauwarme lauwarmes heiß heiße heißes groß große großer großes klein kleine kleiner kleines mittelgroß mittelgroße mittelgroßer rot rote roter rotes grün grüne grüner "+
+ "gelb gelbe gelber weiß weiße weißer weißes schwarz schwarze schwarzer braun braune brauner mild milde milder scharf scharfe scharfer neutral neutrales neutrale natives "+
+ "extra fein feine feiner feines grob grobe grober gekocht gekochte gekochter gekochtes tiefgekühlt tiefgekühlte tiefgekühlter gefroren gefrorene geräuchert geräucherter "+
+ "gewürfelt gewürfelte zimmerwarm zimmerwarme flüssig flüssige trocken trockene griechischer griechisch halbe halber ganze ganzer ganzes gemischt gemischte dunkle "+
+ "dunkler helle heller hell dunkel braten bestreuen garnieren servieren belegen andere anderes anderer beliebig beliebige reif reife junge junger alte alter "+
+ "stück scheibe scheiben bund dose glas packung päckchen pck becher tüte ungesalzen ungesalzene gesalzen gesalzene geröstet geröstete gerösteter optional nach wahl").split(" "));
+const sqStem=w=>w.length>=6?w.replace(/(en|er|es|e|n|s)$/,""):w;
+const sqWords=t=>t.toLowerCase().replace(/<[^>]+>/g," ").replace(/[^a-zäöüß]+/g," ").split(" ").filter(Boolean);
+const sqIng=name=>sqWords(name.replace(/\s*\([^)]*\)/g,"")).filter(w=>w.length>=2&&!SQ_STOP.has(w));
+const sqHit=(w,st)=>st.length>=5?w.startsWith(st):st.length===4?(w.startsWith(st)&&w.length-st.length<=3):(w===st||w===st+"n"||w===st+"en"||w===st+"er"||w===st+"ern");
+const SQ_AMT=/(\d+(?:,\d+)?½?|½|¼|¾)\s*(kg|g|ml|l|EL|TL|Prisen?)(?![A-Za-zÄÖÜäöüß])/g;
+const sqNum=t=>{const fr={"½":.5,"¼":.25,"¾":.75};if(fr[t]!=null)return fr[t];const h=t.endsWith("½");return parseFloat(t.replace("½","").replace(",","."))+(h?.5:0)};
+const sqConv=(q,u)=>q==null||!u?null:u==="kg"?{q:q*1000,u:"g"}:u==="l"?{q:q*1000,u:"ml"}:/^Prise/.test(u)?{q,u:"Prise"}:{q,u};
+const sqMatch=(g,w)=>g.st.some(st=>sqHit(w,st))||(w.length>=4&&g.ws.some(x=>x.endsWith(w)))||(w.length>=5&&g.ws.some(x=>x.startsWith(w)||x.includes(w)));
+const stepMap=r=>{if(r._sq)return r._sq;
+  const ings=[];r.ingredients.forEach((g,gi)=>g.items.forEach((it,ii)=>{const ws=sqIng(it[2]);const raw=sqWords(it[2].replace(/\s*\([^)]*\)/g,"")).filter(w=>w.length>=3&&!/^(und|oder|mit|für|zum|zur|der|die|das|den)$/.test(w));if(ws.length)ings.push({gi,ii,k:gi+"-"+ii,name:it[2],ws,st:ws.map(sqStem),raw:raw.map(sqStem)})}));
+  const per=r.steps.map(s=>{const found=new Set(),amb=[];const sw=sqWords(s);
+    const score=g=>g.raw.filter(st=>sw.some(w=>sqHit(w,st))).length;
+    const label=g=>sqWords(r.ingredients[g.gi].group).some(x=>x.length>=4&&!SQ_STOP.has(x)&&sw.some(y=>sqHit(y,sqStem(x))));
+    if(sw.some(w=>w.startsWith("gewürz")))r.ingredients.forEach((g,gi)=>{if(/gewürz/i.test(g.group))g.items.forEach((it,ii)=>found.add(gi+"-"+ii))});
+    sw.forEach(w=>{if(w.length<2||SQ_STOP.has(w))return;let best=[];
+      if(w.length>8&&w.endsWith("sorten")){const b=w.slice(0,-6);best=ings.filter(g=>g.ws.some(x=>x.includes(b)))}
+      else{let bl=0;ings.forEach(g=>g.st.forEach(st=>{if(sqHit(w,st)){if(st.length>bl){bl=st.length;best=[g]}else if(st.length===bl&&!best.includes(g))best.push(g)}}));
+        if(!best.length&&(w.length>=4||w==="öl"))best=ings.filter(g=>g.ws.some(x=>x!==w&&x.endsWith(w)));
+        if(!best.length&&w.length>=5)best=ings.filter(g=>g.ws.some(x=>x!==w&&x.startsWith(w)));
+        if(!best.length&&w.length>=5)best=ings.filter(g=>g.ws.some(x=>x.length>w.length+2&&x.includes(w)));
+        if(new Set(best.map(g=>g.name)).size>1){const sc=best.map(score),mx=Math.max(...sc);best=best.filter((g,k)=>sc[k]===mx);
+          const head=best.filter(g=>sqHit(w,g.st[g.st.length-1]));if(head.length)best=head;
+          const mn=Math.min(...best.map(g=>g.raw.length));best=best.filter(g=>g.raw.length===mn)}}
+      const byName={};best.forEach(g=>(byName[g.name]=byName[g.name]||[]).push(g));
+      Object.values(byName).forEach(l=>{if(l.length===1)found.add(l[0].k);else amb.push(l)})});
+    amb.forEach(l=>{if(l.some(g=>found.has(g.k)))return;const lb=l.filter(label);if(lb.length)l=lb;
+      if(l.length>1){const cnt=g=>[...found].filter(k=>k.split("-")[0]===String(g.gi)).length;const mx=Math.max(...l.map(cnt));if(mx>0)l=l.filter(g=>cnt(g)===mx)}
+      l.forEach(g=>found.add(g.k))});
+    /* Steht im Schritt eine Teilmenge direkt vor der Zutat (z. B. "70 g Butter"), wird diese gezeigt */
+    const part={};const plain=s.replace(/<[^>]+>/g," ");let m;SQ_AMT.lastIndex=0;
+    while((m=SQ_AMT.exec(plain))){const q=sqNum(m[1]);if(!(q>0))continue;
+      const next=sqWords(plain.slice(m.index+m[0].length)).slice(0,3);
+      for(const t of next){let hit=ings.filter(g=>found.has(g.k)&&sqMatch(g,t));if(!hit.length)continue;
+        const fit=hit.filter(g=>{const it=r.ingredients[g.gi].items[g.ii];const tq=sqConv(it[0],it[1]),pq=sqConv(q,m[2]);return tq&&pq&&tq.u===pq.u&&pq.q<=tq.q*1.05});
+        if(hit.length>1&&fit.length===1&&new Set(hit.map(g=>g.name)).size===1)hit.forEach(g=>{if(g!==fit[0])found.delete(g.k)});
+        fit.forEach(g=>{const it=r.ingredients[g.gi].items[g.ii];if(!part[g.k]&&Math.abs(sqConv(q,m[2]).q-sqConv(it[0],it[1]).q)>1e-6)part[g.k]={q,u:m[2]}});break}}
+    return {found,part}});
+  const uses={};per.forEach(x=>x.found.forEach(k=>{uses[k]=(uses[k]||0)+1}));
+  const ord=k=>k.split("-").map(Number);
+  return (r._sq={per:per.map(x=>[...x.found].sort((a,b)=>{const [a1,a2]=ord(a),[b1,b2]=ord(b);return a1-b1||a2-b2})),part:per.map(x=>x.part),uses})};
+const stepIngHTML=(r,i)=>{const m=stepMap(r);const keys=m.per[i]||[];if(!keys.length)return "";const f=scales[r.id]/r.yield.n;
+  const dupName=n=>keys.filter(k=>{const [g,j]=k.split("-").map(Number);return r.ingredients[g].items[j][2]===n}).length>1;
+  return `<div class="ck-sq"><p class="ck-sqh">Für diesen Schritt</p><ul>${keys.map(k=>{const [g,j]=k.split("-").map(Number);const it=r.ingredients[g].items[j];
+    const tot=it[0]===null?"":fmt(it[0]*f,it[1]);const pt=(m.part[i]||{})[k];const many=!pt&&m.uses[k]>1;
+    const q=pt?fmt(pt.q*f,pt.u):tot;
+    return `<li><b>${esc(q)}</b><span>${esc(it[2])}${dupName(it[2])&&r.ingredients.length>1?` <small>(${esc(r.ingredients[g].group)})</small>`:""}${pt&&tot?` <small class="ck-tot">von ${esc(tot)}</small>`:""}${many?` <small class="ck-tot">insgesamt</small>`:""}</span></li>`}).join("")}</ul></div>`};
+
 /* ---------- Kochmodus ---------- */
 const cookPages=r=>[{k:"ing"},...r.steps.map((s,i)=>({k:"step",i})),...(r.tips&&r.tips.length?[{k:"tips"}]:[]),{k:"end"}];
 const renderCook=()=>{if(!cook)return;const r=cook.r;const pages=cookPages(r);cook.i=Math.max(0,Math.min(pages.length-1,cook.i));const p=pages[cook.i];const n=r.steps.length;
   let body="";
   if(p.k==="ing")body=`<p class="ck-kick">Bereitlegen</p><h2>Zutaten für ${esc(yieldTxt(r,scales[r.id]))}</h2><p class="hint">Hak ab, was schon bereitsteht. Die Menge stellst du auf der Rezeptseite ein.</p><div class="ing ck-ing" data-r="${esc(r.id)}">${ingHTML(r)}</div>`;
-  else if(p.k==="step")body=`<p class="ck-kick">Schritt ${p.i+1} von ${n}</p><div class="ck-step">${timerize(r.steps[p.i],r.id,p.i+1)}</div>`;
+  else if(p.k==="step")body=`<p class="ck-kick">Schritt ${p.i+1} von ${n}</p><div class="ck-step">${timerize(r.steps[p.i],r.id,p.i+1)}</div>${stepIngHTML(r,p.i)}`;
   else if(p.k==="tips")body=`<p class="ck-kick">Tipps</p><ul class="ck-tips">${r.tips.map(t=>`<li>${t}</li>`).join("")}</ul>`;
   else body=`<p class="ck-kick">Fertig</p><h2 class="ck-end">Guten Appetit!</h2><p class="hint">${timers.some(t=>!t.done)?"Es läuft noch ein Timer. Er läuft weiter, auch wenn du den Kochmodus beendest.":"Du kannst den Kochmodus jetzt beenden."}</p>`;
   $("#cookTitle").textContent=r.title;$("#cookBar").style.width=((cook.i)/(pages.length-1)*100)+"%";
