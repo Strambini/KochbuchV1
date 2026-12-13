@@ -6029,6 +6029,235 @@ const RECIPES=[
 /* Vorschläge: beliebte Rezepte, die erst nach Bestätigung ins Kochbuch kommen (Reihenfolge = Vorschlagsreihenfolge) */
 const CANDS=[
 {
+  id:"omas-huehnersuppe",
+  title:"Omas Hühnersuppe mit Nudeln",
+  category:"Suppen & Eintöpfe",
+  tags:["Klassiker","Hähnchen"],
+  art:"teller",
+  color:"#f0cf6a",
+  week:"2026-12-13",
+  intro:"Kräftige Brühe aus einem ganzen Suppenhuhn mit Gemüse, zartem Fleisch und Suppennudeln: wärmt im Winter und hilft bei Erkältung.",
+  yield:{n:6,unit:["Portion","Portionen"]},
+  time:{active:"30 Min.",total:"2,5 Std."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Brühe",items:[
+      [1,"","Suppenhuhn (etwa 1,5 kg)"],
+      [1,"","Zwiebel"],
+      [1,"Bund","Suppengrün"],
+      [2,"","Lorbeerblätter"],
+      [1,"TL","Pfefferkörner"],
+      [2,"TL","Salz"]
+    ]},
+    {group:"Einlage",items:[
+      [3,"","Möhren"],
+      [1,"Stange","Lauch"],
+      [100,"g","Suppennudeln"],
+      [1,"Bund","Petersilie"],
+      [null,"","Salz"],
+      [null,"","Pfeffer"],
+      [null,"","Muskat"]
+    ]}
+  ],
+  steps:[
+    "Das Huhn kalt abspülen und in einen großen Topf legen. Die Zwiebel mit Schale halbieren und in einer Pfanne ohne Fett auf den Schnittflächen dunkel rösten.",
+    "Suppengrün grob schneiden und mit Zwiebel, Lorbeer, Pfefferkörnern und Salz zum Huhn geben. Mit etwa 3 l kaltem Wasser bedecken und aufkochen.",
+    "Den Schaum abschöpfen und das Huhn zugedeckt bei kleiner Hitze <b>2 Stunden</b> sanft köcheln lassen.",
+    "Das Huhn herausheben und die Brühe durch ein Sieb gießen. Das Fleisch von Haut und Knochen lösen und klein zupfen.",
+    "Möhren in Scheiben, Lauch in Ringe schneiden und in der Brühe <b>10 Minuten</b> garen. Die Nudeln zugeben und nach Packungsangabe mitgaren.",
+    "Das Fleisch in der Suppe erwärmen, mit Salz, Pfeffer und Muskat abschmecken und mit gehackter Petersilie servieren."
+  ],
+  tips:[
+    "<b>Klare Brühe:</b> Mit kaltem Wasser aufsetzen und nur leise köcheln lassen, dann wird sie nicht trüb.",
+    "<b>Vorrat:</b> Die Brühe hält 3 Tage im Kühlschrank und lässt sich gut einfrieren. Nudeln immer frisch dazugeben.",
+    "<b>Mit Ingwer:</b> Ein paar Scheiben frischer Ingwer in der Brühe machen sie noch wärmender."
+  ],
+  source:{name:"LECKER.de, Klassische Hühnersuppe nach Omas Rezept",url:"https://www.lecker.de/klassische-huehnersuppe-nach-omas-rezept-62352.html"}
+},
+{
+  id:"penne-gorgonzola",
+  title:"Penne mit Gorgonzola-Sahnesauce",
+  category:"Nudeln & Gnocchi",
+  tags:["Vegetarisch","Schnell"],
+  art:"teller",
+  color:"#efe2bd",
+  week:"2026-12-13",
+  intro:"Cremig, würzig und in 20 Minuten fertig: Gorgonzola schmilzt mit Sahne zu einer samtigen Sauce, geröstete Walnüsse sorgen für Biss.",
+  yield:{n:4,unit:["Portion","Portionen"]},
+  time:{active:"20 Min.",total:"20 Min."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Zutaten",items:[
+      [500,"g","Penne"],
+      [50,"g","Walnusskerne"],
+      [1,"","Schalotte"],
+      [1,"EL","Butter"],
+      [200,"g","Schlagsahne"],
+      [150,"g","Gorgonzola"],
+      [100,"g","Babyspinat"],
+      [null,"","Salz"],
+      [null,"","Pfeffer, frisch gemahlen"],
+      [null,"","Muskat"]
+    ]}
+  ],
+  steps:[
+    "Die Penne in reichlich Salzwasser nach Packungsangabe bissfest garen. Die Walnüsse grob hacken und in einer Pfanne ohne Fett <b>3 Minuten</b> rösten, dann herausnehmen.",
+    "Die Schalotte fein würfeln und in der Butter glasig dünsten. Die Sahne angießen und aufkochen.",
+    "Den Gorgonzola zerbröckeln und unter Rühren in der Sahne schmelzen lassen. Mit Pfeffer und Muskat würzen, Salz nur bei Bedarf.",
+    "Die Nudeln abgießen, dabei etwas Nudelwasser auffangen. Nudeln und Spinat in die Sauce geben und durchschwenken, bis der Spinat zusammenfällt. Ist die Sauce zu dick, etwas Nudelwasser zugeben.",
+    "Mit den Walnüssen bestreuen und sofort servieren."
+  ],
+  tips:[
+    "<b>Milder:</b> Gorgonzola dolce statt piccante nehmen.",
+    "<b>Mit Birne:</b> Eine Birne in Würfeln kurz in der Butter anbraten, das passt hervorragend zum Käse.",
+    "<b>Thermomix:</b> Schalotte 3 Sek./Stufe 5 zerkleinern, mit Butter 2 Min./120 °C/Stufe 1 dünsten, dann Sahne und Gorgonzola 5 Min./90 °C/Stufe 2 erhitzen."
+  ],
+  source:{name:"LECKER.de, Penne mit Gorgonzola-Spinat-Soße",url:"https://www.lecker.de/penne-mit-gorgonzola-spinat-sosse-26116.html"}
+},
+{
+  id:"rosenkohl-kartoffel-auflauf",
+  title:"Rosenkohl-Kartoffel-Auflauf",
+  category:"Aufläufe & Lasagne",
+  tags:["Vegetarisch","Saison"],
+  art:"teller",
+  color:"#f1dfa8",
+  week:"2026-12-13",
+  intro:"Wintergemüse mal anders: Kartoffeln und Rosenkohl in einer leichten Käsesauce, mit goldener Kruste aus dem Ofen. Auch Rosenkohl-Skeptiker mögen das.",
+  yield:{n:4,unit:["Portion","Portionen"]},
+  time:{active:"30 Min.",total:"1 Std. 10 Min."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Zutaten",items:[
+      [800,"g","festkochende Kartoffeln"],
+      [500,"g","Rosenkohl"],
+      [1,"","Zwiebel"],
+      [2,"EL","Butter"],
+      [2,"EL","Mehl"],
+      [400,"ml","Milch"],
+      [200,"ml","Gemüsebrühe"],
+      [150,"g","geriebener Bergkäse oder Gouda"],
+      [null,"","Salz"],
+      [null,"","Pfeffer"],
+      [null,"","Muskat"]
+    ]}
+  ],
+  steps:[
+    "Die Kartoffeln schälen, in Scheiben schneiden und in Salzwasser <b>8 Minuten</b> vorgaren. Den Rosenkohl putzen, halbieren und die letzten <b>4 Minuten</b> mitgaren. Abgießen.",
+    "Den Backofen auf 200 °C Ober- und Unterhitze (Umluft 180 °C) vorheizen. Die Zwiebel fein würfeln.",
+    "Die Butter in einem Topf schmelzen und die Zwiebel darin glasig dünsten. Das Mehl kurz mitschwitzen, dann Milch und Brühe einrühren und <b>5 Minuten</b> köcheln lassen. Die Hälfte des Käses unterrühren und mit Salz, Pfeffer und Muskat würzen.",
+    "Kartoffeln und Rosenkohl in eine gefettete Auflaufform schichten, die Sauce darübergießen und mit dem restlichen Käse bestreuen.",
+    "Im Ofen <b>25–30 Minuten</b> backen, bis die Oberfläche goldbraun ist."
+  ],
+  tips:[
+    "<b>Deftig:</b> 150 g gewürfelten Speck oder Kasseler mit der Zwiebel anbraten.",
+    "<b>Thermomix:</b> Die Sauce gelingt bei 7 Min./90 °C/Stufe 3. Die Kartoffeln lassen sich im Varoma vorgaren.",
+    "<b>Rosenkohl:</b> Kreuzweise eingeschnittene Strünke garen gleichmäßiger."
+  ],
+  source:{name:"LECKER.de, Rosenkohl-Kartoffel-Auflauf",url:"https://www.lecker.de/rosenkohl-kartoffel-auflauf-10065.html"}
+},
+{
+  id:"lebkuchen-vom-blech",
+  title:"Lebkuchen vom Blech",
+  category:"Kuchen & Gebäck",
+  tags:["Weihnachten","Backen"],
+  art:"teller",
+  color:"#7a4422",
+  week:"2026-12-13",
+  intro:"Saftiger Honig-Gewürzkuchen mit Schokoguss, in Würfel geschnitten: so einfach wie ein Rührkuchen und hält sich über die ganze Adventszeit.",
+  yield:{n:24,unit:["Stück","Stück"]},
+  time:{active:"25 Min.",total:"1,5 Std."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Teig",items:[
+      [250,"g","Honig"],
+      [150,"g","brauner Zucker"],
+      [125,"g","Butter"],
+      [2,"","Eier (Größe M)"],
+      [500,"g","Mehl"],
+      [2,"EL","Kakaopulver"],
+      [1,"Päckchen","Backpulver"],
+      [2,"TL","Lebkuchengewürz"],
+      [200,"ml","Milch"],
+      [100,"g","gemahlene Haselnüsse"]
+    ]},
+    {group:"Guss",items:[
+      [200,"g","Zartbitter-Kuvertüre"],
+      [1,"EL","Kokosfett"],
+      [50,"g","Mandelhälften zum Verzieren"]
+    ]}
+  ],
+  steps:[
+    "Honig, Zucker und Butter in einem Topf erwärmen, bis alles geschmolzen ist. Etwa <b>10 Minuten</b> abkühlen lassen.",
+    "Den Backofen auf 180 °C Ober- und Unterhitze (Umluft 160 °C) vorheizen und ein tiefes Backblech mit Backpapier auslegen.",
+    "Die Eier unter die Honigmasse rühren. Mehl, Kakao, Backpulver und Gewürz mischen und abwechselnd mit der Milch unterrühren. Zum Schluss die Haselnüsse unterheben.",
+    "Den Teig auf dem Blech verstreichen und <b>20–25 Minuten</b> backen. Stäbchenprobe machen und auskühlen lassen.",
+    "Kuvertüre mit Kokosfett schmelzen, auf dem Kuchen verstreichen und mit Mandeln belegen. Fest werden lassen und in Würfel schneiden."
+  ],
+  tips:[
+    "<b>Durchziehen:</b> In einer Blechdose ist der Lebkuchen nach 2 Tagen am saftigsten.",
+    "<b>Thermomix:</b> Honig, Zucker und Butter 4 Min./70 °C/Stufe 2 schmelzen, dann die übrigen Zutaten 30 Sek./Stufe 4 unterrühren.",
+    "<b>Ohne Lebkuchengewürz:</b> Je 1 TL Zimt, ½ TL Nelken, Piment und Kardamom mischen."
+  ],
+  source:{name:"LECKER.de, Honigkuchen vom Blech",url:"https://www.lecker.de/honigkuchen-vom-blech-1235.html"}
+},
+{
+  id:"schweinebraten-mit-rotkohl",
+  title:"Schweinebraten mit Rotkohl und Klößen",
+  category:"Hauptgerichte",
+  tags:["Klassiker","Weihnachten"],
+  art:"teller",
+  color:"#6a3018",
+  week:"2026-12-13",
+  intro:"Der Sonntagsbraten zum Fest: saftiger Schweinenacken aus dem Ofen in dunkler Bratensauce, dazu Apfelrotkohl und Kartoffelklöße.",
+  yield:{n:6,unit:["Portion","Portionen"]},
+  time:{active:"45 Min.",total:"2,5 Std."},
+  level:"Mittel",
+  ingredients:[
+    {group:"Braten",items:[
+      [1.5,"kg","Schweinenacken ohne Knochen"],
+      [null,"","Salz"],
+      [null,"","Pfeffer"],
+      [1,"TL","Kümmel"],
+      [2,"EL","Öl"],
+      [2,"","Zwiebeln"],
+      [2,"","Möhren"],
+      [1,"EL","Tomatenmark"],
+      [500,"ml","Gemüsebrühe"],
+      [200,"ml","Malzbier oder dunkles Bier"],
+      [2,"EL","Speisestärke"]
+    ]},
+    {group:"Rotkohl",items:[
+      [1,"","Rotkohl (etwa 1 kg)"],
+      [2,"","säuerliche Äpfel"],
+      [1,"","Zwiebel"],
+      [2,"EL","Butterschmalz"],
+      [2,"EL","Zucker"],
+      [4,"EL","Rotweinessig"],
+      [200,"ml","Apfelsaft"],
+      [2,"","Lorbeerblätter"],
+      [3,"","Nelken"]
+    ]},
+    {group:"Klöße",items:[
+      [1,"Packung","Kartoffelkloßteig oder Kloßmehl für 12 Klöße"]
+    ]}
+  ],
+  steps:[
+    "Den Backofen auf 180 °C Ober- und Unterhitze (Umluft 160 °C) vorheizen. Das Fleisch mit Salz, Pfeffer und Kümmel einreiben und im Bräter in heißem Öl rundum anbraten.",
+    "Zwiebeln und Möhren grob würfeln, zum Fleisch geben und kurz mitrösten. Tomatenmark einrühren, mit Brühe und Bier ablöschen.",
+    "Den Braten im Ofen <b>2 Stunden</b> garen und dabei ab und zu mit dem Bratfond übergießen.",
+    "Inzwischen den Rotkohl fein hobeln, Äpfel und Zwiebel würfeln. Zwiebel im Butterschmalz andünsten, Zucker darin leicht karamellisieren. Rotkohl, Äpfel, Essig, Apfelsaft und Gewürze zugeben und zugedeckt <b>1 Stunde</b> schmoren.",
+    "Die Klöße nach Packungsangabe zubereiten und in siedendem Salzwasser <b>20 Minuten</b> ziehen lassen.",
+    "Den Braten herausnehmen und ruhen lassen. Den Fond durch ein Sieb gießen, aufkochen, mit angerührter Stärke binden und abschmecken. Braten in Scheiben schneiden und mit Sauce, Rotkohl und Klößen servieren."
+  ],
+  tips:[
+    "<b>Am Vortag:</b> Rotkohl schmeckt aufgewärmt noch besser und lässt sich gut vorbereiten.",
+    "<b>Kerntemperatur:</b> Mit Thermometer ist der Braten bei 72 °C innen saftig und gar.",
+    "<b>Thermomix:</b> Rotkohl in Portionen 4 Sek./Stufe 5 zerkleinern und 40 Min./100 °C/Linkslauf/Sanftrührstufe garen."
+  ],
+  source:{name:"LECKER.de, Schweinebraten mit Rotkohl und Klößen",url:"https://www.lecker.de/schweinebraten-mit-rotkohl-und-kloessen-bei-mutti-essen-13733.html"}
+},
+
+{
   id:"koenigsberger-klopse",
   title:"Königsberger Klopse",
   category:"Hauptgerichte",
@@ -7567,6 +7796,11 @@ const ART_SPEC={
 "kuerbissuppe-mit-ingwer":{k:"soup",c:"#e8862a",t:"swirl,koriander*5,chiliflocken*12",bowl:"#2f5d62"},
 "quarkstollen":{k:"loaf",c:"#e6b56a",crumb:"#f3dfa8",t:"puderzucker*60,rosine*6"},
 "bratapfel-mit-vanillesauce":{k:"porridge",c:"#f4dc8a",t:"apfel*5,zimt*40,mandel*8",bowl:"#8a3a2a"},
+"omas-huehnersuppe":{k:"soup",c:"#f0cf6a",t:"haehnchen*8,moehre*10,petersilie*8",bowl:"#2f5d62"},
+"penne-gorgonzola":{k:"pasta",p:"penne",pc:"#f2d48a",c:"#efe2bd",mixed:1,t:"walnuss*10,spinat*6"},
+"rosenkohl-kartoffel-auflauf":{k:"casserole",c:"#f1dfa8",under:"kartoffel*20,brokkoli*10",cheese:"#dca447",melt:18,brown:60,tc:{kartoffel:"#f4dc96",brokkoli:"#7ea24a"},dish:"#3f5a78"},
+"lebkuchen-vom-blech":{k:"brownies",c:"#5a3018"},
+"schweinebraten-mit-rotkohl":{k:"plate",parts:"knoedel|roulade",c:"#5a2810",t:"rotkohl*24,petersilie*3"},
 };
 /*ART-END*/
 const artOf=(r,m="b")=>r.art==="brot"?breadSVG(r.color):(typeof ART_SPEC!=="undefined"&&ART_SPEC[r.id])?dishSVG(r,m):({quiche:quicheSVG}[r.art]||plateSVG)(r.color);
