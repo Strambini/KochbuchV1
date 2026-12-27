@@ -6267,6 +6267,222 @@ const RECIPES=[
 /* Vorschläge: beliebte Rezepte, die erst nach Bestätigung ins Kochbuch kommen (Reihenfolge = Vorschlagsreihenfolge) */
 const CANDS=[
 {
+  id:"minestrone",
+  title:"Minestrone",
+  category:"Suppen & Eintöpfe",
+  tags:["Vegetarisch","Leicht"],
+  art:"teller",
+  color:"#d0662e",
+  week:"2026-12-27",
+  intro:"Italienische Gemüsesuppe mit Bohnen, kleinen Nudeln und viel Gemüse: leicht, wärmend und genau richtig nach den Festtagen.",
+  yield:{n:6,unit:["Portion","Portionen"]},
+  time:{active:"25 Min.",total:"50 Min."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Zutaten",items:[
+      [1,"","Zwiebel"],
+      [2,"","Knoblauchzehen"],
+      [2,"","Möhren"],
+      [2,"Stangen","Staudensellerie"],
+      [1,"","Zucchini"],
+      [200,"g","festkochende Kartoffeln"],
+      [3,"EL","Olivenöl"],
+      [1,"EL","Tomatenmark"],
+      [1,"Dose","stückige Tomaten (400 g)"],
+      [1.5,"l","Gemüsebrühe"],
+      [1,"Dose","weiße Bohnen (400 g)"],
+      [100,"g","kleine Suppennudeln (z. B. Ditalini)"],
+      [100,"g","Wirsing oder Spinat"],
+      [1,"TL","italienische Kräuter (getrocknet)"],
+      [null,"","Salz"],
+      [null,"","Pfeffer"],
+      [50,"g","Parmesan (oder vegetarischer Hartkäse)"],
+      [null,"","Basilikum oder Pesto zum Servieren"]
+    ]}
+  ],
+  steps:[
+    "Zwiebel und Knoblauch fein würfeln. Möhren, Sellerie, Zucchini und Kartoffeln in kleine Würfel schneiden.",
+    "Das Öl in einem großen Topf erhitzen. Zwiebel, Knoblauch, Möhren und Sellerie darin <b>5 Minuten</b> andünsten. Tomatenmark kurz mitrösten.",
+    "Tomaten, Brühe, Kartoffeln und Kräuter zugeben, aufkochen und <b>15 Minuten</b> köcheln lassen.",
+    "Zucchini, abgespülte Bohnen und Nudeln zugeben und <b>10 Minuten</b> weiterköcheln, bis die Nudeln gar sind. Wirsing in Streifen oder Spinat in den letzten <b>3 Minuten</b> mitgaren.",
+    "Mit Salz und Pfeffer abschmecken. Mit frisch geriebenem Parmesan und Basilikum oder einem Löffel Pesto servieren."
+  ],
+  tips:[
+    "<b>Parmesanrinde:</b> Ein Stück Rinde mitkochen gibt der Brühe viel Geschmack. Vor dem Servieren herausnehmen.",
+    "<b>Resteverwertung:</b> Fast jedes Gemüse passt, auch Lauch, Erbsen oder grüne Bohnen.",
+    "<b>Thermomix:</b> Gemüse in Portionen 3 Sek./Stufe 4 zerkleinern, mit Öl 5 Min./120 °C/Stufe 1 dünsten, dann mit Flüssigkeit 20 Min./100 °C/Linkslauf/Sanftrührstufe garen und Nudeln für die letzten 10 Minuten zugeben."
+  ],
+  source:{name:"LECKER.de, Minestrone (italienische Gemüsesuppe)",url:"https://www.lecker.de/klassische-minestrone-822.html"}
+},
+{
+  id:"spaghetti-aglio-e-olio",
+  title:"Spaghetti aglio e olio",
+  category:"Nudeln & Gnocchi",
+  tags:["Vegan","Schnell"],
+  art:"teller",
+  color:"#f0d48e",
+  week:"2026-12-27",
+  intro:"Nur Spaghetti, Knoblauch, Olivenöl, Chili und Petersilie: der italienische Mitternachtsklassiker ist in 15 Minuten fertig und schmeckt immer.",
+  yield:{n:4,unit:["Portion","Portionen"]},
+  time:{active:"15 Min.",total:"15 Min."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Zutaten",items:[
+      [500,"g","Spaghetti"],
+      [6,"","Knoblauchzehen"],
+      [1,"","getrocknete Chilischote (oder 1 TL Chiliflocken)"],
+      [100,"ml","gutes Olivenöl"],
+      [0.5,"Bund","glatte Petersilie"],
+      [null,"","Salz"],
+      [null,"","Parmesan zum Servieren (nach Belieben)"]
+    ]}
+  ],
+  steps:[
+    "Die Spaghetti in reichlich kräftig gesalzenem Wasser nach Packungsangabe bissfest garen.",
+    "Inzwischen den Knoblauch in feine Scheiben schneiden, die Chili zerbröseln und die Petersilie fein hacken.",
+    "Das Öl in einer großen Pfanne bei kleiner Hitze erwärmen. Knoblauch und Chili darin <b>3–4 Minuten</b> sanft garen, bis der Knoblauch hellgolden ist. Er darf nicht braun werden.",
+    "Die Spaghetti abgießen, dabei eine Tasse Nudelwasser auffangen. Nudeln mit 3 bis 4 EL Nudelwasser in die Pfanne geben und kräftig schwenken, bis das Öl leicht bindet.",
+    "Die Petersilie unterheben, eventuell nachsalzen und sofort servieren."
+  ],
+  tips:[
+    "<b>Knoblauch:</b> Brauner Knoblauch schmeckt bitter. Lieber die Pfanne früh vom Herd ziehen.",
+    "<b>Nudelwasser:</b> Die Stärke darin verbindet sich mit dem Öl zu einer leichten Sauce, so werden die Spaghetti nicht fettig.",
+    "<b>Mehr drin:</b> Mit Kirschtomaten, Garnelen oder gerösteten Semmelbröseln wird daraus eine größere Mahlzeit."
+  ],
+  source:{name:"LECKER.de, Spaghetti aglio e olio",url:"https://www.lecker.de/spaghetti-aglio-e-olio-11651.html"}
+},
+{
+  id:"haehnchen-brokkoli-auflauf",
+  title:"Hähnchen-Brokkoli-Auflauf mit Reis",
+  category:"Aufläufe & Lasagne",
+  tags:["Hähnchen","Familie"],
+  art:"teller",
+  color:"#f0dca0",
+  week:"2026-12-27",
+  intro:"Saftiges Hähnchen, Brokkoli und Reis in cremiger Sauce, mit Käse überbacken: ein unkompliziertes Familienessen aus einer Form.",
+  yield:{n:4,unit:["Portion","Portionen"]},
+  time:{active:"25 Min.",total:"1 Std."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Zutaten",items:[
+      [200,"g","Langkornreis"],
+      [500,"g","Hähnchenbrustfilet"],
+      [500,"g","Brokkoli"],
+      [1,"","Zwiebel"],
+      [1,"EL","Öl"],
+      [200,"g","Schlagsahne"],
+      [200,"ml","Gemüsebrühe"],
+      [100,"g","Kräuter-Frischkäse"],
+      [150,"g","geriebener Gouda"],
+      [1,"TL","Paprikapulver edelsüß"],
+      [null,"","Salz"],
+      [null,"","Pfeffer"],
+      [null,"","Muskat"]
+    ]}
+  ],
+  steps:[
+    "Den Reis nach Packungsangabe garen, er darf noch etwas Biss haben. Den Backofen auf 200 °C Ober- und Unterhitze (Umluft 180 °C) vorheizen.",
+    "Den Brokkoli in kleine Röschen teilen und in Salzwasser <b>3 Minuten</b> blanchieren. Abgießen.",
+    "Das Hähnchen in Würfel schneiden, die Zwiebel fein würfeln. Hähnchen im heißen Öl <b>4–5 Minuten</b> rundum anbraten, mit Salz, Pfeffer und Paprika würzen. Die Zwiebel kurz mitbraten.",
+    "Sahne, Brühe und Frischkäse zugeben und glatt rühren. Mit Salz, Pfeffer und Muskat abschmecken.",
+    "Reis, Brokkoli und Hähnchensauce in einer Auflaufform mischen und mit dem Käse bestreuen.",
+    "Im Ofen <b>20–25 Minuten</b> backen, bis der Käse goldbraun ist."
+  ],
+  tips:[
+    "<b>Reste:</b> Vom Vortag übrig gebliebener Reis eignet sich perfekt, dann geht es noch schneller.",
+    "<b>Leichter:</b> Statt Sahne Milch und 1 EL Speisestärke nehmen.",
+    "<b>Thermomix:</b> Reis im Garkörbchen 20 Min./100 °C/Stufe 4 garen und den Brokkoli im Varoma darüber mitgaren."
+  ],
+  source:{name:"LECKER.de, Hähnchen-Brokkoli-Auflauf mit Reis",url:"https://www.lecker.de/haehnchen-brokkoli-auflauf-mit-reis-64725.html"}
+},
+{
+  id:"hummus",
+  title:"Hummus",
+  category:"Snacks, Saucen & Co.",
+  tags:["Vegan","Party"],
+  art:"teller",
+  color:"#e8d3a4",
+  week:"2026-12-27",
+  intro:"Cremiger Kichererbsen-Dip mit Tahin, Zitrone und Knoblauch, in fünf Minuten püriert: perfekt für das Silvesterbuffet mit Fladenbrot und Gemüsesticks.",
+  yield:{n:6,unit:["Portion","Portionen"]},
+  time:{active:"10 Min.",total:"10 Min."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Zutaten",items:[
+      [2,"Dosen","Kichererbsen (je 400 g)"],
+      [100,"g","Tahin (Sesampaste)"],
+      [1,"","Zitrone (Saft)"],
+      [1,"","Knoblauchzehe"],
+      [1,"TL","Kreuzkümmel (gemahlen)"],
+      [1,"TL","Salz"],
+      [4,"EL","Eiswasser"],
+      [3,"EL","Olivenöl"],
+      [null,"","Paprikapulver zum Bestreuen"],
+      [null,"","Petersilie zum Garnieren"]
+    ]}
+  ],
+  steps:[
+    "Die Kichererbsen abgießen, dabei etwas Flüssigkeit auffangen, und gut abspülen.",
+    "Tahin, Zitronensaft, Knoblauch, Kreuzkümmel und Salz im Mixer cremig pürieren.",
+    "Kichererbsen und Eiswasser zugeben und <b>2–3 Minuten</b> pürieren, bis der Hummus ganz glatt ist. Ist er zu fest, etwas Kichererbsenwasser zugeben.",
+    "Abschmecken, in eine Schale streichen, mit einem Löffel eine Mulde formen und mit Olivenöl, Paprika und Petersilie garnieren."
+  ],
+  tips:[
+    "<b>Extra cremig:</b> Die Kichererbsen vorher 10 Minuten mit einer Prise Natron köcheln, dann lösen sich die Häutchen.",
+    "<b>Thermomix:</b> Knoblauch 3 Sek./Stufe 8, dann alle Zutaten 1 Min./Stufe 6 bis 9 schrittweise ansteigend pürieren.",
+    "<b>Haltbarkeit:</b> Mit etwas Öl bedeckt hält er 4 bis 5 Tage im Kühlschrank."
+  ],
+  source:{name:"LECKER.de, Hummus selber machen – so geht's",url:"https://www.lecker.de/hummus-selber-machen-so-gehts-68885.html"}
+},
+{
+  id:"berliner",
+  title:"Berliner",
+  category:"Kuchen & Gebäck",
+  tags:["Silvester","Backen"],
+  art:"teller",
+  color:"#d99a4a",
+  week:"2026-12-27",
+  intro:"Fluffige Hefekrapfen in Fett ausgebacken, mit Marmelade gefüllt und in Zucker gewälzt: das traditionelle Silvestergebäck ganz frisch von zu Hause.",
+  yield:{n:12,unit:["Stück","Stück"]},
+  time:{active:"45 Min.",total:"2,5 Std."},
+  level:"Mittel",
+  ingredients:[
+    {group:"Teig",items:[
+      [200,"ml","Milch"],
+      [1,"Würfel","frische Hefe (42 g)"],
+      [60,"g","Zucker"],
+      [500,"g","Mehl (Type 550)"],
+      [2,"","Eier (Größe M)"],
+      [2,"","Eigelb"],
+      [80,"g","weiche Butter"],
+      [1,"Prise","Salz"],
+      [1,"","Bio-Zitrone (Schale)"]
+    ]},
+    {group:"Füllung und Zucker",items:[
+      [250,"g","Konfitüre (z. B. Erdbeere oder Hagebutte)"],
+      [100,"g","Zucker zum Wälzen"]
+    ]},
+    {group:"Zum Ausbacken",items:[
+      [1,"l","Frittierfett oder neutrales Öl"]
+    ]}
+  ],
+  steps:[
+    "Die Milch lauwarm erwärmen und die Hefe mit 1 TL Zucker darin auflösen.",
+    "Mehl, restlichen Zucker, Eier, Eigelbe, Butter, Salz und Zitronenschale zugeben und <b>10 Minuten</b> zu einem weichen, glatten Teig kneten. Abgedeckt <b>1 Stunde</b> gehen lassen.",
+    "Den Teig in 12 Stücke teilen und zu glatten Kugeln formen. Auf ein bemehltes Tuch setzen, leicht flach drücken und weitere <b>30 Minuten</b> gehen lassen.",
+    "Das Fett in einem Topf auf 170 °C erhitzen. Die Berliner mit der Oberseite nach unten einlegen und je Seite <b>3 Minuten</b> goldbraun backen. Nicht zu viele auf einmal backen.",
+    "Auf Küchenpapier abtropfen lassen und noch warm in Zucker wälzen.",
+    "Die Konfitüre glatt rühren, in einen Spritzbeutel mit langer Tülle füllen und seitlich in die Berliner spritzen."
+  ],
+  tips:[
+    "<b>Temperatur:</b> Mit Thermometer arbeiten. Ist das Fett zu heiß, bleiben sie innen roh, zu kalt saugen sie sich voll.",
+    "<b>Heller Rand:</b> Den Topf in der ersten Minute zudecken, dann gehen sie auf und bekommen den typischen hellen Streifen.",
+    "<b>Thermomix:</b> Milch, Hefe und Zucker 2 Min./37 °C/Stufe 2, dann die übrigen Teigzutaten 4 Min./Teigknetstufe."
+  ],
+  source:{name:"LECKER.de, Berliner – das beste Rezept",url:"https://www.lecker.de/berliner-selber-machen-72778.html"}
+},
+
+{
   id:"kartoffelsalat-mit-wuerstchen",
   title:"Kartoffelsalat mit Würstchen",
   category:"Hauptgerichte",
@@ -8283,6 +8499,11 @@ const ART_SPEC={
 "schinken-kaese-schnecken":{k:"pinwheel",fill:"#e8a0a0,#f2d06a,#fbf7ee"},
 "tiramisu":{k:"glass",layers:"#7a4a2a,#f2e2bd,#7a4a2a,#f2e2bd",t:"schoko*20"},
 "hefezopf":{k:"loaf",c:"#d99a4a",crumb:"#f6e2b0",t:"puderzucker*30"},
+"minestrone":{k:"soup",c:"#d0662e",t:"weissebohne*8,moehre*8,zucchini*6,makkaroni*8,basilikum*4,parmesan*8",bowl:"#f1e9dc"},
+"spaghetti-aglio-e-olio":{k:"pasta",p:"spaghetti",pc:"#f2d48a",c:"#f0d48e",mixed:1,t:"petersilie*10,chiliflocken*25,zwiebel*6"},
+"haehnchen-brokkoli-auflauf":{k:"casserole",c:"#f0dca0",under:"haehnchen*14,brokkoli*12",cheese:"#dca447",melt:18,brown:60,tc:{brokkoli:"#5f8f3a"},dish:"#c66a3d"},
+"hummus":{k:"porridge",c:"#e8d3a4",t:"swirl,kichererbse*6,petersilie*4,chiliflocken*20",tc:{swirl:"#c8742a"},bowl:"#2f5d62"},
+"berliner":{k:"plaetzchen",shape:"ball",c:"#d99a4a",n:7,sugar:80},
 };
 /*ART-END*/
 const artOf=(r,m="b")=>r.art==="brot"?breadSVG(r.color):(typeof ART_SPEC!=="undefined"&&ART_SPEC[r.id])?dishSVG(r,m):({quiche:quicheSVG}[r.art]||plateSVG)(r.color);
