@@ -8709,9 +8709,9 @@ document.addEventListener("input",e=>{
 });
 
 /* ---------- App-Zustand: Wochenplan & Einkaufsliste ---------- */
-let state={plan:{},checked:{},extras:{},prices:{},order:[],bought:{},pantry:[],added:[],skipped:[],updated:0};
+let state={plan:{},checked:{},extras:{},prices:{},order:[],bought:{},pantry:[],added:[],skipped:[],seen:[],updated:0};
 let wk=0,view="rezepte";
-const loadLocal=()=>{const v=store.get("kb-app",null);if(v&&typeof v==="object")state={plan:v.plan||{},checked:v.checked||{},extras:v.extras||{},prices:v.prices||{},order:v.order||[],bought:v.bought||{},pantry:Array.isArray(v.pantry)?v.pantry:[],added:Array.isArray(v.added)?v.added:[],skipped:Array.isArray(v.skipped)?v.skipped:[],updated:v.updated||0}};
+const loadLocal=()=>{const v=store.get("kb-app",null);if(v&&typeof v==="object")state={plan:v.plan||{},checked:v.checked||{},extras:v.extras||{},prices:v.prices||{},order:v.order||[],bought:v.bought||{},pantry:Array.isArray(v.pantry)?v.pantry:[],added:Array.isArray(v.added)?v.added:[],skipped:Array.isArray(v.skipped)?v.skipped:[],seen:Array.isArray(v.seen)?v.seen:[],updated:v.updated||0}};
 loadLocal();
 let ref=null,writing=false,dirty=false,timer=null,synced=false;
 const setSync=(txt,ok)=>["#sync1","#sync2"].forEach(id=>{const e=$(id);e.textContent=txt;e.classList.toggle("ok",!!ok)});
@@ -8735,7 +8735,7 @@ const save=()=>{state.updated=Date.now();store.set("kb-app",state);dirty=true;cl
       const d=snap.exists?snap.data():null;
       if(!d){if(state.updated){dirty=true;flush()}else if(synced)setSync("In deinem Claude-Konto gespeichert, auf allen Geräten gleich.",true);return}
       if(dirty||writing)return;
-      if((d.updated||0)>=state.updated){state={plan:{...(d.plan||{})},checked:{...(d.checked||{})},extras:{...(d.extras||{})},prices:{...(d.prices||{})},order:Array.isArray(d.order)?[...d.order]:[],bought:{...(d.bought||{})},pantry:Array.isArray(d.pantry)?[...d.pantry]:[],added:Array.isArray(d.added)?[...d.added]:[],skipped:Array.isArray(d.skipped)?[...d.skipped]:[],updated:d.updated||0};store.set("kb-app",state);renderApp()}
+      if((d.updated||0)>=state.updated){state={plan:{...(d.plan||{})},checked:{...(d.checked||{})},extras:{...(d.extras||{})},prices:{...(d.prices||{})},order:Array.isArray(d.order)?[...d.order]:[],bought:{...(d.bought||{})},pantry:Array.isArray(d.pantry)?[...d.pantry]:[],added:Array.isArray(d.added)?[...d.added]:[],skipped:Array.isArray(d.skipped)?[...d.skipped]:[],seen:Array.isArray(d.seen)?[...d.seen]:[],updated:d.updated||0};store.set("kb-app",state);renderApp()}
       else{dirty=true;flush()}
       if(synced)setSync("In deinem Claude-Konto gespeichert, auf allen Geräten gleich.",true);
     },()=>{clearTimeout(t);setSync("Konto-Speicher gerade nicht erreichbar. Änderungen bleiben in diesem Browser.",false)});
@@ -8748,13 +8748,15 @@ const R=id=>RECIPES.find(r=>r.id===id)||CANDS.find(r=>r.id===id);
 let nrJust=null;
 const syncAdded=()=>{let ch=false;(state.added||[]).forEach(id=>{const c=CANDS.find(x=>x.id===id);if(c&&!RECIPES.includes(c)){RECIPES.push(c);ensureArticle(id);ch=true;const b=document.getElementById("cb-"+id);if(b)b.remove()}});
   if(ch){RECIPES.sort((a,b)=>(CAT_ORDER.indexOf(a.category)-CAT_ORDER.indexOf(b.category))||a.title.localeCompare(b.title,"de"));$("#stats").innerHTML=statsHTML();filter()}};
+const LATEST_WEEK=CANDS.reduce((m,c)=>c.week&&c.week>m?c.week:m,"");
+const goneC=c=>(c.week||"")<LATEST_WEEK&&((state.skipped||[]).includes(c.id)||(state.seen||[]).some(x=>{const i=x.lastIndexOf("@");return x.slice(0,i)===c.id&&x.slice(i+1)<LATEST_WEEK}));
 const renderNew=()=>{syncAdded();const el=$("#scene");if(!el)return;
-  const sk=state.skipped||[];const pend=pendingC();const c=pend.find(x=>!sk.includes(x.id));
+  const sk=state.skipped||[];const pend=pendingC().filter(x=>!goneC(x));const c=pend.find(x=>!sk.includes(x.id));
   const key=nrJust?"ok-"+nrJust:c?c.id:"none-"+sk.length;if(el.dataset.k===key)return;el.dataset.k=key;
   let art,card;
   if(nrJust){const r=R(nrJust);art=artOf(r,"h");
     card=`<div class="newrec ok"><small>✓ Neu in deinem Kochbuch</small><strong>${esc(r.title)}</strong><p>Steht jetzt bei den Rezepten unter „${esc(r.category)}“ und lässt sich einplanen.</p><div class="nrb"><a class="chip on" href="#${esc(r.id)}">Rezept öffnen</a>${c?`<button type="button" class="chip" data-candnext>Nächster Vorschlag</button>`:""}</div></div>`}
-  else if(c){art=artOf(c,"h");
+  else if(c){art=artOf(c,"h");{const sid=c.id+"@"+LATEST_WEEK;if(!(state.seen||[]).includes(sid))setTimeout(()=>{if(!(state.seen||[]).includes(sid)){state.seen=[...(state.seen||[]),sid];save()}},0)}
     const fresh=c.week&&Date.now()-new Date(c.week+"T00:00:00").getTime()<7*864e5;
     card=`<div class="newrec"><small>${fresh?"Neu diese Woche":"Neu für dein Kochbuch"} · beliebtes Rezept</small><strong>${esc(c.title)}</strong><p>${esc(c.intro)}</p><div class="nrm">${IC.clock}<span>${esc(c.time.total)} · ${esc(c.level)} · ${esc(c.category)}</span></div><div class="nrb"><button type="button" class="chip on" data-candadd="${esc(c.id)}">Ins Kochbuch</button><a class="chip" href="#${esc(c.id)}">Ansehen</a><button type="button" class="chip" data-candskip="${esc(c.id)}">Anderes</button></div></div>`}
   else{const last=R((state.added||[]).slice(-1)[0])||RECIPES[0];art=last?artOf(last,"h"):"";const again=sk.some(id=>pend.some(x=>x.id===id));
@@ -9239,7 +9241,7 @@ document.querySelector('.dock a[data-v="suche"]').addEventListener("click",e=>{e
 if(location.hash==="#plan"&&(navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches))){try{history.replaceState(null,"","#rezepte")}catch(e){}}
 window.addEventListener("hashchange",go);go();
 $("#expData").addEventListener("click",()=>{const b=new Blob([JSON.stringify(state,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="kochbuch-daten-"+iso(today)+".json";document.body.appendChild(a);a.click();a.remove();$("#bkMsg").textContent="Sicherung gespeichert."});
-$("#impData").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d.plan!=="object")throw 0;state={plan:d.plan||{},checked:d.checked||{},extras:d.extras||{},prices:d.prices||{},order:Array.isArray(d.order)?d.order:[],bought:d.bought||{},pantry:Array.isArray(d.pantry)?d.pantry:[],added:Array.isArray(d.added)?d.added:[],skipped:Array.isArray(d.skipped)?d.skipped:[],updated:Date.now()};save();$("#bkMsg").textContent="Daten geladen."}catch(err){$("#bkMsg").textContent="Die Datei ist keine gültige Kochbuch-Sicherung."}e.target.value=""});
+$("#impData").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d.plan!=="object")throw 0;state={plan:d.plan||{},checked:d.checked||{},extras:d.extras||{},prices:d.prices||{},order:Array.isArray(d.order)?d.order:[],bought:d.bought||{},pantry:Array.isArray(d.pantry)?d.pantry:[],added:Array.isArray(d.added)?d.added:[],skipped:Array.isArray(d.skipped)?d.skipped:[],seen:Array.isArray(d.seen)?d.seen:[],updated:Date.now()};save();$("#bkMsg").textContent="Daten geladen."}catch(err){$("#bkMsg").textContent="Die Datei ist keine gültige Kochbuch-Sicherung."}e.target.value=""});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 }
