@@ -6261,6 +6261,50 @@ const RECIPES=[
     "Die Kipferl sind warm sehr zerbrechlich. Am besten 2–3 Minuten auf dem Blech ruhen lassen und dann vorsichtig wälzen."
   ],
   source:{name:"Cookidoo (Thermomix-Rezeptwelt)",url:"https://cookidoo.de/recipes/recipe/de-DE/r80030"}
+},
+{
+  id:"pizzateig-mit-trockenhefe",
+  title:"Pizzateig mit Trockenhefe",
+  category:"Brot & Backen",
+  tags:["Vegan", "Grundrezept", "Pizza"],
+  art:"teller",
+  color:"#f2e0bc",
+  intro:"Einfacher Pizzateig mit nur 1,5 g Instant-Trockenhefe, ganz ohne frische Hefe. Am besten reift er über Nacht im Kühlschrank, es geht aber auch am selben Tag in rund sechs Stunden. Ergibt drei Teigkugeln à 280 g.",
+  yield:{n:3,unit:["Pizza", "Pizzen"]},
+  time:{active:"ca. 45 Min.",rest:"über Nacht",total:"6–24 Std."},
+  level:"Einfach",
+  ingredients:[
+    {group:"Teig",items:[
+      [500, "g", "Pizzamehl Tipo 00"],
+      [325, "ml", "Wasser (kalt)"],
+      [1.5, "g", "Instant-Trockenhefe"],
+      [15, "g", "Salz (am besten feines Meersalz)"],
+      [10, "g", "Olivenöl"],
+      [null, "", "Semola (Hartweizenmehl) zum Bestäuben"]
+    ]}
+  ],
+  steps:[
+    "Mehl und Trockenhefe in einer großen Schüssel trocken vermischen. Instant-Hefe muss nicht in Wasser aufgelöst werden.",
+    "Die Hälfte vom kalten Wasser mit einem Löffel einarbeiten, dann nach und nach den Rest unterrühren.",
+    "Den Teig auf die Arbeitsfläche geben und etwa <b>5 Minuten</b> kneten.",
+    "Salz und Olivenöl einarbeiten und weitere <b>3–4 Minuten</b> kneten, bis der Teig glatt ist.",
+    "Den Teig in einer verschlossenen Teigbox oder abgedeckten Schüssel <b>1 Stunde</b> bei Zimmertemperatur ruhen lassen.",
+    "In 3 Stücke von je etwa 280 g teilen, zu glatten Kugeln formen und mit Abstand in die Teigbox setzen.",
+    "<b>Über Nacht (empfohlen):</b> Die Kugeln verschlossen in den Kühlschrank stellen und am nächsten Tag <b>3–4 Stunden</b> bei Zimmertemperatur akklimatisieren lassen. <b>Am selben Tag:</b> Die Kugeln stattdessen direkt 3–4 Stunden bei Zimmertemperatur gehen lassen.",
+    "Die Kugeln mit Semola bestäuben, vorsichtig aus der Box lösen und zu Böden formen. Nach Wunsch belegen und im gut vorgeheizten Ofen goldbraun backen."
+  ],
+  plan:[
+    ["Mehl, Hefe und Wasser mischen",10],["Kneten, Salz und Öl einarbeiten",10],["Ruhe bei Zimmertemperatur",60],["Teilen, zu Kugeln formen, ab in den Kühlschrank",10],["Kalte Gare über Nacht",720],["Aus dem Kühlschrank nehmen, akklimatisieren lassen",210],["Ausformen, belegen und backen",15],["Guten Appetit",0]
+  ],
+  planStart:"20:00",
+  tips:[
+    "<b>Hefe abwiegen:</b> 1,5 g sind nur etwa ein halber gestrichener Teelöffel. Am genauesten geht es mit einer Feinwaage.",
+    "<b>Backen:</b> Das Originalrezept nennt weder Temperatur noch Backzeit. Als Anhaltspunkt dient „Pizzateig in 8 Stunden“: Pizzastein bei höchster Ober-/Unterhitze 30–40 Minuten vorheizen, dann 6–8 Minuten backen.",
+    "<b>Aktive Trockenhefe:</b> Anders als Instant-Hefe muss sie zuerst in 35–40 °C warmem Wasser aufgelöst werden.",
+    "<b>Frische Hefe:</b> 1 g Trockenhefe entspricht etwa 3 g frischer Hefe, hier also rund 4,5 g.",
+    "<b>Gehzeit anpassen:</b> Im Winter braucht der Teig eher länger, im Sommer kürzer. Fertig ist er, wenn er sichtbar gewachsen und locker ist."
+  ],
+  source:{name:"Waldis Pizza, Pizzateig mit Trockenhefe",url:"https://www.waldispizza.de/blog/pizzateig-mit-trockenhefe-rezept"}
 }
 ];
 /*CANDS-START*/
@@ -7750,7 +7794,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON
 const fr={.25:"¼",.5:"½",.75:"¾",.33:"⅓",.67:"⅔"};
 const fmt=(q,u)=>{
   if(q===null)return "";
-  if(u==="g"||u==="ml"){const r=q>=100?Math.round(q/5)*5:Math.round(q);return r+" "+u}
+  if(u==="g"||u==="ml"){const r=q>=100?Math.round(q/5)*5:q<10?Math.round(q*10)/10:Math.round(q);return String(r).replace(".",",")+" "+u}
   const w=Math.floor(q),f=Math.round((q-w)*100)/100;let s=w?String(w):"";
   const k=Object.keys(fr).find(x=>Math.abs(x-f)<.06);
   s+= k?fr[k]:(f>.05?","+String(Math.round(f*10)):"");
@@ -8136,7 +8180,7 @@ K.bruschetta=(C,o)=>{let s=rectBoard(C);[[420,250,-8],[560,272,4],[700,248,-4],[
     s+=toppings(C,{cx:x,cy:y-8,rx:50,ry:14},parseTop(o.t),o.tc||{})});return s};
 K.dough=(C,o)=>{const col=o.c||"#f2e0bc";let s=o.box?`${E(600,334,330,24,"#120904",'opacity=".45"')}<path d="M300 188L900 188L948 318L252 318Z" fill="#5b4a3c" opacity=".55"/><path d="M252 318L948 318L944 332L256 332Z" fill="#3a2e25"/>`:rectBoard(C);
   if(!o.box)s+=scatter(C,600,262,320,62,70).map(([x,y])=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(1.4+C.r()*2.4)}" fill="#fbf6ec" opacity="${f(.45+C.r()*.4)}"/>`).join("");
-  const pts=o.box?[[400,268],[530,268],[670,268],[800,268]]:[[452,236],[628,226],[530,292],[726,288]];
+  const pts=o.box?(o.n===3?[[430,268],[600,268],[770,268]]:[[400,268],[530,268],[670,268],[800,268]]):[[452,236],[628,226],[530,292],[726,288]];
   pts.sort((a,b)=>a[1]-b[1]).forEach(([x,y])=>{const id=C.id();const r=(o.box?58:66)*(.95+C.r()*.1);
     s+=`<defs><radialGradient id="${id}" cx=".36" cy=".26" r=".85"><stop offset="0" stop-color="${L(col,.45)}"/><stop offset=".6" stop-color="${col}"/><stop offset="1" stop-color="${D(col,.2)}"/></radialGradient></defs>`
       +E(x,y+r*.42,r*1.04,r*.2,"#120904",'opacity=".32"')
@@ -8504,6 +8548,7 @@ const ART_SPEC={
 "haehnchen-brokkoli-auflauf":{k:"casserole",c:"#f0dca0",under:"haehnchen*14,brokkoli*12",cheese:"#dca447",melt:18,brown:60,tc:{brokkoli:"#5f8f3a"},dish:"#c66a3d"},
 "hummus":{k:"porridge",c:"#e8d3a4",t:"swirl,kichererbse*6,petersilie*4,chiliflocken*20",tc:{swirl:"#c8742a"},bowl:"#2f5d62"},
 "berliner":{k:"plaetzchen",shape:"ball",c:"#d99a4a",n:7,sugar:80},
+"pizzateig-mit-trockenhefe":{k:"dough",box:1,n:3},
 };
 /*ART-END*/
 const artOf=(r,m="b")=>r.art==="brot"?breadSVG(r.color):(typeof ART_SPEC!=="undefined"&&ART_SPEC[r.id])?dishSVG(r,m):({quiche:quicheSVG}[r.art]||plateSVG)(r.color);
@@ -8594,11 +8639,11 @@ const AISLES=[
   ["Konserven & Gläser",/aus der dose|aus dem glas|stückige tomaten|passierte tomaten|geschälte tomaten|getrocknete tomaten|tomatenmark|ajvar|gewürzgurke|röstzwiebel|sweet-chili|currypaste|tikka|harissa|sambal|sriracha|sojasauce|fischsauce|mirin|miso|tahin|erdnuss(mus|creme)|kokosmilch|kichererbsen|bohnen|^mais(?!stärke)|oliven|essig|balsamico|ketchup|mayonnaise|senf(?!körner)|brühe|fond$|honig|sirup|dicksaft|pflaumenmus|pfirsiche|ananas(?!saft)|öl$|(^|\s)öl|ghee/],
   ["Gewürze",/gewürz|, getrocknet|getrocknete rote chili|gemahlen|granulat|(?<!back|kakao)pulver|chiliflocken|paprika (edelsüß|rosenscharf)|kräuter der provence|garam masala|kurkuma|muskat(?!kürbis)|cayenne|kümmel|wacholder|lorbeer|zimt|kardamom|sternanis|^oregano|^majoran|nelken|senfkörner/],
   ["Fleisch & Wurst",/fleisch|(?<!soja|veganes )hack|wurst|würstchen|schinken|salami|hähnchen|huhn|pute|rind|schwein|speck|lachs|fisch|garnele|aufschnitt|gyros|entenbrust|kabanossi|leberkäse/],
-  ["Kühlregal",/butter|(^|\s)eier?$|eiweiß|käse|crème|creme|sahne|(?<!kokos)milch(?!reis)|joghurt|quark|mascarpone|schmand|hefe(?!flocken)|mozzarella|parmesan|feta|gouda|emmentaler|cheddar|gruyère|appenzeller|limburger|ricotta|sauerrahm|tofu|seitan(?!-fix)|skyr|soja-cuisine|sojadrink|vegane|spätzle|tortellini|gnocchi|maultaschen/],
+  ["Kühlregal",/butter|(^|\s)eier?$|eiweiß|käse|crème|creme|sahne|(?<!kokos)milch(?!reis)|joghurt|quark|mascarpone|schmand|(?<!trocken)hefe(?!flocken)|mozzarella|parmesan|feta|gouda|emmentaler|cheddar|gruyère|appenzeller|limburger|ricotta|sauerrahm|tofu|seitan(?!-fix)|skyr|soja-cuisine|sojadrink|vegane|spätzle|tortellini|gnocchi|maultaschen/],
   ["Brot & Backwaren",/(?<!johannis)brot(?!kern)|brötchen|toast|baguette|croissant|laugen|kuchen|ciabatta|tortilla(?!-chips)|pita|semmelwürfel/],
   ["Obst & Gemüse",/paprika|zwiebel|knoblauch|tomate|kartoffel|drillinge|karotte|möhre|zitrone|limette|koriander|petersilie|basilikum|ingwer|salat|gurke|zucchini|aubergine|pilz|champignon|spinat|apfel|banane|lauch|porree|chili|kräuter|rucola|avocado|beeren|blumenkohl|brokkoli|dill|kohl|mangold|minze|kürbis(?!kerne)|rosmarin|thymian|schalotte|sellerie|suppengrün|suppengemüse|zuckerschoten|schnittlauch/],
   ["Süßes & Snacks",/schoko|chips|keks|gummi|bonbon|erdnüsse|riegel|popcorn|müsli|cracker/],
-  ["Backen & Trockenwaren",/mehl|zucker|backpulver|natron|stärke|vanille|reis|nudel|pasta|spaghetti|penne|fusilli|farfalle|makkaroni|linguine|tagliatelle|lasagne|cannelloni|bulgur|couscous|linsen|erbsen|haferflocken|hefeflocken|kakao|rosinen|sultaninen|aprikosen|soja|seitan|paniermehl|semmelbrösel|sesam|mohn|nüsse|nusshälften|kerne|mandeln|mie-|udon/],
+  ["Backen & Trockenwaren",/trockenhefe|semola|mehl|zucker|backpulver|natron|stärke|vanille|reis|nudel|pasta|spaghetti|penne|fusilli|farfalle|makkaroni|linguine|tagliatelle|lasagne|cannelloni|bulgur|couscous|linsen|erbsen|haferflocken|hefeflocken|kakao|rosinen|sultaninen|aprikosen|soja|seitan|paniermehl|semmelbrösel|sesam|mohn|nüsse|nusshälften|kerne|mandeln|mie-|udon/],
   ["Getränke",/mineralwasser|wein|bier|saft|cola|limo|sprudel|kaffee|tee$|^tee|schorle|sekt|nektar|wodka|whisky|likör/]
 ];
 const aisleOf=k=>(AISLES.find(a=>a[1].test(k))||["Sonstiges"])[0];
@@ -8897,12 +8942,12 @@ const renderPlan=()=>{
 const PRICES=[
   [/edelsüß|rosenscharf|paprikapulver|, gemahlen|, getrocknet|kurkuma|garam masala|muskat(?!kürbis)|cayenne|kümmel|wacholder|nelken|kräuter der provence|pizzagewürz|granulat|zwiebelpulver|knoblauchpulver|chilipulver|chiliflocken/,1.79,1,"x","Dose/Tüte"],
   [/sternanis/,2.29,1,"x","Tüte"],[/zimtstange/,1.99,1,"x","Packung"],[/kardamom/,2.49,1,"x","Dose"],[/^zimt$/,1.29,1,"x","Dose"],[/^oregano$|^majoran$|lorbeer/,1.19,1,"x","Tüte"],
-  [/tipo 00|pizzamehl/,1.99,1000,"g","1 kg"],[/weizenmehl|^mehl$/,0.99,1000,"g","1 kg"],[/dinkelmehl/,1.49,1000,"g","1 kg"],[/roggenmehl/,1.49,1000,"g","1 kg"],
+  [/semola/,1.99,1000,"g","1 kg"],[/tipo 00|pizzamehl/,1.99,1000,"g","1 kg"],[/weizenmehl|^mehl$/,0.99,1000,"g","1 kg"],[/dinkelmehl/,1.49,1000,"g","1 kg"],[/roggenmehl/,1.49,1000,"g","1 kg"],
   [/buttermilch/,0.79,500,"g","500 g"],[/butter/,2.29,250,"g","250 g"],[/^eier$/,2.19,6,"","6 Stück"],
   [/parmesan|hartkäse/,3.49,150,"g","150 g"],[/feta|schafskäse/,1.79,200,"g","200 g"],[/mozzarella/,0.99,125,"g","Kugel 125 g"],[/ricotta/,1.49,250,"g","250 g"],
   [/frischkäse/,1.29,200,"g","200 g"],[/käse|gouda|emmentaler|cheddar|appenzeller|gruyère|limburger/,2.29,200,"g","200 g"],
   [/crème fraîche|creme fraiche/,1.29,200,"g","200 g"],[/saure sahne|sauerrahm/,0.79,200,"g","200 g"],[/schmand/,0.89,200,"g","200 g"],[/^sahne$/,0.99,200,"g","200 g"],
-  [/^(fettarme |voll)?milch$/,1.15,1000,"g","1 l"],[/griechischer joghurt/,1.99,500,"g","500 g"],[/^joghurt$/,0.99,500,"g","500 g"],[/hefe$/,0.15,1,"Würfel","Würfel"],
+  [/^(fettarme |voll)?milch$/,1.15,1000,"g","1 l"],[/griechischer joghurt/,1.99,500,"g","500 g"],[/^joghurt$/,0.99,500,"g","500 g"],[/trockenhefe/,0.99,1,"x","Packung"],[/hefe$/,0.15,1,"Würfel","Würfel"],
   [/tofu/,1.99,200,"g","200 g"],[/tortellini/,2.29,400,"g","400 g"],[/gnocchi/,1.79,500,"g","500 g"],[/spätzle/,1.79,500,"g","500 g"],[/maultaschen/,2.79,1,"Pck.","Packung"],
   [/gemischtes hackfleisch/,3.99,500,"g","500 g"],[/rinderhack/,4.99,500,"g","500 g"],[/rindergulasch/,7.99,500,"g","500 g"],[/hähnchen/,5.49,400,"g","400 g"],[/pute/,5.99,400,"g","400 g"],
   [/schweinefilet/,3.99,300,"g","300 g"],[/gyros/,3.99,500,"g","500 g"],[/speck/,1.49,125,"g","125 g"],[/schinken/,1.99,150,"g","150 g"],[/salami/,1.49,100,"g","100 g"],
