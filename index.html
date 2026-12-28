@@ -82,7 +82,7 @@ input:focus-visible,.chip:focus-visible,button:focus-visible,a:focus-visible{out
 .steps ol{list-style:none;margin:0;padding:0;counter-reset:s}
 .steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:12px 0}
 .steps li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--wheat);color:#22170f;font:700 16px/36px Figtree,sans-serif;text-align:center}
-.steps li b{white-space:nowrap}
+.steps li b{overflow-wrap:anywhere}
 .plan{margin-top:24px;border:1.5px solid var(--line);border-radius:12px;padding:18px 20px}
 .plan label{font-weight:600;margin-right:8px}
 .plan input{font:inherit;font-size:16px;height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
@@ -378,6 +378,10 @@ html.ios .ios-only{display:inline}
 .ck-sq li b{font-weight:700;white-space:nowrap;text-align:right}
 .ck-sq small{font-size:.75em;color:var(--soft)}
 .ck-sq .ck-tot{display:inline-block;margin-left:4px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--wheat) 18%,transparent);color:var(--ink);font-weight:600;font-size:.68em;vertical-align:.1em}
+.pdfacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:0 max(4vw,14px) 12px;border-bottom:1px solid var(--line)}
+.pdfacts .hint{margin:0;min-height:0}
+.pdfbody{flex:1;overflow:auto;overscroll-behavior:contain;background:color-mix(in srgb,var(--ink) 14%,var(--bg));padding:16px 12px calc(100px + env(safe-area-inset-bottom))}
+#pdfPages svg{display:block;width:100%;max-width:820px;margin:0 auto 16px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
@@ -467,6 +471,11 @@ html.ios .ios-only{display:inline}
   <div id="cookBody" class="ck-body"></div>
   <div id="cookT" class="ck-timers"></div>
   <div class="ck-nav"><button type="button" id="cookPrev" class="chip">Zurück</button><button type="button" id="cookNext" class="chip on">Weiter</button></div>
+</div>
+<div id="pdfView" class="cook pdfv" hidden role="dialog" aria-modal="true" aria-labelledby="pdfTitle">
+  <div class="ck-top"><strong id="pdfTitle"></strong><button type="button" id="pdfClose" class="ck-x" aria-label="PDF schließen">×</button></div>
+  <div class="pdfacts"><button type="button" id="pdfShare" class="chip on" hidden>Teilen oder drucken</button><button type="button" id="pdfSave" class="chip" hidden>PDF speichern</button><span id="pdfMsg" class="hint" aria-live="polite"></span></div>
+  <div id="pdfBody" class="pdfbody"><div id="pdfPages"></div></div>
 </div>
 <dialog id="iosDlg" class="dlg" aria-labelledby="iosT">
   <div class="dlg-in">
@@ -8566,7 +8575,7 @@ const banHTML=r=>PHOTOS[r.id]?photoImg(r):lazyArt(r,"b");
 const resize=file=>new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const m=1400,k=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),"image/jpeg",.85)};img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u});
 const thumbArt=r=>lazyArt(r,"t");
 const thumb=r=>PHOTOS[r.id]?photoImg(r):thumbArt(r);
-const IC={clock:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',chef:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14M6 11h12M7 4l2 4M17 4l-2 4M12 3v5"/></svg>',back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'};
+const IC={pdf:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5zM13.5 3.5v5h5M9 13h6M9 16.5h6"/></svg>',clock:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',chef:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14M6 11h12M7 4l2 4M17 4l-2 4M12 3v5"/></svg>',back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'};
 /* Titelbild und Vorschlagskarte setzt renderNew() */
 const statsHTML=()=>`<div><b>${RECIPES.length}</b><span>${RECIPES.length===1?"Rezept":"Rezepte"}</span></div><div><b>${cats.length}</b><span>${cats.length===1?"Kategorie":"Kategorien"}</span></div>`;
 $("#stats").innerHTML=statsHTML();
@@ -8613,7 +8622,7 @@ const recHTML=r=>{
   <p class="intro">${esc(r.intro)}</p></div>
   <div>${r.tags.map(t=>`<span class="tag ${/veg/i.test(t)?"v":""}">${esc(t)}</span>`).join('')}</div></div>
   <div class="meta"><div><span>Ergibt</span><b>${esc(yieldTxt(r,r.yield.n))}</b></div><div><span>Arbeitszeit</span><b>${esc(r.time.active)}</b></div>${r.time.rest?`<div><span>Ruhe & Gare</span><b>${esc(r.time.rest)}</b></div>`:""}${r.time.bake?`<div><span>Garzeit</span><b>${esc(r.time.bake)}</b></div>`:""}<div><span>Gesamt</span><b>${esc(r.time.total)}</b></div><div><span>Schwierigkeit</span><b>${esc(r.level)}</b></div></div>
-  <div class="cookrow"><button type="button" class="chip on" data-cook="${esc(r.id)}">${IC.chef}Kochmodus starten</button><span class="hint">Schritt für Schritt, große Schrift, Timer zum Antippen. Der Bildschirm bleibt an. <button type="button" class="linkbtn ios-only" data-iosdlg>Alarm auch im Standby</button></span></div>
+  <div class="cookrow"><button type="button" class="chip on" data-cook="${esc(r.id)}">${IC.chef}Kochmodus starten</button><span class="hint">Schritt für Schritt, große Schrift, Timer zum Antippen. Der Bildschirm bleibt an. <button type="button" class="linkbtn ios-only" data-iosdlg>Alarm auch im Standby</button></span><button type="button" class="chip" data-pdf="${esc(r.id)}">${IC.pdf}Als PDF anzeigen</button></div>
   <div class="spread">
     <aside class="ing"><h3>Zutaten</h3>
       <div class="scale"><button type="button" data-d="-1" data-r="${esc(r.id)}" aria-label="Weniger">−</button><output id="out-${esc(r.id)}">${esc(yieldTxt(r,scales[r.id]))}</output><button type="button" data-d="1" data-r="${esc(r.id)}" aria-label="Mehr">+</button></div>
@@ -9268,6 +9277,122 @@ document.addEventListener("click",e=>{const t=e.target;let b;
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){wake=null;keepAwake();tick()}});
 document.addEventListener("change",e=>{if(e.target.matches("[name=iosm]")){store.set("kb-ios",e.target.value);renderTimers()}});
 renderTimers();runTick();
+
+/*RECIPE-PDF-START*/
+/* ---------- Einzelnes Rezept als PDF ---------- */
+/* rpLayout zeichnet das Rezept als Liste einfacher Elemente. Daraus entstehen die PDF (jsPDF) und die
+   Vorschau (SVG), denn iPhones zeigen eine PDF innerhalb einer Web-App nicht zuverlässig an. */
+const RP={L:16,R:194,END:280,colR:88,ink:[34,23,15],soft:[109,90,75],red:[210,59,38],line:[234,223,211],wheat:[217,154,43],cover:[59,36,22]};
+const rpSafe=t=>pdfSafe(String(t).replace(/ı/g,"i").replace(/(\d) °C/g,"$1\u00a0°C"));
+/* Zeichenbreiten der PDF-Standardschriften (1/1000 em): Helvetica, Helvetica fett, Times fett. Die Tabellen
+   in jsPDF sind gerundet, damit säßen fette Stellen mitten in der Zeile zu weit links. */
+const RP_CH=[...Array.from({length:224},(_,i)=>i+32).filter(i=>i<127||i>159).map(i=>String.fromCharCode(i)),..."€–—’‘“”„…•"];
+const RP_W=Object.fromEntries(Object.entries({
+  h:"278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584 278 333 556 556 556 556 260 556 333 737 370 556 584 0 737 552 400 549 333 333 333 576 537 333 333 333 365 556 834 834 834 611 667 667 667 667 667 667 1000 722 667 667 667 667 278 278 278 278 722 722 778 778 778 778 778 584 778 722 722 722 722 667 667 611 556 556 556 556 556 556 889 500 556 556 556 556 278 278 278 278 556 556 556 556 556 556 556 549 611 556 556 556 556 500 556 500 556 556 1000 222 222 333 333 333 1000 350",
+  hb:"278 333 474 556 556 889 722 238 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 333 333 584 584 584 611 975 722 722 722 722 667 611 778 722 278 556 722 611 833 722 778 667 778 722 667 611 722 667 944 667 667 611 333 278 333 584 556 333 556 611 556 611 556 333 611 611 278 278 556 278 889 611 611 611 611 389 556 333 611 556 778 556 556 500 389 280 389 584 278 333 556 556 556 556 280 556 333 737 370 556 584 0 737 552 400 549 333 333 333 576 556 333 333 333 365 556 834 834 834 611 722 722 722 722 722 722 1000 722 667 667 667 667 278 278 278 278 722 722 778 778 778 778 778 584 778 722 722 722 722 667 667 611 556 556 556 556 556 556 889 556 556 556 556 556 278 278 278 278 611 611 611 611 611 611 611 549 611 611 611 611 611 556 611 556 556 556 1000 278 278 500 500 500 1000 350",
+  tb:"250 333 555 500 500 1000 833 278 333 333 500 570 250 333 250 278 500 500 500 500 500 500 500 500 500 500 333 333 570 570 570 500 930 722 667 722 722 667 611 778 778 389 500 778 667 944 722 778 611 778 722 556 667 722 722 1000 722 722 667 333 278 333 581 500 333 500 556 444 556 444 333 500 556 278 333 556 278 833 556 500 556 556 444 389 333 556 500 722 500 500 444 394 220 394 520 250 333 500 500 500 500 220 500 333 747 300 500 570 0 747 500 400 549 300 300 333 576 540 333 333 300 330 500 750 750 750 500 722 722 722 722 722 722 1000 722 667 667 667 667 389 389 389 389 722 722 778 778 778 778 778 570 778 722 722 722 722 722 611 556 500 500 500 500 500 500 722 444 444 444 444 444 278 278 278 278 500 556 500 500 500 500 500 549 500 556 556 556 556 500 556 500 500 500 1000 333 333 500 500 500 1000 350"
+}).map(([k,v])=>[k,new Map(v.split(" ").map((w,i)=>[RP_CH[i],+w]))]));
+const rpRuns=html=>String(html).split(/(<\/?b>)/).reduce((a,p)=>{if(p==="<b>")a.b=true;else if(p==="</b>")a.b=false;else if(p)a.out.push([rpSafe(p.replace(/<[^>]+>/g,"")),a.b]);return a},{b:false,out:[]}).out;
+const rpLayout=(r,hasImg)=>{
+  const {L,R:Rr,END,colR,ink,soft,red,line,wheat,cover}=RP;const pages=[[]];
+  const width=(t,o)=>{const m=RP_W[o.f==="times"?"tb":o.b?"hb":"h"];return [...t].reduce((n,c)=>n+(m.get(c)??556),0)*o.s*25.4/72000};
+  const text=(p,x,y,t,o)=>{if(!t)return;const w=width(t,o);pages[p].push({k:"t",x:o.right?x-w:o.mid?x-w/2:x,y,t,w,s:o.s,f:o.f||"helvetica",b:!!o.b,c:o.c||ink,url:o.url})};
+  /* Bricht Text mit fetten Stellen um: jede Zeile ist eine Liste aus [x-Versatz, Text, fett] */
+  const wrap=(html,w,o)=>{const lines=[[]];let x=0;
+    const toks=[];rpRuns(html).forEach(([t,b])=>t.split(/( +)/).forEach(s=>{if(s)toks.push([s,b||!!o.b])}));
+    const words=[];toks.forEach(([s,b])=>{const sp=/^ +$/.test(s),last=words[words.length-1];if(sp)words.push({sp:true,parts:[[" ",b]]});else if(last&&!last.sp)last.parts.push([s,b]);else words.push({parts:[[s,b]]})});
+    words.forEach(wd=>{const ws=wd.parts.map(([s,b])=>width(s,{...o,b}));const tot=ws.reduce((a,c)=>a+c,0);
+      if(!wd.sp&&x+tot>w&&x>0){lines.push([]);x=0}
+      if(wd.sp&&x===0)return;
+      const ln=lines[lines.length-1];wd.parts.forEach(([s,b],i)=>{const l=ln[ln.length-1];if(l&&l[2]===b)l[1]+=s;else ln.push([x,s,b]);x+=ws[i]})});
+    return lines};
+  const put=(p,x,y,lines,o,lh)=>lines.forEach((ln,i)=>ln.forEach(([dx,t,b])=>{const lead=t.length-t.trimStart().length;text(p,x+dx+(lead?width(t.slice(0,lead),{...o,b}):0),y+i*lh,t.trim(),{...o,b})}));
+  const page=p=>{while(pages.length<=p){pages.push([]);const n=pages.length-1;pages[n].push({k:"r",x:0,y:0,w:210,h:14,c:cover});text(n,L,9,rpSafe(r.title)+" (Fortsetzung)",{s:10,b:true,c:[248,239,228]})}};
+  const TOP=26;
+  /* Kopf */
+  let y=16;
+  if(hasImg){pages[0].push({k:"i",x:0,y:0,w:210,h:62});y=73}
+  else{pages[0].push({k:"r",x:0,y:0,w:210,h:8,c:cover});y=20}
+  text(0,L,y,rpSafe(r.category),{s:10,b:true,c:red});y+=9;
+  const to={s:25,f:"times",b:true};const tl=wrap(r.title,Rr-L,to);put(0,L,y,tl,to,9.5);y+=(tl.length-1)*9.5+7;
+  const io={s:10.5,c:soft};const il=wrap(r.intro,Rr-L,io);put(0,L,y,il,io,4.9);y+=il.length*4.9+1;
+  const meta=[["Ergibt",yieldTxt(r,scales[r.id]??r.yield.n)],["Arbeitszeit",r.time.active],["Ruhe & Gare",r.time.rest],["Garzeit",r.time.bake],["Gesamt",r.time.total],["Schwierigkeit",r.level]].filter(m=>m[1]);
+  const mw=(Rr-L)/meta.length,ml=meta.map(m=>wrap(m[1],mw-5,{s:10,b:true})),mh=10+Math.max(...ml.map(l=>l.length))*4.4;
+  pages[0].push({k:"r",x:L,y,w:Rr-L,h:mh,c:[250,246,241]});
+  meta.forEach((m,i)=>{const x=L+i*mw;if(i)pages[0].push({k:"l",x1:x,y1:y+2.5,x2:x,y2:y+mh-2.5,c:line,w:.3});text(0,x+3,y+5.5,m[0],{s:8,c:soft});put(0,x+3,y+10.5,ml[i],{s:10,b:true},4.4)});
+  y+=mh+11;const y0=y;
+  /* Linke Spalte: Zutaten */
+  const lw=colR-8-L,f=(scales[r.id]??r.yield.n)/r.yield.n;let lp=0,ly=y0;
+  const lneed=h=>{if(ly+h>END){lp++;page(lp);ly=TOP}};
+  const h3=(p,x,yy,t)=>text(p,x,yy,t,{s:16,f:"times",b:true});
+  h3(lp,L,ly,"Zutaten");ly+=8;
+  const rows=r.ingredients.map(g=>g.items.map(it=>[rpSafe(fmt(it[0]===null?null:it[0]*f,it[1])),it[2]]));
+  const qw=Math.min(28,Math.max(12,...rows.flat().map(([q])=>width(q,{s:10,b:true}))));
+  const ro={s:10};
+  r.ingredients.forEach((g,gi)=>{const items=rows[gi].map(([q,n])=>[wrap(q,qw,{s:10,b:true}),wrap(n,lw-qw-3.5,ro)]);const hh=it=>Math.max(it[0].length,it[1].length)*4.5+2.4;
+    if(r.ingredients.length>1){const gl=wrap(g.group,lw,{s:9,b:true});lneed(gl.length*4+2+hh(items[0]||[[],[]]));put(lp,L,ly,gl,{s:9,b:true,c:red},4);ly+=gl.length*4+1.6}
+    items.forEach(it=>{const h=hh(it);lneed(h);it[0].forEach((ln,i)=>text(lp,L+qw,ly+i*4.5,ln.map(x=>x[1]).join("").trimEnd(),{s:10,b:true,right:true}));put(lp,L+qw+3.5,ly,it[1],ro,4.5);
+      pages[lp].push({k:"l",x1:L,y1:ly+h-4,x2:L+lw,y2:ly+h-4,c:line,w:.25});ly+=h+.6});
+    ly+=3});
+  /* Rechte Spalte. Auf Seiten ohne Zutaten nutzt sie die ganze Breite. */
+  let rp=0,ry=y0;const rx=()=>rp>lp?L:colR;
+  const block=(make,gap)=>{let b=make(Rr-rx());if(ry+b.h>END){rp++;page(rp);ry=TOP;b=make(Rr-rx())}b.draw(rp,rx(),ry);ry+=b.h+gap};
+  const head=(t,first)=>{const h=8+first(Rr-rx()).h;if(ry+h>END){rp++;page(rp);ry=TOP}h3(rp,rx(),ry,t);ry+=8};
+  const LH=5,so={s:10.5};
+  const steps=r.steps.map((s,i)=>w=>{const l=wrap(s,w-10,so);return {h:Math.max(1,l.length)*LH,draw:(p,x,yy)=>{pages[p].push({k:"c",x:x+3.2,y:yy-1.3,r:3.2,c:wheat});text(p,x+3.2,yy,String(i+1),{s:9.5,b:true,mid:true});put(p,x+10,yy,l,so,LH)}}});
+  head("Zubereitung",steps[0]);steps.forEach(s=>block(s,3.4));
+  if(r.plan){ry+=5;const st=store.get("kb-start-"+r.id,r.planStart),[sh,sm]=st.split(":").map(Number);let t=(sh||0)*60+(sm||0);
+    const pl=r.plan.map(p=>{const d=Math.floor(t/1440),c=String(Math.floor(t%1440/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");t+=p[1];return w=>{const l=wrap(p[0]+(d?` (+${d} ${d===1?"Tag":"Tage"})`:""),w-16,so);return {h:l.length*LH,draw:(pg,x,yy)=>{text(pg,x,yy,c,{s:11,f:"times",b:true,c:red});put(pg,x+16,yy,l,so,LH)}}}});
+    head("Zeitplan",pl[0]);pl.forEach(b=>block(b,1.4))}
+  if(r.tips&&r.tips.length){ry+=5;const o={s:9.5};const tp=r.tips.map(s=>w=>{const l=wrap(s,w-5,o);return {h:l.length*4.5,draw:(p,x,yy)=>{pages[p].push({k:"c",x:x+1.2,y:yy-1.1,r:.8,c:wheat});put(p,x+5,yy,l,o,4.5)}}});
+    head("Tipps",tp[0]);tp.forEach(b=>block(b,2))}
+  ry+=3;block(w=>{const o={s:8.5,c:soft,url:/^https?:/.test(r.source.url||"")?r.source.url:undefined};const l=wrap("Quelle: "+r.source.name,w,o);return {h:l.length*4,draw:(p,x,yy)=>put(p,x,yy,l,o,4)}},0);
+  const n=pages.length;pages.forEach((_,p)=>{text(p,L,290,"Lars’ Kochbuch",{s:8.5,c:soft});text(p,Rr,290,`Seite ${p+1} von ${n}`,{s:8.5,c:soft,right:true})});
+  return pages};
+const rpDoc=(r,img)=>{const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4",compress:true});doc.setProperties({title:rpSafe(r.title),subject:"Rezept aus Lars’ Kochbuch"});
+  const pages=rpLayout(r,!!img);
+  pages.forEach((ops,p)=>{if(p)doc.addPage();ops.forEach(o=>{
+    if(o.k==="t"){doc.setFont(o.f,o.b?"bold":"normal");doc.setFontSize(o.s);doc.setTextColor(...o.c);doc.text(o.t,o.x,o.y);if(o.url)doc.link(o.x,o.y-3,o.w,4,{url:o.url})}
+    else if(o.k==="r"){doc.setFillColor(...o.c);doc.rect(o.x,o.y,o.w,o.h,"F")}
+    else if(o.k==="c"){doc.setFillColor(...o.c);doc.circle(o.x,o.y,o.r,"F")}
+    else if(o.k==="l"){doc.setDrawColor(...o.c);doc.setLineWidth(o.w);doc.line(o.x1,o.y1,o.x2,o.y2)}
+    else if(o.k==="i")doc.addImage(img,"JPEG",o.x,o.y,o.w,o.h)})});
+  return {doc,pages}};
+const rpSVG=(ops,img,label)=>{const c=a=>`rgb(${a.join(",")})`;return `<svg viewBox="0 0 210 297" role="img" aria-label="${esc(label)}">${ops.map(o=>
+  o.k==="t"?`<text x="${o.x}" y="${o.y}" font-size="${o.s*25.4/72}" font-family="${o.f==="times"?"'Times New Roman',Times,serif":"Helvetica,Arial,sans-serif"}" font-weight="${o.b?700:400}" fill="${c(o.c)}" textLength="${o.w}" lengthAdjust="spacingAndGlyphs">${esc(o.t)}</text>`:
+  o.k==="r"?`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${c(o.c)}"/>`:
+  o.k==="c"?`<circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="${c(o.c)}"/>`:
+  o.k==="l"?`<line x1="${o.x1}" y1="${o.y1}" x2="${o.x2}" y2="${o.y2}" stroke="${c(o.c)}" stroke-width="${o.w}"/>`:
+  `<image href="${img}" x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}"/>`).join("")}</svg>`};
+/* Eigenes Foto oder Zeichnung als JPEG. Klappt das nicht, entsteht die PDF ohne Bild. */
+const rpImage=r=>new Promise(res=>{const W=1400,H=Math.round(W*62/210);const im=new Image();const end=v=>{clearTimeout(to);res(v)};const to=setTimeout(()=>res(null),6000);
+  im.onload=()=>{try{const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.fillStyle="#3b2416";x.fillRect(0,0,W,H);const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,PHOTOS[r.id]?(H-h)/2:H-h,w,h);end(c.toDataURL("image/jpeg",.86))}catch(e){end(null)}};
+  im.onerror=()=>end(null);
+  if(PHOTOS[r.id])im.src=PHOTOS[r.id];
+  else im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(artOf(r,"b").replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" '))});
+let rpCur=null;
+const rpMsg=t=>{$("#pdfMsg").textContent=t};
+const openPdf=async id=>{const r=R(id);if(!r)return;const cur=rpCur={r,from:document.activeElement};
+  $("#pdfTitle").textContent=r.title;$("#pdfPages").innerHTML="";$("#pdfShare").hidden=true;$("#pdfSave").hidden=true;rpMsg("PDF wird erstellt …");
+  $("#pdfView").hidden=false;$("#pdfBody").scrollTop=0;document.body.classList.add("cooking");try{history.pushState({pdf:1},"")}catch(e){}$("#pdfClose").focus();
+  if(!window.jspdf){rpMsg("Der PDF-Baustein konnte nicht geladen werden. Bitte mit Internet erneut versuchen.");return}
+  let dl=null;const [img]=await Promise.all([rpImage(r),(async()=>{try{dl=await window.claude?.use?.("downloads")}catch(e){}})()]);
+  if(rpCur!==cur)return;
+  try{const {doc,pages}=rpDoc(r,img);cur.dl=dl;cur.file=new File([doc.output("blob")],"rezept-"+r.id+".pdf",{type:"application/pdf"});
+    $("#pdfPages").innerHTML=pages.map((o,i)=>rpSVG(o,img,`Seite ${i+1} von ${pages.length}: ${r.title}`)).join("");
+    let can=false;try{can=!dl&&!!navigator.canShare&&navigator.canShare({files:[cur.file]})}catch(e){}
+    $("#pdfShare").hidden=!can;$("#pdfSave").hidden=false;rpMsg(pages.length===1?"1 Seite, A4":pages.length+" Seiten, A4")}
+  catch(e){rpMsg("Die PDF konnte nicht erstellt werden.")}};
+const closePdf=fromPop=>{if(!rpCur)return;const el=rpCur.from;rpCur=null;$("#pdfView").hidden=true;$("#pdfPages").innerHTML="";document.body.classList.remove("cooking");if(el&&el.isConnected)el.focus({preventScroll:true});
+  if(!fromPop&&history.state&&history.state.pdf){try{history.back()}catch(e){}}};
+window.addEventListener("popstate",()=>closePdf(true));
+document.addEventListener("keydown",e=>{if(rpCur&&e.key==="Escape")closePdf()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pdf]");if(b)openPdf(b.dataset.pdf);else if(e.target.closest("#pdfClose"))closePdf()});
+$("#pdfShare").addEventListener("click",async()=>{const c=rpCur;if(!c||!c.file)return;try{await navigator.share({files:[c.file],title:c.r.title})}catch(e){if(e&&e.name!=="AbortError")rpMsg("Teilen hat nicht geklappt. Nimm stattdessen „PDF speichern“.")}});
+$("#pdfSave").addEventListener("click",async()=>{const c=rpCur;if(!c||!c.file)return;
+  if(c.dl){try{await c.dl.save({filename:c.file.name,data:c.file});rpMsg("PDF gespeichert.")}catch(e){rpMsg(e&&e.code==="declined"?"Speichern abgebrochen.":"Speichern ist hier gerade nicht möglich. Öffne das Kochbuch im Browser oder am Rechner.")}return}
+  const url=URL.createObjectURL(c.file);const a=document.createElement("a");a.href=url;a.download=c.file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)});
+/*RECIPE-PDF-END*/
 
 /* ---------- Ansichten ---------- */
 const show=(v,rid)=>{view=v;document.body.dataset.view=rid?"rezept":v;["rezepte","plan","einkauf"].forEach(x=>{$("#view-"+x).hidden=x!==v});$("#rfilter").style.display=v==="rezepte"?"contents":"none";document.querySelectorAll("#recipes > article.rec").forEach(a=>{a.hidden=a.id!==rid});document.querySelectorAll(".tabs a,.dock a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})};
