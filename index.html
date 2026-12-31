@@ -383,6 +383,27 @@ html.ios .ios-only{display:inline}
 .pdfacts .hint{margin:0;min-height:0}
 .pdfbody{flex:1;overflow:auto;overscroll-behavior:contain;background:color-mix(in srgb,var(--ink) 14%,var(--bg));padding:16px 12px calc(100px + env(safe-area-inset-bottom))}
 #pdfPages svg{display:block;width:100%;max-width:820px;margin:0 auto 16px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.25)}
+/* Rezepte mit Auswahl */
+.varbox{margin-top:24px;border:1.5px solid var(--line);border-radius:14px;padding:18px 20px 16px}
+.varbox fieldset{border:0;margin:0 0 16px;padding:0;min-inline-size:0}
+.varbox legend{padding:0;margin-bottom:8px;font:400 20px/1.2 "Young Serif",Georgia,serif}
+.vopts{display:flex;flex-wrap:wrap;gap:8px}
+.vopts label{position:relative;cursor:pointer;flex:0 1 auto}
+.vopts input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}
+.vopts span{display:block;min-height:48px;padding:7px 16px;border:1.5px solid var(--line);border-radius:14px;line-height:1.25}
+.vopts small{display:block;font-size:13px;color:var(--soft)}
+.vopts input:checked+span{background:var(--cover);border-color:var(--cover);color:var(--coverInk)}
+.vopts input:checked+span small{color:#e6d6c4}
+.vopts input:focus-visible+span{outline:3px solid var(--wheat);outline-offset:2px}
+.vt{width:100%;max-width:620px;border-collapse:collapse;font-size:15px;line-height:1.35}
+.vt caption{text-align:left;font:400 20px/1.2 "Young Serif",Georgia,serif;padding-bottom:6px}
+.vt th,.vt td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--line);font-weight:400}
+.vt tbody th{color:var(--soft);padding-left:0}
+.vt thead th{font-weight:700}
+.vt .on{background:color-mix(in srgb,var(--wheat) 18%,transparent);font-weight:700}
+.meal a small{display:block;font:400 14px/1.35 Figtree,sans-serif;color:var(--soft)}
+@media(max-width:600px){.varbox{padding:16px 14px 12px}.vopts label{flex:1 1 auto}.vopts span{padding:7px 12px;text-align:center}.vt th,.vt td{padding:7px 6px}}
+@media print{.varbox fieldset{display:none}}
 </style>
 </head>
 <body>
@@ -6315,6 +6336,24 @@ const RECIPES=[
     "<b>Gehzeit anpassen:</b> Im Winter braucht der Teig eher länger, im Sommer kürzer. Fertig ist er, wenn er sichtbar gewachsen und locker ist."
   ],
   source:{name:"Waldis Pizza, Pizzateig mit Trockenhefe",url:"https://www.waldispizza.de/blog/pizzateig-mit-trockenhefe-rezept"}
+},
+{
+  id:"pizzateig-nach-wunsch",
+  title:"Pizzateig nach Stil und Gehzeit",
+  category:"Brot & Backen",
+  tags:["Vegan", "Pizza", "Neapolitanisch", "Römisch"],
+  art:"teller",
+  color:"#f2e0bc",
+  intro:"Knusprig dünn wie in Rom oder mit weichem, luftigem Rand wie in Neapel: Der Teig wird in der KitchenAid geknetet, reift 4 bis 72 Stunden und kommt dann in den FAT Tony. Ergibt vier Pizzen.",
+  yield:{"n": 4, "unit": ["Pizza", "Pizzen"]},
+  time:{"active": "ca. 45 Min.", "rest": "24 Std.", "bake": "3–5 Min.", "total": "ca. 25 Std."},
+  level:"Mittel",
+  ingredients:[{"group": "Teig", "items": [[450, "g", "Weizenmehl Tipo 00 (ersatzweise Type 550)"], [250, "ml", "Wasser (kalt)"], [0.9, "g", "Instant-Trockenhefe"], [10, "g", "Salz"], [10, "g", "Olivenöl"], [null, "", "Semola (Hartweizenmehl) zum Bestäuben"]]}],
+  steps:["Mehl und Trockenhefe in der Schüssel der KitchenAid mit dem Knethaken auf <b>Stufe 1</b> kurz mischen. Etwa neun Zehntel vom kalten Wasser langsam zugießen und rühren, bis kein trockenes Mehl mehr zu sehen ist. Abgedeckt <b>10 Minuten</b> ruhen lassen.", "Auf <b>Stufe 2</b> etwa <b>5 Minuten</b> kneten, dabei das restliche Wasser nur nach Bedarf zugeben.", "Zuerst das Salz, dann nach und nach das Olivenöl zugeben und auf Stufe 2 weitere <b>4 Minuten</b> kneten. Der Teig ist fester als ein neapolitanischer und am Ende glatt.", "<b>Stockgare:</b> Den Teig rund formen und abgedeckt <b>2 Stunden</b> bei Zimmertemperatur (20–22 °C) gehen lassen.", "Den Teig in Stücke von je etwa <b>180 g</b> teilen, eins pro Pizza. Zu glatten Kugeln formen und mit Abstand in eine Teigbox setzen.", "<b>Kalte Gare:</b> Die Box gut verschließen und die Kugeln <b>19 Stunden</b> im Kühlschrank reifen lassen.", "Die Kugeln <b>3 Stunden</b> vor dem Backen herausnehmen und abgedeckt bei Zimmertemperatur akklimatisieren lassen.", "<b>FAT Tony anheizen:</b> Den Hitzeschild einsetzen, das Thermometer auf <b>Classic</b> stellen und den Ofen etwa <b>15–20 Minuten</b> vorheizen. Gebacken wird bei <b>320–350 °C</b> im Backraum, sobald der Ring am Thermometer grün leuchtet. Rot heißt zu heiß.", "Eine Kugel auf Semola mit dem Nudelholz sehr dünn auf etwa 30 cm ausrollen, auch am Rand. Überschüssiges Mehl abklopfen, mit wenig Soße bestreichen und sparsam mit gut abgetropftem Käse belegen.", "Die Pizza <b>3–5 Minuten</b> backen, bis der Boden goldbraun und knusprig ist, und nach halber Zeit einmal um 180° drehen. Wird sie oben zu schnell dunkel, die Flamme kleiner stellen. Kurz auf einem Gitter abkühlen lassen, dann bleibt der Boden knusprig."],
+  plan:[["Mischen und 10 Minuten ruhen lassen", 20], ["Kneten", 10], ["Stockgare bei Zimmertemperatur", 120], ["Teilen und zu Kugeln formen, ab in den Kühlschrank", 10], ["Kalte Gare im Kühlschrank", 1140], ["Aus dem Kühlschrank nehmen, akklimatisieren lassen", 160], ["FAT Tony anheizen", 20], ["Ausformen, belegen und backen", 20], ["Guten Appetit", 0]],
+  planStart:"17:30",
+  tips:["<b>Hefe:</b> 0,9 g Trockenhefe (für 4 Pizzen) entsprechen etwa 2,7 g frischer Hefe. Die Mengen sind Richtwerte für 20–22 °C. In einer warmen Küche nimmst du 20–30 % weniger.", "<b>Ohne Feinwaage:</b> 1 g Trockenhefe in 100 ml vom kalten Wasser verrühren und für 4 Pizzen 90 ml davon verwenden. Diese Menge vom übrigen Wasser abziehen.", "<b>Warum knusprig?</b> Weniger Wasser, etwas Olivenöl, dünn ausgerollt und bei weniger Hitze länger gebacken: So trocknet der Boden aus und wird kross.", "<b>Gut abdecken:</b> Im Kühlschrank trocknen die Kugeln sonst an. Eine Teigbox mit Deckel ist ideal.", "<b>FAT Tony:</b> Die Pizza darf höchstens 34 cm groß sein. Der Ofen ist nur für draußen gedacht.", "<b>Im Backofen:</b> Stein oder Stahl im oberen Drittel 45 Minuten bei höchster Ober-/Unterhitze (mindestens 250 °C) vorheizen, dann 7–10 Minuten backen.", "<b>Neapolitanisch statt römisch (4 Pizzen):</b> 600 g Mehl, 375 ml Wasser, 18 g Salz, kein Öl, Kugeln von 250 g. Im FAT Tony mit Programm Neapolitan bei 400–450 °C 60–90 Sekunden backen.", "<b>Andere Gehzeiten, Trockenhefe je 500 g Mehl:</b> 4 Stunden 3 g, 8 Stunden 1,5 g (beide bei Zimmertemperatur), 48 Stunden 0,5 g, 72 Stunden 0,3 g (beide im Kühlschrank).", "<b>In der App</b> wählst du Stil und Gehzeit aus, dann passen sich Mengen, Schritte und Zeitplan an."],
+  source:{"name": "Eigene Zusammenstellung aus AVPN, Regeln der neapolitanischen Pizza; Dishcrawl, Tonda Romana; Jordo’s Pizza Calculator, Hefe nach Gehzeit; Grill-Center Nord, Temperaturen im FAT Tony; GameStar, FAT Tony im Test; Beef Bandits, FAT Tony im Test", "links": [["AVPN, Regeln der neapolitanischen Pizza", "https://www.pizzanapoletana.org/public/pdf/Disciplinare-2024-ENG.pdf"], ["Dishcrawl, Tonda Romana", "https://dishcrawl.com/tonda-romana-recipe/"], ["Jordo’s Pizza Calculator, Hefe nach Gehzeit", "https://jordospizzacalculator.com/reference/"], ["Grill-Center Nord, Temperaturen im FAT Tony", "https://www.grillcenter-nord.de/grill-magazin/tipps-tricks/burnhard-tony-oder-fat-tony-welcher-gas-pizzaofen-passt-zu-dir"], ["GameStar, FAT Tony im Test", "https://www.gamestar.de/artikel/neapolitanische-roemische-pizza-rezept-pizzaofen-test-burnhard-fat-tony,3439346.html"], ["Beef Bandits, FAT Tony im Test", "https://www.beefbandits.de/blog/burnhard-fat-tony-test-gas-pizzaofen"]]}
 }
 ];
 /*CANDS-START*/
@@ -8559,6 +8598,7 @@ const ART_SPEC={
 "hummus":{k:"porridge",c:"#e8d3a4",t:"swirl,kichererbse*6,petersilie*4,chiliflocken*20",tc:{swirl:"#c8742a"},bowl:"#2f5d62"},
 "berliner":{k:"plaetzchen",shape:"ball",c:"#d99a4a",n:7,sugar:80},
 "pizzateig-mit-trockenhefe":{k:"dough",box:1,n:3},
+"pizzateig-nach-wunsch":{k:"pizza",c:"#d8452f",t:"mozzarella*7,basilikum*6"},
 };
 /*ART-END*/
 const artOf=(r,m="b")=>r.art==="brot"?breadSVG(r.color):(typeof ART_SPEC!=="undefined"&&ART_SPEC[r.id])?dishSVG(r,m):({quiche:quicheSVG}[r.art]||plateSVG)(r.color);
@@ -8586,6 +8626,85 @@ $("#chips").innerHTML=["Alle",...cats].map(c=>`<button class="chip" type="button
 
 const yieldTxt=(r,n)=>fmt(n,"")+" "+r.yield.unit[n===1?0:1];
 const scales={};
+/*VARIANTS-START*/
+/* ---------- Rezepte mit Auswahl (Stil, Gehzeit) ---------- */
+/* Ein Eintrag je Rezept-id. build(v) liefert die Felder, die von der Auswahl abhängen; v ist z. B. "roemisch-24".
+   Die Mengen gelten für yield.n Pizzen und werden wie überall mit der Stückzahl umgerechnet. */
+const PZ_STYLES={
+  neapolitanisch:{name:"Neapolitanisch",hint:"weicher Boden, luftiger Rand",flour:600,water:375,salt:18,oil:0,ball:250,mode:"Neapolitan",temp:"400–450 °C",bake:"60–90 Sek.",bakeL:"60–90 Sekunden",heat:"20–25 Minuten",turn:"nach 30–40 Sekunden"},
+  roemisch:{name:"Römisch",hint:"dünn und knusprig",flour:450,water:250,salt:10,oil:10,ball:180,mode:"Classic",temp:"320–350 °C",bake:"3–5 Min.",bakeL:"3–5 Minuten",heat:"15–20 Minuten",turn:"nach halber Zeit"}};
+/* y: Instant-Trockenhefe je 100 g Mehl. bulk/ball/cold/warm: Minuten für Stockgare, Ballengare, Kühlschrank, Akklimatisieren */
+const PZ_TIMES={
+  4:{y:.6,bulk:90,ball:150,start:"13:30"},
+  8:{y:.3,bulk:120,ball:360,start:"09:30"},
+  24:{y:.2,bulk:120,cold:1140,warm:180,start:"17:30"},
+  48:{y:.1,bulk:120,cold:2580,warm:180,start:"17:30"},
+  72:{y:.06,bulk:120,cold:4020,warm:180,start:"17:30"}};
+const VARIANTS={"pizzateig-nach-wunsch":{
+  groups:[
+    {k:"stil",label:"Welche Pizza?",opts:Object.entries(PZ_STYLES).map(([k,s])=>[k,s.name,s.hint])},
+    {k:"zeit",label:"Wie lange soll der Teig gehen?",opts:Object.entries(PZ_TIMES).map(([h,t])=>[h,h+" Std.",t.cold?"Kühlschrank":"Zimmer"])}],
+  def:"roemisch-24",
+  label:v=>{const [s,h]=v.split("-");return PZ_STYLES[s].name+", "+h+" Std. Gehzeit"},
+  note:v=>{const [s]=v.split("-");const row=(l,f)=>`<tr><th scope="row">${l}</th>${Object.entries(PZ_STYLES).map(([k,x])=>`<td${k===s?' class="on"':""}>${f(x)}</td>`).join("")}</tr>`;
+    return `<table class="vt"><caption>Im FAT Tony</caption><thead><tr><td></td>${Object.entries(PZ_STYLES).map(([k,x])=>`<th scope="col"${k===s?' class="on"':""}>${x.name}</th>`).join("")}</tr></thead><tbody>${row("Programm",x=>x.mode)}${row("Backraum",x=>x.temp)}${row("Backzeit",x=>x.bake)}${row("Drehen",x=>x.turn)}</tbody></table>`},
+  build:v=>{const [sk,h]=v.split("-");const s=PZ_STYLES[sk],t=PZ_TIMES[h],nea=sk==="neapolitanisch";
+    const y=Math.round(s.flour*t.y/10)/10,de=n=>String(n).replace(".",",");
+    const std=m=>m%60?de(m/60)+" Stunden":m/60+" Stunden";
+    const rise=t.cold?t.warm:t.ball,pre=nea?25:20;
+    const steps=[
+      "Mehl und Trockenhefe in der Schüssel der KitchenAid mit dem Knethaken auf <b>Stufe 1</b> kurz mischen. Etwa neun Zehntel vom kalten Wasser langsam zugießen und rühren, bis kein trockenes Mehl mehr zu sehen ist. Abgedeckt <b>10 Minuten</b> ruhen lassen.",
+      "Auf <b>Stufe 2</b> etwa <b>5 Minuten</b> kneten, dabei das restliche Wasser nur nach Bedarf zugeben.",
+      nea?"Das Salz einstreuen und auf Stufe 2 weitere <b>4 Minuten</b> kneten, bis der Teig glatt ist und sich vom Schüsselrand löst."
+        :"Zuerst das Salz, dann nach und nach das Olivenöl zugeben und auf Stufe 2 weitere <b>4 Minuten</b> kneten. Der Teig ist fester als ein neapolitanischer und am Ende glatt.",
+      `<b>Stockgare:</b> Den Teig rund formen und abgedeckt <b>${std(t.bulk)}</b> bei Zimmertemperatur (20–22 °C) gehen lassen.`,
+      `Den Teig in Stücke von je etwa <b>${s.ball} g</b> teilen, eins pro Pizza. Zu glatten Kugeln formen und mit Abstand in eine Teigbox setzen.`,
+      ...(t.cold?[`<b>Kalte Gare:</b> Die Box gut verschließen und die Kugeln <b>${std(t.cold)}</b> im Kühlschrank reifen lassen.`,
+        `Die Kugeln <b>${std(t.warm)}</b> vor dem Backen herausnehmen und abgedeckt bei Zimmertemperatur akklimatisieren lassen.`]
+        :[`<b>Ballengare:</b> Die Kugeln abgedeckt <b>${std(t.ball)}</b> bei Zimmertemperatur gehen lassen, bis sie locker und sichtbar gewachsen sind.`]),
+      `<b>FAT Tony anheizen:</b> Den Hitzeschild einsetzen, das Thermometer auf <b>${s.mode}</b> stellen und den Ofen etwa <b>${s.heat}</b> vorheizen. Gebacken wird bei <b>${s.temp}</b> im Backraum, sobald der Ring am Thermometer grün leuchtet. Rot heißt zu heiß.`,
+      nea?"Eine Kugel in Semola wenden und mit den Fingern von der Mitte nach außen auf 28–30 cm drücken und ziehen. Den Rand 1–2 cm breit stehen lassen und nicht flach drücken. Überschüssiges Mehl abklopfen und sparsam belegen."
+        :"Eine Kugel auf Semola mit dem Nudelholz sehr dünn auf etwa 30 cm ausrollen, auch am Rand. Überschüssiges Mehl abklopfen, mit wenig Soße bestreichen und sparsam mit gut abgetropftem Käse belegen.",
+      nea?`Die Pizza <b>${s.bakeL}</b> backen und ${s.turn} einmal um 180° drehen. Vor der nächsten Pizza warten, bis der Ring wieder grün ist.`
+        :`Die Pizza <b>${s.bakeL}</b> backen, bis der Boden goldbraun und knusprig ist, und ${s.turn} einmal um 180° drehen. Wird sie oben zu schnell dunkel, die Flamme kleiner stellen. Kurz auf einem Gitter abkühlen lassen, dann bleibt der Boden knusprig.`];
+    const plan=[["Mischen und 10 Minuten ruhen lassen",20],["Kneten",10],["Stockgare bei Zimmertemperatur",t.bulk],["Teilen und zu Kugeln formen"+(t.cold?", ab in den Kühlschrank":""),10],
+      ...(t.cold?[["Kalte Gare im Kühlschrank",t.cold],["Aus dem Kühlschrank nehmen, akklimatisieren lassen",rise-pre]]:[["Ballengare bei Zimmertemperatur",rise-pre]]),
+      ["FAT Tony anheizen",pre],["Ausformen, belegen und backen",20],["Guten Appetit",0]];
+    const tips=[
+      `<b>Hefe:</b> ${de(y)} g Trockenhefe (für 4 Pizzen) entsprechen etwa ${de(Math.round(y*30)/10)} g frischer Hefe. Die Mengen sind Richtwerte für 20–22 °C. In einer warmen Küche nimmst du 20–30 % weniger.`,
+      ...(y<1.5?[`<b>Ohne Feinwaage:</b> ${y<=1?1:2} g Trockenhefe in ${y<=1?100:200} ml vom kalten Wasser verrühren und für 4 Pizzen ${Math.round(y*100)} ml davon verwenden. Diese Menge vom übrigen Wasser abziehen.`]:[]),
+      nea?"<b>Kein Öl, kein Zucker:</b> In neapolitanischen Teig gehören nur Mehl, Wasser, Salz und Hefe. Zucker würde bei über 400 °C außerdem schnell verbrennen."
+        :"<b>Warum knusprig?</b> Weniger Wasser, etwas Olivenöl, dünn ausgerollt und bei weniger Hitze länger gebacken: So trocknet der Boden aus und wird kross.",
+      ...(t.cold?["<b>Gut abdecken:</b> Im Kühlschrank trocknen die Kugeln sonst an. Eine Teigbox mit Deckel ist ideal."]:[]),
+      "<b>FAT Tony:</b> Die Pizza darf höchstens 34 cm groß sein. Der Ofen ist nur für draußen gedacht.",
+      nea?"<b>Ohne Pizzaofen:</b> Der Backofen wird für diesen Stil nicht heiß genug. Nimm dafür lieber den römischen Teig."
+        :"<b>Im Backofen:</b> Stein oder Stahl im oberen Drittel 45 Minuten bei höchster Ober-/Unterhitze (mindestens 250 °C) vorheizen, dann 7–10 Minuten backen."];
+    return {
+      ingredients:[{group:"Teig",items:[[s.flour,"g","Weizenmehl Tipo 00 (ersatzweise Type 550)"],[s.water,"ml","Wasser (kalt)"],[y,"g","Instant-Trockenhefe"],[s.salt,"g","Salz"],
+        ...(s.oil?[[s.oil,"g","Olivenöl"]]:[]),[null,"","Semola (Hartweizenmehl) zum Bestäuben"]]}],
+      steps,plan,planStart:t.start,tips,
+      time:{active:"ca. 45 Min.",rest:h+" Std.",bake:s.bake,total:"ca. "+(+h+1)+" Std."}}}
+}};
+const varKey=(r,v)=>{const c=VARIANTS[r.id];const p=String(v||"").split("-");return c.groups.every((g,i)=>g.opts.some(o=>o[0]===p[i]))&&p.length===c.groups.length?p.join("-"):c.def};
+const applyVar=(r,v)=>{const c=VARIANTS[r.id];v=varKey(r,v);Object.assign(r,c.build(v),{vkey:v,vtxt:c.label(v)});delete r._sq};
+RECIPES.forEach(r=>{if(VARIANTS[r.id])applyVar(r,store.get("kb-var-"+r.id,""))});
+const varName=r=>r.title+(r.vtxt?": "+r.vtxt:"");
+const planE=(r,n)=>r.vkey?{r:r.id,n,v:r.vkey}:{r:r.id,n};
+const ingOf=(r,v)=>v&&VARIANTS[r.id]?VARIANTS[r.id].build(varKey(r,v)).ingredients:r.ingredients;
+const varLabel=e=>{const r=R(e.r);return r&&e.v&&VARIANTS[r.id]?VARIANTS[r.id].label(varKey(r,e.v)):""};
+const varHTML=r=>{const c=VARIANTS[r.id];if(!c)return "";const p=r.vkey.split("-");
+  return `<div class="varbox" data-var="${esc(r.id)}">${c.groups.map((g,i)=>`<fieldset><legend>${esc(g.label)}</legend><div class="vopts">${g.opts.map(o=>`<label><input type="radio" name="v-${esc(r.id)}-${g.k}" value="${esc(o[0])}"${o[0]===p[i]?" checked":""}><span><b>${esc(o[1])}</b><small>${esc(o[2])}</small></span></label>`).join("")}</div></fieldset>`).join("")}${c.note(r.vkey)}</div>`};
+/* Auswahl ändern: nur die abhängigen Teile der Rezeptseite neu zeichnen, damit Bild und Scrollposition bleiben */
+const setVar=(id,v)=>{const r=R(id);if(!r||!VARIANTS[id])return;v=varKey(r,v);if(v===r.vkey)return;
+  store.set("kb-var-"+id,v);try{localStorage.removeItem("kb-start-"+id);localStorage.removeItem("kb-got-"+id)}catch(e){}
+  applyVar(r,v);ING_CACHE.delete(id);
+  const el=document.getElementById(id);if(el){const t=document.createElement("template");t.innerHTML=recHTML(r);
+    [".meta",".spread",".varbox .vt"].forEach(q=>{const a=el.querySelector(q),b=t.content.querySelector(q);if(a&&b)a.replaceWith(b)});
+    el.querySelectorAll(".varbox input").forEach(i=>{i.checked=v.split("-").includes(i.value)})}
+  filter()};
+document.addEventListener("change",e=>{const b=e.target.closest(".varbox");if(b)setVar(b.dataset.var,[...b.querySelectorAll("fieldset")].map(f=>f.querySelector("input:checked").value).join("-"))});
+document.addEventListener("click",e=>{const a=e.target.closest("[data-pv]");if(a)setVar(a.getAttribute("href").slice(1),a.dataset.pv)});
+/*VARIANTS-END*/
 /* ---------- Datum ---------- */
 const WD=["So","Mo","Di","Mi","Do","Fr","Sa"],WDL=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
 const MON=["Jan.","Feb.","März","Apr.","Mai","Juni","Juli","Aug.","Sep.","Okt.","Nov.","Dez."];
@@ -8622,7 +8741,7 @@ const recHTML=r=>{
   <div class="rhead"><div><div class="cat">${esc(r.category)}</div><h2>${esc(r.title)}</h2>
   <p class="intro">${esc(r.intro)}</p></div>
   <div>${r.tags.map(t=>`<span class="tag ${/veg/i.test(t)?"v":""}">${esc(t)}</span>`).join('')}</div></div>
-  <div class="meta"><div><span>Ergibt</span><b>${esc(yieldTxt(r,r.yield.n))}</b></div><div><span>Arbeitszeit</span><b>${esc(r.time.active)}</b></div>${r.time.rest?`<div><span>Ruhe & Gare</span><b>${esc(r.time.rest)}</b></div>`:""}${r.time.bake?`<div><span>Garzeit</span><b>${esc(r.time.bake)}</b></div>`:""}<div><span>Gesamt</span><b>${esc(r.time.total)}</b></div><div><span>Schwierigkeit</span><b>${esc(r.level)}</b></div></div>
+  ${varHTML(r)}<div class="meta"><div><span>Ergibt</span><b>${esc(yieldTxt(r,r.yield.n))}</b></div><div><span>Arbeitszeit</span><b>${esc(r.time.active)}</b></div>${r.time.rest?`<div><span>Ruhe & Gare</span><b>${esc(r.time.rest)}</b></div>`:""}${r.time.bake?`<div><span>Garzeit</span><b>${esc(r.time.bake)}</b></div>`:""}<div><span>Gesamt</span><b>${esc(r.time.total)}</b></div><div><span>Schwierigkeit</span><b>${esc(r.level)}</b></div></div>
   <div class="cookrow"><button type="button" class="chip on" data-cook="${esc(r.id)}">${IC.chef}Kochmodus starten</button><span class="hint">Schritt für Schritt, große Schrift, Timer zum Antippen. Der Bildschirm bleibt an. <button type="button" class="linkbtn ios-only" data-iosdlg>Alarm auch im Standby</button></span><button type="button" class="chip" data-pdf="${esc(r.id)}">${IC.pdf}Als PDF anzeigen</button></div>
   <div class="spread">
     <aside class="ing"><h3>Zutaten</h3>
@@ -8634,7 +8753,7 @@ const recHTML=r=>{
       <div class="steps"><h3>Zubereitung</h3><ol>${r.steps.map((s,i)=>`<li><span>${timerize(s,r.id,i+1)}</span></li>`).join('')}</ol></div>
       ${r.plan?`<div class="plan"><h3>Zeitplan</h3><label for="start-${esc(r.id)}">Ich fange an um</label><input type="time" id="start-${esc(r.id)}" data-r="${esc(r.id)}" value="${esc(store.get("kb-start-"+r.id,r.planStart))}"><ol class="tl" id="tl-${esc(r.id)}">${planHTML(r,store.get("kb-start-"+r.id,r.planStart))}</ol></div>`:""}
       ${r.tips?.length?`<div class="tips"><h3>Tipps</h3><ul>${r.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:""}
-      <p class="src">Quelle: ${r.source.url?`<a href="${esc(r.source.url)}" rel="noopener">${esc(r.source.name)}</a>. Frei nacherzählt, Mengen und Zeiten nach dem Original.`:`${esc(r.source.name)}.`}</p>
+      <p class="src">${r.source.links?`Zusammengestellt aus: ${r.source.links.map(l=>`<a href="${esc(l[1])}" rel="noopener">${esc(l[0])}</a>`).join(", ")}.`:`Quelle: ${r.source.url?`<a href="${esc(r.source.url)}" rel="noopener">${esc(r.source.name)}</a>. Frei nacherzählt, Mengen und Zeiten nach dem Original.`:`${esc(r.source.name)}.`}`}</p>
     </div>
   </div></div></article>`;
 };
@@ -8859,7 +8978,7 @@ const buildAll=()=>{
   const map=new Map();
   weekDays().forEach(d=>(state.plan[iso(d)]||[]).forEach(e=>{
     const r=R(e.r);if(!r)return;const f=e.n/r.yield.n;
-    r.ingredients.filter(g=>g.shop!==false).forEach(g=>g.items.forEach(it=>{
+    ingOf(r,e.v).filter(g=>g.shop!==false).forEach(g=>g.items.forEach(it=>{
       const name=it[2].replace(/\s*\([^)]*\)/g,"").trim();const k0=name.toLowerCase();const key=ALIAS[k0]||k0;
       if(!map.has(key))map.set(key,{key,name:key==="eier"?"Eier":ALIAS[k0]?capN(key):cap(name),amt:{},open:false,from:new Set()});
       const m=map.get(key);m.from.add(shortT(r.title));
@@ -8939,7 +9058,7 @@ const renderPlan=()=>{
   const sg=lastSug=sugFor(ds);$("#sugbar").innerHTML=sugBarHTML(sg);
   $("#days").innerHTML=ds.map(d=>{const k=iso(d);const list=state.plan[k]||[];
     return `<li class="day ${k===iso(today)?"today":""}"><div class="dn">${WD[d.getDay()]} ${d.getDate()}.<small>${WDL[d.getDay()]}${k===iso(today)?", heute":""}</small></div><div>
-    ${list.map((e,i)=>{const r=R(e.r);if(!r)return "";return `<div class="meal"><a href="#${esc(r.id)}">${esc(r.title)}</a><div class="scale"><button type="button" data-pm="-1" data-day="${k}" data-i="${i}" aria-label="Weniger">−</button><output>${esc(yieldTxt(r,e.n))}</output><button type="button" data-pm="1" data-day="${k}" data-i="${i}" aria-label="Mehr">+</button></div><button type="button" class="x" data-rm="${i}" data-day="${k}" aria-label="Entfernen">×</button></div>`}).join("")}
+    ${list.map((e,i)=>{const r=R(e.r);if(!r)return "";return `<div class="meal"><a href="#${esc(r.id)}"${e.v?` data-pv="${esc(e.v)}"`:""}>${esc(r.title)}${varLabel(e)?`<small>${esc(varLabel(e))}</small>`:""}</a><div class="scale"><button type="button" data-pm="-1" data-day="${k}" data-i="${i}" aria-label="Weniger">−</button><output>${esc(yieldTxt(r,e.n))}</output><button type="button" data-pm="1" data-day="${k}" data-i="${i}" aria-label="Mehr">+</button></div><button type="button" class="x" data-rm="${i}" data-day="${k}" aria-label="Entfernen">×</button></div>`}).join("")}
     ${!list.length&&sg[k]?sugHTML(k,sg[k]):""}<div class="add"><select id="sel-${k}" aria-label="Rezept für ${WDL[d.getDay()]} wählen"><option value="">Rezept wählen …</option>${opts}</select><button type="button" class="chip" data-add="${k}">Hinzufügen</button></div></div></li>`}).join("");
   const meals=ds.flatMap(d=>(state.plan[iso(d)]||[]).map(e=>({e,d}))).filter(x=>R(x.e.r));
   const items=buildList().filter(i=>i.aisle!=="Hast du wahrscheinlich da");
@@ -9053,14 +9172,14 @@ const listText=()=>{const wkk=wkKey();const checked=new Set(state.checked[wkk]||
 
 document.addEventListener("click",e=>{
   const t=e.target;let b;
-  if(b=t.closest("[data-plan]")){const r=R(b.dataset.plan);const day=$("#pd-"+r.id).value;(state.plan[day]=state.plan[day]||[]).push({r:r.id,n:scales[r.id]});save();const d=new Date(day+"T12:00");$("#ph-"+r.id).textContent=`Eingeplant für ${WDL[d.getDay()]}, ${d.getDate()}. ${MON[d.getMonth()]}. Die Zutaten stehen auf der Einkaufsliste.`;return}
+  if(b=t.closest("[data-plan]")){const r=R(b.dataset.plan);const day=$("#pd-"+r.id).value;(state.plan[day]=state.plan[day]||[]).push(planE(r,scales[r.id]));save();const d=new Date(day+"T12:00");$("#ph-"+r.id).textContent=`Eingeplant für ${WDL[d.getDay()]}, ${d.getDate()}. ${MON[d.getMonth()]}${r.vtxt?` (${r.vtxt})`:""}. Die Zutaten stehen auf der Einkaufsliste.`;return}
   if(b=t.closest("[data-sugadd]")){const k=b.dataset.sugadd;const r=R(b.dataset.r);if(!r)return;(state.plan[k]=state.plan[k]||[]).push({r:r.id,n:r.yield.n});save();return}
   if(b=t.closest("[data-sugnext]")){const k=b.dataset.sugnext;(sugSkip[k]=sugSkip[k]||new Set()).add(b.dataset.r);renderPlan();return}
   if(t.closest("#sugAll")){const items=Object.entries(lastSug).map(([k,sg])=>[k,sg.r.id]);if(!items.length)return;items.forEach(([k,id])=>(state.plan[k]=state.plan[k]||[]).push({r:id,n:R(id).yield.n}));lastFill={wk:wkKey(),items};save();return}
   if(t.closest("#sugUndo")){if(lastFill)lastFill.items.forEach(([k,id])=>{const l=state.plan[k];if(!l)return;const i=l.map(e=>e.r).lastIndexOf(id);if(i>=0)l.splice(i,1);if(!l.length)delete state.plan[k]});lastFill=null;save();return}
   if(t.closest("#sugHide")){store.set("kb-sug",false);renderPlan();return}
   if(t.closest("#sugShow")){store.set("kb-sug",true);renderPlan();return}
-  if(b=t.closest("[data-add]")){const k=b.dataset.add;const v=$("#sel-"+k).value;if(!v)return;const r=R(v);(state.plan[k]=state.plan[k]||[]).push({r:v,n:r.yield.n});save();return}
+  if(b=t.closest("[data-add]")){const k=b.dataset.add;const v=$("#sel-"+k).value;if(!v)return;const r=R(v);(state.plan[k]=state.plan[k]||[]).push(planE(r,r.yield.n));save();return}
   if(b=t.closest("[data-rm]")){const l=state.plan[b.dataset.day];l.splice(+b.dataset.rm,1);if(!l.length)delete state.plan[b.dataset.day];save();return}
   if(b=t.closest("[data-pm]")){const e2=state.plan[b.dataset.day][+b.dataset.i];const r=R(e2.r);const st=stepFor(r);e2.n=Math.max(st,Math.min(r.yield.n*8,e2.n+Number(b.dataset.pm)*st));save();return}
   if(b=t.closest("[data-w]")){const w=+b.dataset.w;wk=w===0?0:wk+w;renderApp();return}
@@ -9243,11 +9362,11 @@ const stepIngHTML=(r,i)=>{const m=stepMap(r);const keys=m.per[i]||[];if(!keys.le
 const cookPages=r=>[{k:"ing"},...r.steps.map((s,i)=>({k:"step",i})),...(r.tips&&r.tips.length?[{k:"tips"}]:[]),{k:"end"}];
 const renderCook=()=>{if(!cook)return;const r=cook.r;const pages=cookPages(r);cook.i=Math.max(0,Math.min(pages.length-1,cook.i));const p=pages[cook.i];const n=r.steps.length;
   let body="";
-  if(p.k==="ing")body=`<p class="ck-kick">Bereitlegen</p><h2>Zutaten für ${esc(yieldTxt(r,scales[r.id]))}</h2><p class="hint">Hak ab, was schon bereitsteht. Die Menge stellst du auf der Rezeptseite ein.</p><div class="ing ck-ing" data-r="${esc(r.id)}">${ingHTML(r)}</div>`;
+  if(p.k==="ing")body=`<p class="ck-kick">Bereitlegen</p><h2>Zutaten für ${esc(yieldTxt(r,scales[r.id]))}</h2>${r.vtxt?`<p><b>${esc(r.vtxt)}</b></p>`:""}<p class="hint">Hak ab, was schon bereitsteht. Die Menge stellst du auf der Rezeptseite ein.</p><div class="ing ck-ing" data-r="${esc(r.id)}">${ingHTML(r)}</div>`;
   else if(p.k==="step")body=`<p class="ck-kick">Schritt ${p.i+1} von ${n}</p><div class="ck-step">${timerize(r.steps[p.i],r.id,p.i+1)}</div>${stepIngHTML(r,p.i)}`;
   else if(p.k==="tips")body=`<p class="ck-kick">Tipps</p><ul class="ck-tips">${r.tips.map(t=>`<li>${t}</li>`).join("")}</ul>`;
   else body=`<p class="ck-kick">Fertig</p><h2 class="ck-end">Guten Appetit!</h2><p class="hint">${timers.some(t=>!t.done)?"Es läuft noch ein Timer. Er läuft weiter, auch wenn du den Kochmodus beendest.":"Du kannst den Kochmodus jetzt beenden."}</p>`;
-  $("#cookTitle").textContent=r.title;$("#cookBar").style.width=((cook.i)/(pages.length-1)*100)+"%";
+  $("#cookTitle").textContent=varName(r);$("#cookBar").style.width=((cook.i)/(pages.length-1)*100)+"%";
   $("#cookBody").innerHTML=body;$("#cookBody").scrollTop=0;
   $("#cookPrev").disabled=cook.i===0;$("#cookNext").textContent=p.k==="ing"?"Los geht’s":p.k==="end"?"Beenden":"Weiter";
   $("#cookIng").hidden=p.k==="ing";$("#cookIngList").hidden=true;$("#cookIng").setAttribute("aria-expanded","false")};
@@ -9314,7 +9433,7 @@ const rpLayout=(r,hasImg)=>{
   let y=16;
   if(hasImg){pages[0].push({k:"i",x:0,y:0,w:210,h:62});y=73}
   else{pages[0].push({k:"r",x:0,y:0,w:210,h:8,c:cover});y=20}
-  text(0,L,y,rpSafe(r.category),{s:10,b:true,c:red});y+=9;
+  text(0,L,y,rpSafe(r.category+(r.vtxt?" · "+r.vtxt:"")),{s:10,b:true,c:red});y+=9;
   const to={s:25,f:"times",b:true};const tl=wrap(r.title,Rr-L,to);put(0,L,y,tl,to,9.5);y+=(tl.length-1)*9.5+7;
   const io={s:10.5,c:soft};const il=wrap(r.intro,Rr-L,io);put(0,L,y,il,io,4.9);y+=il.length*4.9+1;
   const meta=[["Ergibt",yieldTxt(r,scales[r.id]??r.yield.n)],["Arbeitszeit",r.time.active],["Ruhe & Gare",r.time.rest],["Garzeit",r.time.bake],["Gesamt",r.time.total],["Schwierigkeit",r.level]].filter(m=>m[1]);
@@ -9374,7 +9493,7 @@ const rpImage=r=>new Promise(res=>{const W=1400,H=Math.round(W*62/210);const im=
 let rpCur=null;
 const rpMsg=t=>{$("#pdfMsg").textContent=t};
 const openPdf=async id=>{const r=R(id);if(!r)return;const cur=rpCur={r,from:document.activeElement};
-  $("#pdfTitle").textContent=r.title;$("#pdfPages").innerHTML="";$("#pdfShare").hidden=true;$("#pdfSave").hidden=true;rpMsg("PDF wird erstellt …");
+  $("#pdfTitle").textContent=varName(r);$("#pdfPages").innerHTML="";$("#pdfShare").hidden=true;$("#pdfSave").hidden=true;rpMsg("PDF wird erstellt …");
   $("#pdfView").hidden=false;$("#pdfBody").scrollTop=0;document.body.classList.add("cooking");try{history.pushState({pdf:1},"")}catch(e){}$("#pdfClose").focus();
   if(!window.jspdf){rpMsg("Der PDF-Baustein konnte nicht geladen werden. Bitte mit Internet erneut versuchen.");return}
   let dl=null;const [img]=await Promise.all([rpImage(r),(async()=>{try{dl=await window.claude?.use?.("downloads")}catch(e){}})()]);
