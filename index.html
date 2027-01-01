@@ -275,7 +275,12 @@ body:not([data-view=rezepte]) .bar{display:none}
 .timers{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;gap:8px;width:min(360px,calc(100vw - 32px))}
 .timers[hidden]{display:none}
 .tm{display:flex;align-items:center;gap:8px;background:var(--cover);color:var(--coverInk);border-radius:18px;padding:8px 8px 8px 16px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
-.tm .tl{flex:1;display:flex;flex-direction:column;line-height:1.15}
+.tm .tl{flex:1;min-width:0;margin:0;display:flex;flex-direction:column;line-height:1.15}
+.tm .tgo{align-self:stretch;justify-content:center;margin:-8px 0 -8px -16px;padding:8px 2px 8px 16px;border:0;border-radius:18px;background:none;color:inherit;font:inherit;line-height:1.15;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tm .tgo small{max-width:100%}
+.tm .ts{margin-top:4px;font-size:14px;font-weight:700;white-space:nowrap}
+@media(hover:hover){.tm .tgo:hover .ts{text-decoration:underline;text-underline-offset:3px}}
+.tm .tgo:active{opacity:.7}
 .tm small{font-size:12.5px;color:#e6d6c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tm .tt{font:400 28px/1.1 "Young Serif",Georgia,serif;font-variant-numeric:tabular-nums;color:#f0c065}
 .tm.paused .tt{opacity:.6}
@@ -502,6 +507,8 @@ html.ios .ios-only{display:inline}
 <dialog id="iosDlg" class="dlg" aria-labelledby="iosT">
   <div class="dlg-in">
     <h2 id="iosT" tabindex="-1" autofocus>Alarm auch im Standby</h2>
+    <p>Solange das Kochbuch offen ist, klingelt der Timer auch im <b>Stummmodus</b>. Dabei gilt die Lautstärke für Medien, also dieselbe wie bei Videos. Ist sie ganz unten, hörst du nichts. Drück dann beim Testen die Lauter-Taste an der Seite.</p>
+    <p><button type="button" class="chip" id="ringTest">Klingelton testen</button></p>
     <p>Eine Web-App darf auf dem iPhone nicht klingeln, wenn der Bildschirm aus ist. Deshalb stellt das Kochbuch über einen kleinen Kurzbefehl zusätzlich einen Timer in deiner <b>Uhr-App</b>. Der klingelt immer, auch im Standby und bei gesperrtem Handy.</p>
     <h3>Einmal einrichten (ca. 2 Minuten)</h3>
     <ol class="dlg-steps">
@@ -521,7 +528,7 @@ html.ios .ios-only{display:inline}
       <label><input type="radio" name="iosm" value="auto"><span><b>Immer automatisch.</b> Bei jeder Zeit, die du antippst.</span></label>
       <label><input type="radio" name="iosm" value=""><span><b>Aus.</b> Nur der Timer im Kochbuch.</span></label>
     </div>
-    <p class="hint">Der Timer im Kochbuch klingelt, solange die App offen ist. Während ein Timer läuft, bleibt der Bildschirm von selbst an. Pausierst oder verlängerst du einen Timer im Kochbuch, ändert sich die iPhone-Uhr nicht mit. Tipp dann einfach nochmal auf <b>Uhr</b>.</p>
+    <p class="hint">Während ein Timer läuft, bleibt der Bildschirm von selbst an. Pausierst oder verlängerst du einen Timer im Kochbuch, ändert sich die iPhone-Uhr nicht mit. Tipp dann einfach nochmal auf <b>Uhr</b>.</p>
     <div class="dlg-nav"><button type="button" id="iosDone" class="chip on">Fertig</button></div>
   </div>
 </dialog>
@@ -9295,15 +9302,38 @@ let tickH=null,actx=null,ringH=null,wake=null,cook=null;
 const fmtT=ms=>{const t=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+":"+String(m).padStart(2,"0"):String(m))+":"+String(s).padStart(2,"0")};
 const tLeft=t=>t.paused!=null?t.paused:t.end-Date.now();
 const saveT=()=>store.set("kb-timers",timers);
-const unlockAudio=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}catch(e){}};
-const beep=()=>{if(!actx)return;try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+/* Klingelton: Auf dem iPhone macht der Stummmodus Web Audio stumm, <audio> nicht. Darum klingelt zuerst eine erzeugte
+   WAV-Datei (drei Töne, dann Pause, 2 Sekunden in Schleife). Web Audio (beep) bleibt als Ersatz, falls sie nicht abspielt. */
+let ringEl=null,ringOn=false,ringOK=false,ringN=0;
+const ringWav=()=>{const sr=22050,n=sr*2,v=new DataView(new ArrayBuffer(44+n*2));
+  const str=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  str(0,"RIFF");v.setUint32(4,36+n*2,true);str(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,"data");v.setUint32(40,n*2,true);
+  [[0,880],[.32,880],[.64,1175]].forEach(([at,f])=>{const a=Math.round(at*sr),len=Math.round(.28*sr);
+    for(let i=0;i<len;i++){const t=i/sr,w=2*Math.PI*f*t;const env=Math.min(1,t/.01,(len-i)/sr/.05);
+      v.setInt16(44+(a+i)*2,Math.round(env*.9*32767*(Math.sin(w)+.5*Math.sin(2*w)+.3*Math.sin(3*w))/1.55),true)}});
+  return new Blob([v.buffer],{type:"audio/wav"})};
+const ringAudio=()=>{if(!ringEl)try{const a=new Audio(URL.createObjectURL(ringWav()));a.loop=true;a.preload="auto";ringEl=a}catch(e){}return ringEl};
+const audioType=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
+/* Töne sind erst nach einem Tipp erlaubt: einmal stumm anspielen, danach darf der Timer von selbst klingeln */
+const unlockAudio=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=="running")actx.resume().catch(()=>{})}catch(e){}
+  const a=ringOK||ringOn?null:ringAudio();if(!a)return;
+  a.muted=true;const p=a.play();if(p)p.then(()=>{ringOK=true;a.muted=false;if(!ringOn){a.pause();a.currentTime=0}}).catch(()=>{a.muted=false})};
+const beep=()=>{if(!actx)return;
   try{const t0=actx.currentTime;[0,.32,.64].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=d>.5?1175:880;g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(.45,t0+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.26);o.connect(g);g.connect(actx.destination);o.start(t0+d);o.stop(t0+d+.3)})}catch(e){}};
-const ring=()=>{if(ringH)return;let n=0;const once=()=>{beep();try{navigator.vibrate&&navigator.vibrate([300,150,300,150,600])}catch(e){}if(++n>=30){clearInterval(ringH);ringH=null}};once();ringH=setInterval(once,2000)};
-const stopRing=()=>{if(timers.some(t=>t.done))return;clearInterval(ringH);ringH=null;try{if(navigator.audioSession)navigator.audioSession.type="auto"}catch(e){}};
+const ringPlay=()=>{const a=ringAudio();if(a&&ringOn&&!a.paused)return;ringOn=true;audioType("playback");
+  if(!a){beep();return}a.muted=false;a.currentTime=0;const p=a.play();if(p)p.then(()=>{ringOK=true}).catch(()=>{if(ringOn)beep()})};
+const ringStop=()=>{clearInterval(ringH);ringH=null;ringOn=false;if(ringEl){ringEl.pause();ringEl.currentTime=0}audioType("auto")};
+/* Klingelt eine Minute lang. Läuft in der Zeit der nächste Timer ab, beginnt die Minute neu. */
+const ring=()=>{ringN=0;if(ringH)return;const once=()=>{if(++ringN>30){ringStop();return}ringPlay();try{navigator.vibrate&&navigator.vibrate([300,150,300,150,600])}catch(e){}};once();ringH=setInterval(once,2000)};
+const stopRing=()=>{if(!timers.some(t=>t.done))ringStop()};
+const ringTest=()=>{if(ringH)return;ringPlay();setTimeout(()=>{if(!ringH)ringStop()},5900)};
 const keepAwake=async()=>{const need=!!cook||timers.some(t=>!t.done&&t.paused==null);
   try{if(need&&!wake&&navigator.wakeLock&&!document.hidden){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}else if(!need&&wake){const w=wake;wake=null;await w.release()}}catch(e){}};
+const timerHead=t=>{const r=t.rid&&R(t.rid),tt=`<b class="tt">${t.done?"Fertig!":fmtT(tLeft(t))}</b>`;
+  return r?`<button type="button" class="tl tgo" data-tgo="${t.id}" title="Im Kochmodus zu diesem Schritt springen"><small>${esc(shortT(r.title))}</small>${tt}<span class="ts">Schritt ${+t.n} <span aria-hidden="true">›</span></span></button>`
+    :`<div class="tl"><small>${esc(t.label)}</small>${tt}</div>`};
 const renderTimers=()=>{const el=$("#timers");if(!timers.length){el.innerHTML="";el.hidden=true;return}el.hidden=false;
-  el.innerHTML=timers.map(t=>`<div class="tm ${t.done?"done":""} ${t.paused!=null?"paused":""}" data-tid="${t.id}"><div class="tl"><small>${esc(t.label)}</small><b class="tt">${t.done?"Fertig!":fmtT(tLeft(t))}</b></div>${t.done
+  el.innerHTML=timers.map(t=>`<div class="tm ${t.done?"done":""} ${t.paused!=null?"paused":""}" data-tid="${t.id}">${timerHead(t)}${t.done
     ?`<button type="button" class="tb ok" data-tok="${t.id}">OK</button>`
     :`${IOS?`<button type="button" class="tb ph ${t.ios?"on":""}" data-tios="${t.id}" aria-label="${t.ios?"Läuft auf der iPhone-Uhr, nochmal stellen":"Auf iPhone-Uhr stellen"}">${BELL}<span aria-hidden="true">Uhr</span></button>`:""}<button type="button" class="tb" data-tadd="${t.id}" aria-label="Eine Minute mehr">+1</button><button type="button" class="tb" data-tpause="${t.id}" aria-label="${t.paused!=null?"Weiter":"Pause"}">${t.paused!=null?"▶":"❚❚"}</button><button type="button" class="tb" data-tdel="${t.id}" aria-label="Timer löschen">×</button>`}</div>`).join("")};
 const tick=()=>{let changed=false;timers.forEach(t=>{if(!t.done&&t.paused==null&&t.end<=Date.now()){t.done=true;changed=true}});
@@ -9311,7 +9341,7 @@ const tick=()=>{let changed=false;timers.forEach(t=>{if(!t.done&&t.paused==null&
   else document.querySelectorAll("#timers .tm:not(.done)").forEach(el=>{const t=timers.find(x=>x.id===el.dataset.tid);if(t)el.querySelector(".tt").textContent=fmtT(tLeft(t))});
   if(!timers.some(t=>!t.done&&t.paused==null)){clearInterval(tickH);tickH=null}};
 const runTick=()=>{if(!tickH&&timers.some(t=>!t.done&&t.paused==null))tickH=setInterval(tick,250);tick()};
-const startTimer=(sec,label)=>{unlockAudio();const t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),label,dur:sec*1000,end:Date.now()+sec*1000};timers.push(t);saveT();renderTimers();runTick();keepAwake();return t};
+const startTimer=(sec,label,from)=>{unlockAudio();const t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),label,...from,dur:sec*1000,end:Date.now()+sec*1000};timers.push(t);saveT();renderTimers();runTick();keepAwake();return t};
 
 /* ---------- Kochmodus: Zutaten pro Schritt ---------- */
 /* Ordnet jedem Schritt die Zutaten zu, die im Text vorkommen (Wortstamm, Wortende oder Wortanfang). */
@@ -9383,9 +9413,17 @@ const renderCook=()=>{if(!cook)return;const r=cook.r;const pages=cookPages(r);co
   $("#cookBody").innerHTML=body;$("#cookBody").scrollTop=0;
   $("#cookPrev").disabled=cook.i===0;$("#cookNext").textContent=p.k==="ing"?"Los geht’s":p.k==="end"?"Beenden":"Weiter";
   $("#cookIng").hidden=p.k==="ing";$("#cookIngList").hidden=true;$("#cookIng").setAttribute("aria-expanded","false")};
-const openCook=id=>{const r=R(id);if(!r)return;unlockAudio();cook={r,i:0};$("#cook").hidden=false;$("#cookT").append($("#timers"));document.body.classList.add("cooking");try{history.pushState({cook:1},"")}catch(e){}renderCook();keepAwake();setTimeout(()=>{const b=$("#cookNext");if(b)b.focus()},0)};
-const closeCook=fromPop=>{if(!cook)return;const id=cook.r.id;cook=null;$("#cook").hidden=true;document.body.append($("#timers"));document.body.classList.remove("cooking");const el=document.getElementById("ing-"+id);if(el)el.innerHTML=ingHTML(R(id));keepAwake();
+const syncIng=id=>{const el=document.getElementById("ing-"+id);if(el)el.innerHTML=ingHTML(R(id))};
+const openCook=(id,i=0)=>{const r=R(id);if(!r)return;unlockAudio();ensureArticle(id);
+  if(cook){const old=cook.r.id;cook={r,i};if(old!==id)syncIng(old);renderCook();return}
+  const pdf=!!rpCur;if(pdf)closePdf(true);cook={r,i};$("#cook").hidden=false;$("#cookT").append($("#timers"));document.body.classList.add("cooking");try{history[pdf?"replaceState":"pushState"]({cook:1},"")}catch(e){}renderCook();keepAwake();setTimeout(()=>{const b=$("#cookNext");if(b)b.focus()},0)};
+const closeCook=fromPop=>{if(!cook)return;const id=cook.r.id;cook=null;$("#cook").hidden=true;document.body.append($("#timers"));document.body.classList.remove("cooking");syncIng(id);keepAwake();
   if(!fromPop&&history.state&&history.state.cook){try{history.back()}catch(e){}}};
+/* Vom Timer zurück zum Schritt. Ein abgelaufener Timer ist damit auch bestätigt. Seite 0 sind die Zutaten, Seite n ist Schritt n. */
+const timerGo=id=>{const t=timers.find(x=>x.id===id);if(!t||!R(t.rid))return;
+  if(t.done){timers=timers.filter(x=>x!==t);saveT();renderTimers();stopRing()}
+  if(t.v)setVar(t.rid,t.v);
+  openCook(t.rid,+t.n)};
 const cookGo=d=>{if(!cook)return;const last=cookPages(cook.r).length-1;if(d>0&&cook.i===last){closeCook();return}cook.i+=d;renderCook()};
 window.addEventListener("popstate",()=>{if(cook)closeCook(true)});
 document.addEventListener("keydown",e=>{if(!cook||document.querySelector("dialog[open]"))return;if(e.key==="Escape"){closeCook();return}if(e.target.matches("input,textarea,select"))return;if(e.key==="ArrowRight")cookGo(1);else if(e.key==="ArrowLeft")cookGo(-1)});
@@ -9397,11 +9435,13 @@ document.addEventListener("click",e=>{const t=e.target;let b;
   if(t.closest("#cookPrev")){cookGo(-1);return}
   if(t.closest("#cookNext")){cookGo(1);return}
   if(b=t.closest("#cookIng")){const l=$("#cookIngList");l.hidden=!l.hidden;b.setAttribute("aria-expanded",String(!l.hidden));if(!l.hidden&&cook)l.innerHTML=`<div class="ing ck-ing" data-r="${esc(cook.r.id)}">${ingHTML(cook.r)}</div>`;return}
-  if(b=t.closest("[data-tsec]")){e.preventDefault();const r=R(b.dataset.tr);const tm=startTimer(+b.dataset.tsec,(r?shortT(r.title):"Timer")+" · Schritt "+b.dataset.tn);
+  if(b=t.closest("[data-tsec]")){e.preventDefault();const r=R(b.dataset.tr);const tm=startTimer(+b.dataset.tsec,(r?shortT(r.title):"Timer")+" · Schritt "+b.dataset.tn,r?{rid:r.id,n:+b.dataset.tn,...(r.vkey?{v:r.vkey}:{})}:{});
     const im=store.get("kb-ios","");if(IOS&&(im==="auto"||(im==="long"&&+b.dataset.tsec>=600))){tm.ios=true;saveT();renderTimers();toClock(+b.dataset.tsec/60)}return}
   if(b=t.closest("[data-tios]")){const x=timers.find(y=>y.id===b.dataset.tios);if(!store.get("kb-ios","")){openIosDlg();return}if(x){x.ios=true;saveT();renderTimers();toClock(tLeft(x)/60000)}return}
   if(t.closest("[data-iosdlg]")){openIosDlg();return}
+  if(t.closest("#ringTest")){ringTest();return}
   if(t.closest("#iosDone")){$("#iosDlg").close();return}
+  if(b=t.closest("[data-tgo]")){timerGo(b.dataset.tgo);return}
   if(b=t.closest("[data-tok]")){timers=timers.filter(x=>x.id!==b.dataset.tok);saveT();renderTimers();stopRing();keepAwake();if(cook)renderCook();return}
   if(b=t.closest("[data-tdel]")){timers=timers.filter(x=>x.id!==b.dataset.tdel);saveT();renderTimers();stopRing();keepAwake();return}
   if(b=t.closest("[data-tadd]")){const x=timers.find(y=>y.id===b.dataset.tadd);if(x){if(x.paused!=null)x.paused+=60000;else x.end+=60000;saveT();tick()}return}
@@ -9409,6 +9449,7 @@ document.addEventListener("click",e=>{const t=e.target;let b;
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){wake=null;keepAwake();tick()}});
 document.addEventListener("change",e=>{if(e.target.matches("[name=iosm]")){store.set("kb-ios",e.target.value);renderTimers()}});
+document.addEventListener("click",()=>{if(timers.length)unlockAudio()},true);
 renderTimers();runTick();
 
 /*RECIPE-PDF-START*/
