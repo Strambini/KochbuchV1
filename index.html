@@ -275,7 +275,12 @@ body:not([data-view=rezepte]) .bar{display:none}
 .timers{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;gap:8px;width:min(360px,calc(100vw - 32px))}
 .timers[hidden]{display:none}
 .tm{display:flex;align-items:center;gap:8px;background:var(--cover);color:var(--coverInk);border-radius:18px;padding:8px 8px 8px 16px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
-.tm .tl{flex:1;display:flex;flex-direction:column;line-height:1.15}
+.tm .tl{flex:1;min-width:0;margin:0;display:flex;flex-direction:column;line-height:1.15}
+.tm .tgo{align-self:stretch;justify-content:center;margin:-8px 0 -8px -16px;padding:8px 2px 8px 16px;border:0;border-radius:18px;background:none;color:inherit;font:inherit;line-height:1.15;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tm .tgo small{max-width:100%}
+.tm .ts{margin-top:4px;font-size:14px;font-weight:700;white-space:nowrap}
+@media(hover:hover){.tm .tgo:hover .ts{text-decoration:underline;text-underline-offset:3px}}
+.tm .tgo:active{opacity:.7}
 .tm small{font-size:12.5px;color:#e6d6c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tm .tt{font:400 28px/1.1 "Young Serif",Georgia,serif;font-variant-numeric:tabular-nums;color:#f0c065}
 .tm.paused .tt{opacity:.6}
@@ -9302,8 +9307,11 @@ const ring=()=>{if(ringH)return;let n=0;const once=()=>{beep();try{navigator.vib
 const stopRing=()=>{if(timers.some(t=>t.done))return;clearInterval(ringH);ringH=null;try{if(navigator.audioSession)navigator.audioSession.type="auto"}catch(e){}};
 const keepAwake=async()=>{const need=!!cook||timers.some(t=>!t.done&&t.paused==null);
   try{if(need&&!wake&&navigator.wakeLock&&!document.hidden){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}else if(!need&&wake){const w=wake;wake=null;await w.release()}}catch(e){}};
+const timerHead=t=>{const r=t.rid&&R(t.rid),tt=`<b class="tt">${t.done?"Fertig!":fmtT(tLeft(t))}</b>`;
+  return r?`<button type="button" class="tl tgo" data-tgo="${t.id}" title="Im Kochmodus zu diesem Schritt springen"><small>${esc(shortT(r.title))}</small>${tt}<span class="ts">Schritt ${+t.n} <span aria-hidden="true">›</span></span></button>`
+    :`<div class="tl"><small>${esc(t.label)}</small>${tt}</div>`};
 const renderTimers=()=>{const el=$("#timers");if(!timers.length){el.innerHTML="";el.hidden=true;return}el.hidden=false;
-  el.innerHTML=timers.map(t=>`<div class="tm ${t.done?"done":""} ${t.paused!=null?"paused":""}" data-tid="${t.id}"><div class="tl"><small>${esc(t.label)}</small><b class="tt">${t.done?"Fertig!":fmtT(tLeft(t))}</b></div>${t.done
+  el.innerHTML=timers.map(t=>`<div class="tm ${t.done?"done":""} ${t.paused!=null?"paused":""}" data-tid="${t.id}">${timerHead(t)}${t.done
     ?`<button type="button" class="tb ok" data-tok="${t.id}">OK</button>`
     :`${IOS?`<button type="button" class="tb ph ${t.ios?"on":""}" data-tios="${t.id}" aria-label="${t.ios?"Läuft auf der iPhone-Uhr, nochmal stellen":"Auf iPhone-Uhr stellen"}">${BELL}<span aria-hidden="true">Uhr</span></button>`:""}<button type="button" class="tb" data-tadd="${t.id}" aria-label="Eine Minute mehr">+1</button><button type="button" class="tb" data-tpause="${t.id}" aria-label="${t.paused!=null?"Weiter":"Pause"}">${t.paused!=null?"▶":"❚❚"}</button><button type="button" class="tb" data-tdel="${t.id}" aria-label="Timer löschen">×</button>`}</div>`).join("")};
 const tick=()=>{let changed=false;timers.forEach(t=>{if(!t.done&&t.paused==null&&t.end<=Date.now()){t.done=true;changed=true}});
@@ -9311,7 +9319,7 @@ const tick=()=>{let changed=false;timers.forEach(t=>{if(!t.done&&t.paused==null&
   else document.querySelectorAll("#timers .tm:not(.done)").forEach(el=>{const t=timers.find(x=>x.id===el.dataset.tid);if(t)el.querySelector(".tt").textContent=fmtT(tLeft(t))});
   if(!timers.some(t=>!t.done&&t.paused==null)){clearInterval(tickH);tickH=null}};
 const runTick=()=>{if(!tickH&&timers.some(t=>!t.done&&t.paused==null))tickH=setInterval(tick,250);tick()};
-const startTimer=(sec,label)=>{unlockAudio();const t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),label,dur:sec*1000,end:Date.now()+sec*1000};timers.push(t);saveT();renderTimers();runTick();keepAwake();return t};
+const startTimer=(sec,label,from)=>{unlockAudio();const t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),label,...from,dur:sec*1000,end:Date.now()+sec*1000};timers.push(t);saveT();renderTimers();runTick();keepAwake();return t};
 
 /* ---------- Kochmodus: Zutaten pro Schritt ---------- */
 /* Ordnet jedem Schritt die Zutaten zu, die im Text vorkommen (Wortstamm, Wortende oder Wortanfang). */
@@ -9383,9 +9391,17 @@ const renderCook=()=>{if(!cook)return;const r=cook.r;const pages=cookPages(r);co
   $("#cookBody").innerHTML=body;$("#cookBody").scrollTop=0;
   $("#cookPrev").disabled=cook.i===0;$("#cookNext").textContent=p.k==="ing"?"Los geht’s":p.k==="end"?"Beenden":"Weiter";
   $("#cookIng").hidden=p.k==="ing";$("#cookIngList").hidden=true;$("#cookIng").setAttribute("aria-expanded","false")};
-const openCook=id=>{const r=R(id);if(!r)return;unlockAudio();cook={r,i:0};$("#cook").hidden=false;$("#cookT").append($("#timers"));document.body.classList.add("cooking");try{history.pushState({cook:1},"")}catch(e){}renderCook();keepAwake();setTimeout(()=>{const b=$("#cookNext");if(b)b.focus()},0)};
-const closeCook=fromPop=>{if(!cook)return;const id=cook.r.id;cook=null;$("#cook").hidden=true;document.body.append($("#timers"));document.body.classList.remove("cooking");const el=document.getElementById("ing-"+id);if(el)el.innerHTML=ingHTML(R(id));keepAwake();
+const syncIng=id=>{const el=document.getElementById("ing-"+id);if(el)el.innerHTML=ingHTML(R(id))};
+const openCook=(id,i=0)=>{const r=R(id);if(!r)return;unlockAudio();ensureArticle(id);
+  if(cook){const old=cook.r.id;cook={r,i};if(old!==id)syncIng(old);renderCook();return}
+  const pdf=!!rpCur;if(pdf)closePdf(true);cook={r,i};$("#cook").hidden=false;$("#cookT").append($("#timers"));document.body.classList.add("cooking");try{history[pdf?"replaceState":"pushState"]({cook:1},"")}catch(e){}renderCook();keepAwake();setTimeout(()=>{const b=$("#cookNext");if(b)b.focus()},0)};
+const closeCook=fromPop=>{if(!cook)return;const id=cook.r.id;cook=null;$("#cook").hidden=true;document.body.append($("#timers"));document.body.classList.remove("cooking");syncIng(id);keepAwake();
   if(!fromPop&&history.state&&history.state.cook){try{history.back()}catch(e){}}};
+/* Vom Timer zurück zum Schritt. Ein abgelaufener Timer ist damit auch bestätigt. Seite 0 sind die Zutaten, Seite n ist Schritt n. */
+const timerGo=id=>{const t=timers.find(x=>x.id===id);if(!t||!R(t.rid))return;
+  if(t.done){timers=timers.filter(x=>x!==t);saveT();renderTimers();stopRing()}
+  if(t.v)setVar(t.rid,t.v);
+  openCook(t.rid,+t.n)};
 const cookGo=d=>{if(!cook)return;const last=cookPages(cook.r).length-1;if(d>0&&cook.i===last){closeCook();return}cook.i+=d;renderCook()};
 window.addEventListener("popstate",()=>{if(cook)closeCook(true)});
 document.addEventListener("keydown",e=>{if(!cook||document.querySelector("dialog[open]"))return;if(e.key==="Escape"){closeCook();return}if(e.target.matches("input,textarea,select"))return;if(e.key==="ArrowRight")cookGo(1);else if(e.key==="ArrowLeft")cookGo(-1)});
@@ -9397,11 +9413,12 @@ document.addEventListener("click",e=>{const t=e.target;let b;
   if(t.closest("#cookPrev")){cookGo(-1);return}
   if(t.closest("#cookNext")){cookGo(1);return}
   if(b=t.closest("#cookIng")){const l=$("#cookIngList");l.hidden=!l.hidden;b.setAttribute("aria-expanded",String(!l.hidden));if(!l.hidden&&cook)l.innerHTML=`<div class="ing ck-ing" data-r="${esc(cook.r.id)}">${ingHTML(cook.r)}</div>`;return}
-  if(b=t.closest("[data-tsec]")){e.preventDefault();const r=R(b.dataset.tr);const tm=startTimer(+b.dataset.tsec,(r?shortT(r.title):"Timer")+" · Schritt "+b.dataset.tn);
+  if(b=t.closest("[data-tsec]")){e.preventDefault();const r=R(b.dataset.tr);const tm=startTimer(+b.dataset.tsec,(r?shortT(r.title):"Timer")+" · Schritt "+b.dataset.tn,r?{rid:r.id,n:+b.dataset.tn,...(r.vkey?{v:r.vkey}:{})}:{});
     const im=store.get("kb-ios","");if(IOS&&(im==="auto"||(im==="long"&&+b.dataset.tsec>=600))){tm.ios=true;saveT();renderTimers();toClock(+b.dataset.tsec/60)}return}
   if(b=t.closest("[data-tios]")){const x=timers.find(y=>y.id===b.dataset.tios);if(!store.get("kb-ios","")){openIosDlg();return}if(x){x.ios=true;saveT();renderTimers();toClock(tLeft(x)/60000)}return}
   if(t.closest("[data-iosdlg]")){openIosDlg();return}
   if(t.closest("#iosDone")){$("#iosDlg").close();return}
+  if(b=t.closest("[data-tgo]")){timerGo(b.dataset.tgo);return}
   if(b=t.closest("[data-tok]")){timers=timers.filter(x=>x.id!==b.dataset.tok);saveT();renderTimers();stopRing();keepAwake();if(cook)renderCook();return}
   if(b=t.closest("[data-tdel]")){timers=timers.filter(x=>x.id!==b.dataset.tdel);saveT();renderTimers();stopRing();keepAwake();return}
   if(b=t.closest("[data-tadd]")){const x=timers.find(y=>y.id===b.dataset.tadd);if(x){if(x.paused!=null)x.paused+=60000;else x.end+=60000;saveT();tick()}return}
